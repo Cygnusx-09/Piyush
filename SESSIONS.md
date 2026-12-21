@@ -33,6 +33,11 @@
    5. **Other pages' typography** - /okcupid and the Framer ports still have ~45 type styles incl. 241px and fractional 27.2/19.2px, no modular scale. Morii is now well ahead of them; a site-wide pass is a separate job.
    - Dev server: `npx astro dev --background` -> http://localhost:4321. To roll the column back, swap the WIDE/NARROW blocks at the top of `.mo` in morii.astro.
 
+## 2026-12-22 - Live on Vercel + basic SEO
+- Live: https://piyushbhayekar.vercel.app (Vercel project "piyush", team piyushbhayekar-7120s-projects; GitHub Cygnusx-09/Piyush connected: every push to main deploys). Repo is public. Favicon = black dot.
+- SEO: `site` set in astro.config; Base.astro adds canonical (no trailing slash), og/twitter tags, default share card public/og.png (1200×630), Person JSON-LD on Home (no email), noindex on /canvas*, /diagram-review, /research-map, 404.
+- sitemap.xml, robots.txt, llms.txt from src/content/site-pages.ts (add new pages there); llms-full.txt written after build by scripts/llms-full.cjs (npm run build runs it).
+
 ## 2026-12-22 - Footer: centred close + garden lawn under it
 - SiteFooter FOOTER_STYLE "centred" (his ref): sign-off "That's the <s>end</s> edge of it, for now", email + copy, socials row; 100svh. "index" = the old three columns (copy in ../versions/).
 - FOOTER_REVEAL "garden": footer = white sheet with 32px rounded bottom corners over a full-width lawn (src/scripts/garden-strip.ts, display-only port of ../garden-letters, "Piyush" in Google Sans Flex Bold, mown as it comes into view, no on-page credit: he removed it 2026-12-22; the code header still credits Koshish Shrestha). Word font: Snell Roundhand (his pick) via local() on Macs, else Pinyon Script (OFL, 39 KB, public/fonts/); letterFat 0.06. Pacifico file kept. Then Carattere (his pick, OFL, 31 KB) - live now.

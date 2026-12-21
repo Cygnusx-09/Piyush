@@ -12,8 +12,26 @@ interface Props {
 
 const { title, description, preloadFonts = ["GoogleSansFlex-wght"], ogImage } = Astro.props;
 // canonical / og:url / og:image need the final domain: set `site` in astro.config.mjs and they appear automatically.
-const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
-const ogImageUrl = Astro.site && ogImage && new URL(ogImage.src, Astro.site).href;
+const canonical = Astro.site && new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site).href; // no trailing slash, same as the sitemap
+// a page's own share image, else the site's card (public/og.png, 1200×630)
+const ogImageUrl = Astro.site && new URL(ogImage ? ogImage.src : "/og.png", Astro.site).href;
+// working pages that ship with the build but are not for search: kept out of results and the sitemap
+const noindex = /^\/(canvas|canvas-parts|diagram-review|research-map|404)(\/|$)/.test(Astro.url.pathname);
+const home = Astro.url.pathname === "/";
+// who the site is about, for search engines (Home only). No email or phone here (privacy).
+const person = {
+	"@context": "https://schema.org",
+	"@type": "Person",
+	name: "Piyush Bhayekar",
+	url: Astro.site?.href,
+	jobTitle: "Product designer and HCI researcher",
+	description: "Designs mobile and web experiences with research, and builds them with code.",
+	sameAs: [
+		"https://github.com/Cygnusx-09",
+		"https://www.are.na/piyush-bhayekar-n4fdcbjxue0/channels",
+		"https://www.instagram.com/piyushbhayekar/",
+	],
+};
 ---
 
 <html lang="en">
@@ -29,8 +47,18 @@ const ogImageUrl = Astro.site && ogImage && new URL(ogImage.src, Astro.site).hre
 		{canonical && <link rel="canonical" href={canonical} />}
 		{canonical && <meta property="og:url" content={canonical} />}
 		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+		{ogImageUrl && !ogImage && <meta property="og:image:width" content="1200" />}
+		{ogImageUrl && !ogImage && <meta property="og:image:height" content="630" />}
+		{ogImageUrl && <meta property="og:image:alt" content="Piyush Bhayekar, product designer and HCI researcher" />}
 		<meta name="twitter:card" content={ogImageUrl ? "summary_large_image" : "summary"} />
+		<meta name="twitter:title" content={title} />
+		{description && <meta name="twitter:description" content={description} />}
+		<meta name="author" content="Piyush Bhayekar" />
+		{noindex && <meta name="robots" content="noindex" />}
+		{home && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="sitemap" href="/sitemap.xml" />
 		{preloadFonts.map((f) => <link rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossorigin />)}
 	</head>
 	<body>
