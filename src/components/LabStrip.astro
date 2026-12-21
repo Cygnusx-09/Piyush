@@ -1,0 +1,288 @@
+---
+// LabStrip: Home's teaser of the Lab. A row of experiments that drifts left on its own, forever.
+// Layout from his reference (2026-12-21): cards with a gap between them, a title + one line under each;
+// pointing at one stops the drift and stretches it open to its own shape, playing its video.
+//
+// - Drift: one transform on the track, moved every frame (rAF). The set of cards is drawn twice, so when the first set
+//   has gone by, the track jumps back by exactly its width and nothing seems to move. Off screen / tab hidden: stops.
+// - It keeps drifting under the pointer too (HOVER_SPEED); only keyboard focus stops it.
+// - Stills only (one small frame each, src/assets/lab/); a video loads the first time its card is pointed at.
+// - Keyboard: Tab reaches each card (the copy set is skipped); the focused card opens and is brought into view.
+// - Reduced motion: no drift; the row scrolls sideways by hand and cards open without the stretch.
+// - Phones (no hover): it drifts; touching it pauses; a tap opens the Lab.
+import { Image } from "astro:assets";
+import { experiments, LAB_URL } from "../content/lab";
+
+const set = [0, 1]; // the real set, then the copy that makes the loop seamless
+---
+
+<div class="lab-strip" data-lab-strip data-loupe-avoid>
+	<div class="lab-track" data-track>
+		{set.map((copy) => (
+			<ul class="lab-set" aria-hidden={copy ? "true" : undefined}>
+				{experiments.map((e) => (
+					<li class="lab-item" style={`--a:${(e.still.width / e.still.height).toFixed(3)}`}>
+						<a class="lab-card" href={LAB_URL} target="_blank" rel="noopener" tabindex={copy ? -1 : undefined}>
+							<div class="lab-media">
+								<Image src={e.still} alt="" widths={[320, 640, 960]} sizes="(max-width: 809.98px) 60vw, 720px" loading="lazy" decoding="async" />
+								{e.more?.map((m, k) => (
+									<Image class="frame" src={m} alt="" widths={[320, 640, 960]} sizes="(max-width: 809.98px) 60vw, 720px" loading="lazy" decoding="async" style={`--k:${k + 1};--n:${(e.more?.length ?? 0) + 1}`} />
+								))}
+								{e.video && <video muted loop playsinline preload="none" data-src={e.video} />}
+							</div>
+							<p class="lab-title">{e.title}</p>
+							<p class="lab-tools">
+								{e.tools}
+								{!copy && <span class="sr-only"> ({e.id}, opens the Lab in a new tab)</span>}
+							</p>
+						</a>
+					</li>
+				))}
+			</ul>
+		))}
+	</div>
+</div>
+
+<script>
+	// Tune by eye
+	const SPEED = 48; // px per second, the drift (40 → 48, +20%, 2026-12-21)
+	const SETTLE = 0.08; // how quickly the drift eases to a stop / back up (per frame at 60fps; lower = softer)
+	const HOVER_SPEED = 40; // drift while pointed at / touched: eases down to the old speed (2026-12-21). SPEED = never slows; 0 = stops
+
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	for (const strip of document.querySelectorAll<HTMLElement>("[data-lab-strip]")) {
+		const track = strip.querySelector<HTMLElement>("[data-track]")!;
+		const first = track.firstElementChild as HTMLElement;
+
+		// ---- video: loads the first time its card opens, plays only while open ----
+		const play = (card: HTMLElement) => {
+			const v = card.querySelector("video");
+			if (!v) return;
+			if (!v.src) v.src = v.dataset.src!;
+			v.play().then(() => v.classList.add("on"), () => {});
+		};
+		const stop = (card: HTMLElement) => {
+			const v = card.querySelector("video");
+			if (!v) return;
+			v.pause();
+			v.classList.remove("on");
+		};
+		for (const card of strip.querySelectorAll<HTMLElement>(".lab-item")) {
+			card.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && play(card));
+			card.addEventListener("pointerleave", () => stop(card));
+			card.addEventListener("focusin", () => play(card));
+			card.addEventListener("focusout", () => stop(card));
+		}
+
+		if (reduce) {
+			strip.classList.add("by-hand");
+			continue;
+		}
+
+		// ---- the drift ----
+		let x = 0, speed = SPEED, target = SPEED, loop = 0, last = 0, running = false, visible = false;
+		const measure = () => {
+			// one set + the gap after it = how far the track goes before it can jump back unseen
+			const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+			loop = first.getBoundingClientRect().width + gap;
+		};
+		const frame = (t: number) => {
+			if (!running) return;
+			const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+			last = t;
+			speed += (target - speed) * (1 - Math.pow(1 - SETTLE, dt * 60));
+			x -= speed * dt;
+			if (loop && x <= -loop) x += loop;
+			if (x > 0) x -= loop;
+			track.style.transform = `translate3d(${x}px, 0, 0)`;
+			requestAnimationFrame(frame);
+		};
+		const start = () => {
+			if (running || !visible || document.hidden) return;
+			running = true;
+			last = 0;
+			requestAnimationFrame(frame);
+		};
+		const halt = () => (running = false);
+
+		// measure while nothing is open (an open card makes its set wider)
+		measure();
+		addEventListener("resize", () => strip.matches(":hover, :focus-within") || measure());
+		addEventListener("load", measure);
+
+		new IntersectionObserver(([e]) => {
+			visible = e.isIntersecting;
+			visible ? start() : halt();
+		}).observe(strip);
+		document.addEventListener("visibilitychange", () => (document.hidden ? halt() : start()));
+
+		// pointing (or touching) eases it to a stop; leaving lets it go again
+		strip.addEventListener("pointerenter", () => (target = HOVER_SPEED));
+		strip.addEventListener("pointerleave", () => strip.matches(":focus-within") || (target = SPEED));
+		strip.addEventListener("pointerdown", (e) => e.pointerType !== "mouse" && (target = HOVER_SPEED));
+		strip.addEventListener("pointerup", (e) => e.pointerType !== "mouse" && (target = SPEED));
+		strip.addEventListener("pointercancel", () => (target = SPEED));
+
+		// keyboard: stop, and bring the focused card in from the left edge
+		strip.addEventListener("focusin", (e) => {
+			target = speed = 0;
+			const item = (e.target as HTMLElement).closest<HTMLElement>(".lab-item");
+			if (!item) return;
+			const left = item.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+			const pad = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+			x -= left - pad;
+			if (x > 0) x -= loop;
+			track.style.transform = `translate3d(${x}px, 0, 0)`;
+		});
+		strip.addEventListener("focusout", (e) => {
+			if (!strip.contains(e.relatedTarget as Node) && !strip.matches(":hover")) target = SPEED;
+		});
+	}
+</script>
+
+<style>
+	.lab-strip {
+		/* Tune by eye */
+		/* On Home's editorial grid (home.css): a closed card is --lab-span columns wide, cards sit a gutter apart.
+		   At 1440: 3 columns = 266 × 361 (his Figma 276 × 375). Without the grid's variables: 5.25 cards across. */
+		--lab-span: 5; /* columns a closed card covers: 5 = 454 at 1440 (3 = 266 → 4 = 360 → 5; 2026-12-21) */
+		--lab-shut: 0.736; /* a closed card: width ÷ height, Figma 276 × 375 */
+		--lab-gap: var(--space-1, 8px); /* between cards: 8, one step under the grid gutter (was 16; "decrease the gap") */
+		/* closed width = whole grid columns, measured with the grid's own gutter, so the smaller card gap doesn't shrink it */
+		--lab-w: max(160px, var(--col, (100vw - 80px) / 5.25 - 16px) * var(--lab-span) + var(--grid-gutter, 16px) * (var(--lab-span) - 1));
+		/* picture height: the card is square (his "wider" pick, 360 × 361 on 2026-12-21, then "taller, same ratio" → 454 × 454).
+		   --lab-closed-shape = width ÷ height of a closed card: 1 = square */
+		--lab-closed-shape: 1;
+		--lab-h: calc(var(--lab-w) / var(--lab-closed-shape));
+		--lab-open-min: 1.25; /* an open card is its picture's own shape, never narrower than this… */
+		--lab-open-max: 1.78; /* …nor wider than 16:9 */
+		--lab-open-time: 520ms;
+
+		overflow: hidden;
+		/* the page places it full bleed (Home: grid-column: full) and the row runs edge to edge, no empty start
+		   (2026-12-21). The old start on the content line: padding-inline: calc((100% - var(--content, 100%)) / 2); */
+		padding-inline: 0;
+	}
+	.lab-track {
+		display: flex;
+		column-gap: var(--lab-gap);
+		width: max-content;
+		will-change: transform;
+	}
+	.lab-set {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--lab-gap);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.lab-item {
+		--w-shut: var(--lab-w);
+		--w-open: calc(var(--lab-h) * clamp(var(--lab-open-min), var(--a), var(--lab-open-max)));
+		flex: none;
+		width: var(--w-shut);
+		transition: width var(--lab-open-time) var(--ease-out);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.lab-item:hover {
+			width: var(--w-open);
+		}
+	}
+	.lab-item:has(:focus-visible) {
+		width: var(--w-open);
+	}
+	.lab-card {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.lab-card:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 4px;
+		border-radius: var(--radius);
+	}
+	.lab-media {
+		position: relative;
+		height: var(--lab-h);
+		overflow: hidden;
+		border-radius: var(--radius);
+		background: #ededed;
+	}
+	.lab-media :global(img),
+	.lab-media video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* a card with more than one still (Experiment.more): the frames take turns, cross-fading, on a loop.
+	   Each extra frame shows for its share of the loop; the first still stays underneath. CSS only. */
+	.lab-media :global(img.frame) {
+		--every: 2.6s; /* Tune by eye: how long each frame stays */
+		opacity: 0;
+		animation: lab-frame calc(var(--every) * var(--n)) infinite;
+		animation-delay: calc(var(--every) * var(--k) - var(--every));
+	}
+	@keyframes lab-frame {
+		0% { opacity: 0; }
+		12% { opacity: 1; } /* the cross-fade: ~12% of the loop */
+		50% { opacity: 1; }
+		62% { opacity: 0; }
+		100% { opacity: 0; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lab-media :global(img.frame) { animation: none; }
+	}
+	.lab-media video {
+		opacity: 0;
+		transition: opacity 200ms ease-out;
+	}
+	.lab-media video:global(.on) {
+		opacity: 1;
+	}
+	/* bottom reference: a small mono title, then one grey line */
+	.lab-title {
+		margin: var(--space-2) 0 6px;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: var(--t-ui); /* card title: 16 / medium / ink (sentence case, 2026-12-21: "no need" for caps) */
+		line-height: var(--lh-ui);
+		font-weight: var(--w-medium);
+		color: var(--ink);
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	.lab-tools {
+		margin: 0;
+		color: var(--ink-3); /* under the title: one step smaller, lighter */
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+	}
+
+	/* reduced motion: no drift, the row scrolls by hand; no copy set; no stretch animation */
+	.lab-strip:global(.by-hand) {
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		scrollbar-width: thin;
+	}
+	.lab-strip:global(.by-hand) .lab-set[aria-hidden] {
+		display: none;
+	}
+	.lab-strip:global(.by-hand) .lab-item {
+		scroll-snap-align: start;
+		transition: none;
+	}
+
+	@media (max-width: 809.98px) {
+		.lab-strip {
+			--lab-w: 288px; /* square, one size up (176 → 240 → 288) */
+			--lab-gap: var(--space-1, 8px);
+		}
+	}
+</style>

@@ -1,4 +1,4 @@
-# Sessions archive (2026-10-31 → 2026-11-18)
+# Sessions archive (2026-10-31 → 2026-12-18)
 
 Moved out of SESSIONS.md on 2026-12-14 to keep it small. Read only if a past detail is needed.
 
@@ -225,3 +225,107 @@ If it fights back, fall back to `FLOWER_MODE = "stamp"`. Then: write the one-lin
 - Live locally: http://localhost:4321/sleep-debt (dev server: `npx astro dev --background`). Not deployed.
 - Open decisions for Piyush: (1) cover image rights (vintage illustration, "image 19"); (2) Figma rail labels still "What we foundd"/"Insights" (site uses "What we found"/"Intervention"); (3) Figma leverage-gap strip still has "#" (site doesn't); (4) Summary "depression" claim has no verified source; (5) 8 unclear loop-map arrows (red/green meaning, ✗, signs) still unanswered → then guided loop mode + LOOPY-style "nudge" mode; (6) "My role" line.
 - Next micro-task: answer the 8 arrow questions so the loop map's dashed "?" links can be resolved.
+
+## 2026-11-18 — Home (`/`) v1 from Figma 14:74
+- `src/pages/index.astro` replaces the Astro starter. Uses CaseLayout (shared Nav/Footer, Satoshi). Sections: small intro line (x=224 col) → huge hero (clamp to ~128px) → **Selected Work** (#work, 2×2 cards: OkCupid, SukhiSoul, CRD, Surabhi; fills the frame's empty gap) → Research panel (→ /sleep-debt, sleep cover) → Lab panel (→ piyush-lab.vercel.app, grey placeholder) → About card (click: grey ghost grows to full screen 550ms, then /about; skipped under reduced motion / modifier-click).
+- Nav "Work" now → `/#work` (was dead `/#okcpid01`).
+- Figma nav ("Piyush bhayekar · Work Research Lab About") differs from shared Nav (logo · Work Lab. About Contact) — kept shared Nav; open decision.
+- Headless: no errors, no x-overflow at 1440/390; page height 5380 (Figma 5377).
+- **Next micro-task:** Piyush checks http://localhost:4321/ and decides: (1) nav — Figma version or shared one; (2) card thumbnails per case study; (3) content for the Lab panel and About card.
+- Footer + shared Nav hidden on Home (`CaseLayout` props `footer={false}` `nav={false}`, both default true). New `src/components/HomeNav.astro` = Figma nav (name left; Work /#work · Research /#research · Lab · About).
+- Spacing system: `src/styles/home.css` tokens — 8px scale `--space-1…6` (in components), fluid `--space-head` / `--space-block` / `--space-section` (page rhythm, hits Figma at 1440), `--gutter` 15.5vw→24px phone, `--edge`, `--col-text`, `--radius`. Home + HomeNav use only tokens for spacing.
+- Hero shrink-on-scroll: small reference line removed. `h1.hero` is sticky; JS sets `--p` 0→1 (smoothstep) over `SHRINK_VH` (=1 viewport) of scroll; CSS lerps font-size (~128px→16px), width (full→382 col), left (edge→gutter), line-height, tracking — text rewraps live. Intro height = padTop + distance + small hero height, so it unpins exactly at the end (no dead scroll). Reduced motion: stays big, no pin. Measured: 1440 → ends at x=223 w=382 16px; 390 → 16px w=342; no errors/overflow.
+- About = scroll-grow (Piyush's annotation "expand and go to about page"; he chose auto-navigate): `.about-track` (100svh + `GROW_VH` viewport) is the last thing on Home; sticky `.about-stage` holds the card, which lerps from 570×309 @ x=29.3vw (phone: gutter), vertically centred, to full stage; radius → 0; grey fades to `--bg` in last third; label fades early. Prefetch /about at 40%, `location.href` at `GO_AT` 0.995. Back button (bfcache) restores at 70% so it doesn't re-fire. Click still goes straight to /about. Reduced motion: static card, no pin. Gotcha: `%` inside a `height` calc = stage height → `--w0` uses `vw`.
+- About flowers: `FLOWER_MODE` → `"stamp"` (known-good). "grow" v4 was never fixed (last edited 2026-10-31; transcript confirms it ended broken) — flower-grow.ts untouched, flip the toggle back once the brush-flush fix lands.
+- Sweep (headless, 1440 + 390): /, /about, /okcupid, /sukhisoul, /crd, /branding, /sleep-debt, /research-map, 404 — all load, no JS errors, no x-overflow. Only "broken" image = sleep-debt lightbox `<img>` with empty src until opened (expected).
+
+## 2026-11-18 — About: Evening Badminton sketch embed
+- `public/sketches/evening-badminton/` = self-hosted copy of the p5.brush watercolor sketch (source: `W:\Creative\p5 brush\evening-badminton\`, also live at cygnusx-09.github.io/evening-badminton). Libs local, no CDN: p5 2.2.3 (from node_modules) + p5.brush 2.0.1-beta (from `W:\Creative\p5 brush\p5.brush-repo\dist`). Embed mode (`EMBED` = inside an iframe) hides the key-hint once painted; reduced motion holds one still frame.
+- `about.astro`: `<section class="sketch">` after `</main>` (below the first 100svh screen) holds an iframe, max-width 800, aspect 7/5, centred, paper bg #fbf8f1. src is set by an IntersectionObserver (rootMargin 300px) — on a 900px screen that fires at load, since the frame starts at y≈948.
+- Headless (dev :4321, 1440 + 390): no errors, no x-overflow, zero external requests, paints 24 frames in ~6s (GPU). Not deployed.
+- If the source sketch changes, re-copy it and re-apply the 4 edits (two script srcs, `EMBED` const, hint-hide/reduced-motion lines after the ready status).
+- **Next micro-task:** Piyush checks http://localhost:4321/about — alignment (centred vs left with bio), and whether the sketch should wait for an actual scroll instead of loading with the page.
+
+## 2026-11-18 (later) — Home v2 from updated Figma 14:74
+- Frame changed to a centred layout. Home now uses `Base` directly (not CaseLayout → no Satoshi/case.css; Lenis imported in-page). Fonts: Google Sans Flex (nav Medium 16, hero) + **Geist Variable** (labels; self-hosted `public/fonts/Geist-Variable.woff2` from the `geist` pkg, OFL; `@font-face "Geist"` in global.css). Preloads GoogleSansFlex + Geist.
+- Hero: SemiBold 127/1.08/−0.02em, 987 wide, centred, starts 193px lower (`--drop` 13.4vw) → Medium 21/1.2, 482 wide, centred (Figma 198:115 = end state). `SHRINK_VH` 1.2. `text-wrap: balance`.
+- Labels Geist SemiBold 21; panels 966×230 no radius; HomeNav got its own `.wipe` hover (case.css not loaded) + 20px gaps.
+- About zoom v2: card centred (570×309, r12), "About me" Geist Regular 21 centred 69px above (fades out). The card is a **live 1:1 iframe of /about** (lazy, no pointer events) in a full-viewport layer, shrunk with `transform: translateY() scale()` and cropped with `clip-path: inset(… round r)`, crop anchored to the page TOP (middle of /about is empty → blank card on phones). Hairline + soft drop-shadow on the card (fade out). At p=1 the layer IS the /about viewport → `location.href`; both pages opt into `@view-transition { navigation: auto }` so the swap crossfades identical frames. `ZOOM_VH` 1.2, `GO_AT` 0.995, `RADIUS` 12.
+- Verified headless 1440 + 390: hero geometry matches Figma (x227 w986 127px → w485 21px), card centred, scroll to end lands on /about, no errors/overflow.
+- Old version backed up only in scratch (`%TEMP%/index.v1.astro`). CaseLayout `nav`/`footer` props stay (unused by Home now).
+- **Next micro-task:** Piyush checks the About zoom feel in Chrome (tune `ZOOM_VH`), then thumbnails per case study + Lab panel content.
+
+## 2026-11-18 (later) — About: badminton blend + flowers first-screen only
+- Badminton embed copy (`public/sketches/evening-badminton/index.html`, NOT the source in W:\Creative): `PAL.paper` #fbf8f1 → #ffffff, page bg white, `overflow: hidden` + `canvas {display:block}` (no scrollbar), BG fallback colour white. Re-apply these if the sketch is re-copied (adds to the 4 edits above).
+- `about.astro` iframe: `scrolling="no"`, bg `var(--bg)`, edges feathered with two intersecting linear-gradient masks (`--feather` 9%) so the painting dissolves into the page.
+- Flowers limited to the first screen (Piyush: page felt heavy): `FLOWER_ZONE_VH` = 1 — pointer below it plants nothing and doesn't boot p5; canvas fades out (`.gone`) past half a screen. `flower.ts` got an optional `allow(e)` param (default always → stamp behaviour unchanged elsewhere). To turn flowers fully off: set `FLOWER_ZONE_VH = 0`.
+- Verified headless: below-zone pointer → no flower canvas; top → flowers bloom; sketch frame scrollHeight = clientHeight (571), white bg, no errors.
+- 2026-11-20: Home hero moved up — `--drop` 13.4vw → 4vw in index.astro (big hero text now starts ~226px from top @1440, was ~360). Shrink-on-scroll unaffected.
+- 2026-11-20: HomeNav is now the site nav on every CaseLayout page (okcupid, sukhisoul, crd, branding, sleep-debt). `USE_OLD_NAV` in CaseLayout flips back to the Framer logo nav (components/case/Nav.astro, kept). HomeNav carries its own fallbacks (gutter 15.5vw / 24px phone, Google Sans Flex) so it matches Home without home.css. sukhisoul's nav sits 10px lower (its Framer stackGap padding).
+- 2026-11-20: About — clock removed (portrait stays bottom-right); badminton sketch pushed down by `--sketch-gap` 50svh (now ~1350px from top @1440; loads only on scroll).
+- 2026-11-20: About now has the site nav (HomeNav) on top; .page min-height = 100svh − 67px so the first screen still ends at the fold. Open: the old 'Piyush Bhayekar />Home' heading now duplicates the nav name, and About content (x≈50) doesn't line up with the nav's 223px gutter.
+- 2026-11-20: About's visible 'Piyush Bhayekar />Home' heading removed (nav carries name + home link); sr-only h1 'About Piyush Bhayekar' kept for screen readers; Geist Mono preload dropped (unused now).
+- 2026-11-20: /sleep-debt — beige #f3f3ef panels removed from all diagrams (ActorOrbits .panel fill none; SleepMap svg background + 12px radius dropped). Scan: no beige left, no errors. Figma frame 120:15 still shows the panels.
+- 2026-11-20: /sleep-debt section rail moved left — `--rail-offset` 220 → 340px left of the text column (2032 wide: rail x 396 → 276; 1440: clamps to the 60px page pad).
+- 2026-11-20: rail further left (`--rail-offset` 460px; 2032 wide → x≈156) and section names spaced 18px apart (was 10).
+- 2026-11-20: New-style diagram draft (extruded-print look: oblique boxes + side faces, SVG grain filter, black wires with dot joints, mono labels, from Piyush's reference). `src/components/research/SignalGate.astro` = Flow A: 6 signals (ring/band sleep, body clock 12:30–8:30, caffeine, heart rate, 1 h 40 m screens, 9 am class / 7:30 alarm) → gate (sleep-debt view) → 3 cards (3 h 49 m owed · 55 m past window / alarm 1 h short · lights out 12:30 → 7 h not 6). All numbers from sleep.ts. Review page `/diagram-review` (unlinked; phone = sideways scroll, min-width 760). NOT on /sleep-debt.
+- **Next micro-task:** Piyush reviews /diagram-review — keep/kill the style, then pick which other diagram (2 loops, actor orbits, leverage ladder) gets it next.
+
+## 2026-12-14 — status check (no code changes since 2026-11-20)
+- Between 11-23 and 12-14 the work moved to the **Polimi PDF portfolio**, designed in Figma (file `MPYqYQENRBHMmotJcWXIOi`, page *Polimi portfolio*; notes in `W:\masters\SESSIONS.md` + `CLAUDE.md`). That's a separate deliverable from this site. Sleep / OkCupid / Tangaliya copy may have been sharpened there: re-sync the site's case-study text from it before deploying.
+- Site still local only, not deployed. Dev server: `npx astro dev --background` → http://localhost:4321.
+
+## 2026-12-16 — Home matched to the updated Figma 14:74 + liquid glass nav
+- Nav (`HomeNav.astro`, every page except 404) = pinned glass bar of icons. A dark glass pill (icon + word) always rests on the current page (on Home it follows `data-nav-section`), travels to what you hover/Tab to, then returns. Dot = current page while the pill is away. Name shows left (above the bar on phones) except on Home, and leaves once you scroll.
+- Feel: `src/scripts/nav-pill.ts` (`TRAVEL`, `OPEN`, `LEAN`, `STRETCH`). The pill fits its own word with the same padding every time (`--inset-word` 20, `--inset-icon` 18: 2px less on the icon side looks even; bar 56, icon space 56). The bar changes width because of that; `pick()` stops the hover flipping between icons.
+- Icons: `src/components/nav-icons.ts` = his pick W9 R6 L10 A13 (folder open, microscope, terminal, scan face; Lucide). `ICON_SET = "A"` → the set before. All candidates: `../nav-icon-list.html`. `runeicons-astro` is installed but not imported.
+- Glass: `src/scripts/nav-glass.tsx` (`GLASS`, his final numbers, set by slider). Sliders on localhost only: `glass-panel.ts`; he copies the numbers, they go into `GLASS`, loaded at idle, ~108 KB gzip. `GLASS = false` in HomeNav.astro → flat version. Kit files in `src/components/liquid-glass/` stay verbatim. Skill: `.claude/skills/liquid-glass`.
+- Icons stay black everywhere, also over dark photos: tried white-over-dark, he chose black. Kept in `../versions/home-before-pill-nav-2026-12-16/nav-ink.ts`.
+- Home's bar fades while the About card grows (/about has its own).
+- Hero 120px, width tied to type size → Figma's 5 lines at every desktop width; starts at 264, pins at 185. "Selected work" left edge fixed (`.label` was undoing `.col`'s margin).
+- Old files: `../versions/home-before-pill-nav-2026-12-16/` (home.css not included: only `--home-nav-h` was added).
+- Earlier nav versions in the same folder: original, and `HomeNav.glass-not-pinned.astro` (Figma text pill).
+- Figma copy of Home (2026-12-16): https://www.figma.com/design/MPYqYQENRBHMmotJcWXIOi/Portfolio?node-id=381-124, page "Home – live site (16 Dec)". He edits there → bring changes back here.
+- **Open:** `glass-panel.ts` can go once he is done tuning. Try the pill feel at real speed and on a real phone. Color Reveal headline still waits for his final page.
+
+## 2026-12-16 (later) — Home rebuilt from his Figma edit 383:218 + Contact box
+- Source: https://www.figma.com/design/MPYqYQENRBHMmotJcWXIOi/Portfolio?node-id=383-218 (page "1"). Built with fixes he OK'd: one left edge (`--gutter`, x=290 @1440), big 16:10 projects one a row, same card in Research (Sleep debt + Khadi Wool), spelling. Bio wording is his.
+- Shrinking headline gone. Version before: `../versions/home-before-intro-2026-12-16/`.
+- 2026-12-17: signature removed again, bar moved to the left edge, Contact stays right (icon only under 520px, one row). `nav-pill.ts` `holds()` assumes a left-hung bar. Before: `../versions/nav-centred-with-signature-2026-12-17/`.
+- Contact (`NavContact.astro`, `nav-contact.ts`): glass pill → box with email + copy, Instagram, Are.na, GitHub. Opens 180ms from the pill, closes 130ms, no motion from the keyboard. Phones: signature and Contact sit over the bar and scroll off; the bar stays.
+- `/crd` now lights Research in the nav, not Work.
+- **Open:** Lab panel still a grey placeholder; LinkedIn and CV not in Contact (no LinkedIn link in the project). Real-phone check.
+
+## 2026-12-16 (late) — Color Reveal on the Home intro
+- `src/scripts/color-reveal/`: `reveal.ts` (timing, hover), `look.ts` (colours, Soft boxes blur 9), `paint.ts` (shader), `letters.ts` + `scheme.ts` from `../watercolor-voice/src/`. Plain TS, all four intro lines (`data-reveal`); the mouse repaints any of them (`data-reveal="hover"`; leave the value out to keep a line still).
+- Nav pill is now clear glass with black text (his pick B, 2026-12-17; options in `../nav-pill-options.png`). Its look = the `pill…` numbers of `GLASS` in nav-glass.tsx, with their own sliders on localhost; preset "Black" = the one before.
+- Contact shows the same pill on hover, keyboard focus and while its box is open (`[data-contact-pill]`, same numbers and sliders).
+- Contact's envelope opens on hover and while the box is open and a letter springs out (`MAIL_OPENS` in NavContact.astro; `--mail`, `--mail-letter`, `--mail-spring`). Flap only: `../versions/contact-envelope-flap-only-2026-12-17/`.
+- Project cards 90% wide, centred, edges blur and melt into the page (`SoftImage.astro`; `--card-size`, `--edge-fade`, `--edge-blur` in home.css). Before: `../versions/home-before-soft-cards-2026-12-17/`.
+- Home = his Kite redesign (2026-12-17): centred nav + intro sentence, "Selected work" in the left margin, projects/Lab/Research on a 1200 column (home.css --column-*), Lab before Research, About off Home (footer next). Project index on the right (12 lines, odometer name; constants in index.astro script). Back/Home pill on case pages (HomeNav.astro). Tablet/phone keep the old card shapes. Backup: ../versions/home-before-kite-redesign-2026-12-17/.
+- Card edges = his slider numbers (2026-12-17): fade 44px (scales down below 1440), blur 11px, band 1.3 (`home.css`). Sliders: "Card edges" in `glass-panel.ts`, localhost only.
+- Widths (2026-12-17): page column stops at `--page-max: 1200px` (HomeNav.astro; margins grow past ~2000px wide). Case-study running text stops at `--text-max: 720px` (case.css; OkCupid % rules use min(%, it); Sleep Debt --text was 800). Before: `../versions/before-max-width-2026-12-17/`.
+- Nav has one left edge on every page: `--gutter` now lives in `HomeNav.astro` (it was only in home.css, case studies used a wrong fallback). Only Home still starts lower (y 55, his Figma) until you scroll. Before: `../versions/nav-position-before-2026-12-17/`.
+- Home icon first in the nav on every page except Home (2026-12-17; the logo was the only way back). Five icons sit closer on phones (`.home-nav:not(.home)` in `HomeNav.astro`). Without it: `../versions/nav-without-home-2026-12-17/`.
+- Nav icons move when reached by mouse, Tab or tap: folder shuts then opens with a doc inside and returns to its start, once per hover (he disliked the page sticking out of the top; `SHUT`, `OPEN_FOR`), microscope focusing, Lab cursor line rippling like a signal (his pick E from `../lab-animation-options.html`, `nav-wave.ts`; the kick F is in `../versions/nav-lab-kick-2026-12-17/`), face playing peekaboo in its frame (his pick E from `../face-animation-options.html`; the scan D: `../versions/nav-face-scan-2026-12-17/`, the first blink: `../versions/nav-face-focus-blink-2026-12-17/`) (`nav-icons.css`, parts in `nav-icons.ts`, switch `ICONS_MOVE` in `nav-pill.ts`). Still icons: `../versions/nav-before-icon-motion-2026-12-17/`.
+- Plays every time Home opens, as soon as the intro is on screen (he missed it with the old once-per-visit rule). Not with reduced motion. Off: `COLOR_REVEAL = false` in index.astro. Before it: `../versions/home-before-color-reveal-2026-12-16/index.astro`.
+- **Open:** speed and colours by his eye; real-phone check.
+
+## 2026-12-17 (night) — Piyush pill, one travelling pill for the whole row
+- Nav row is now [Back] [Piyush] [bar: 4 icons] [Contact], each its own glass pill, gaps equal (0 desktop, 6px ≤619). Piyush = home on every page, word always shown, Lucide sparkle (twinkles on hover). Back only on case studies and only when you came from this site; hidden ≤619 (phones have their own back).
+- One pill travels across all of them under the cursor (`nav-pill.ts`): each glass body shows its slice of it; rests on the current page, or on Contact while its box is open. Before: `../versions/nav-before-piyush-link-2026-12-17/` (nav-pill.ts, NavContact.astro, HomeNav.astro…).
+- Phones ≤419: bar words stay shut, pill is a circle; ≤359 Piyush shows its word only.
+- Icon options for the Piyush pill: `../piyush-icon-options.html` (A–L), waiting on his letter.
+
+## 2026-12-17 (night, later) — one project a screen, snap
+- "Selected work" on one line. First project now peeks in the lower third on load (`--space-work` 40–80px; was up to 522).
+- Work pictures 2:1 at `--work-h` (64svh, max 680) on ≥810px, capped by the side margins; phones keep full width × 64svh.
+- Projects a screen apart (`--work-slot`, `--work-meta`); direction-aware snap in index.astro (`SNAP`, `SNAP_NUDGE` 0.03, `SNAP_TIME`): a small nudge glides to the next, you can always scroll out of the list. Before: `../versions/home-before-snap-2026-12-17/`.
+- Snap made magnetic: fires as the scroll slows (`SNAP_SLOW`), nudge 1.2% (`SNAP_NUDGE`), glide 0.6s with input held, `SNAP_REST` after. "Selected work" starts at `--work-start: 70svh` (his red line). v1 snap: `../versions/home-before-snap-2026-12-17/index.after-snap-v1.astro`.
+- Snap v3: you scroll 25% (`SNAP_NUDGE`) then it glides the rest; less → eases back once you stop; glide time = `SNAP_TIME` 0.8 + `SNAP_TIME_PER_SCREEN` 0.5/screen; scroll `SCROLL_CALM` 0.08. He found v2 "very snappy" (the 900px trip from an 11px nudge). Bottom mist `.mist` with "Bottom mist" sliders (localhost). On the hero the nav pill rests on Piyush (intro is `data-nav-section="piyush"`).
+- Work pictures wider, same height: `--work-wide` 2.5 (was 2:1), side margin `--work-side` (64 at 1440, was 120). 1440 → 1312×576 (was 1152).
+- Then: snap turned OFF (`SNAP = false`, he didn't like it); scroll faster: `SCROLL_CATCH` 0.13, `SCROLL_SPEED` 1.3. Mist is a 6-layer progressive blur (max `--mist-blur` 12px) + eased white fade.
+
+## 2026-12-18 — Back folds like the bar's icons
+- Back is a 56px circle with the arrow; when the pill reaches it (hover or Tab) "Back" opens on the same spring as the bar's words (`OPEN` in nav-pill.ts). Toggle `BACK_FOLDS` in HomeNav.astro. Before: `../versions/back-before-fold-2026-12-18/`.
+

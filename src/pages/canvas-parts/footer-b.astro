@@ -1,0 +1,11 @@
+---
+// Canvas preview of the site footer, option B "Index" (2026-12-21). Localhost only.
+import Base from "../../layouts/Base.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+
+if (import.meta.env.PROD) return Astro.redirect("/404");
+---
+
+<Base title="Footer · B index · canvas" preloadFonts={["GoogleSansFlex-wght"]}>
+	<SiteFooter />
+</Base>

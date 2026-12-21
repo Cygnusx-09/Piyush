@@ -35,7 +35,7 @@ const names: Record<number, string> = { 12: "Numbers", 6: "Information flows", 3
 	.title { margin: 0 0 24px; font-size: 18px; font-weight: 500; }
 	.statements { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 	@media (max-width: 809px) { .statements { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
-	.st { margin: 0 0 8px; font-size: 17px; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+	.st { margin: 0 0 8px; font-size: var(--t-body); font-weight: var(--w-medium); line-height: var(--lh-h3); text-wrap: balance; }
 	.n { color: var(--muted, #6b6b6b); font-variant-numeric: tabular-nums; }
 	.q { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted, #6b6b6b); text-wrap: pretty; }
 	svg { display: block; width: 100%; height: auto; overflow: visible; font-family: "Google Sans Flex", sans-serif; }
@@ -46,5 +46,5 @@ const names: Record<number, string> = { 12: "Numbers", 6: "Information flows", 3
 	.nm { font-size: 12px; font-weight: 500; fill: currentColor; text-anchor: middle; }
 	.lv { font-size: 12px; fill: currentColor; text-anchor: middle; }
 	.start { text-anchor: start; } .end { text-anchor: end; }
-	figcaption { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+	figcaption { margin-top: 12px; font-size: var(--t-small); line-height: var(--lh-small); color: var(--muted, #6b6b6b); }
 </style>

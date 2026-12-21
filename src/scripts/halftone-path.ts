@@ -197,7 +197,7 @@ export async function startHalftonePath(canvas: HTMLCanvasElement, digits: HTMLE
 	}
 	resize();
 	addEventListener("resize", resize);
-	await document.fonts.load('400 200px "Geist Mono"').catch(() => {});
+	await document.fonts.load('400 200px "Google Sans Flex"').catch(() => {});
 
 	// ── flowers ──
 	const flowers: Flower[] = [];
@@ -457,7 +457,7 @@ export async function startHalftonePath(canvas: HTMLCanvasElement, digits: HTMLE
 		toPlate(0);
 		// the 404, printed where the (transparent) HTML heading sits
 		const cs = getComputedStyle(digits), r = digits.getBoundingClientRect();
-		ctx.font = `400 ${cs.fontSize} "Geist Mono"`;
+		ctx.font = `400 ${cs.fontSize} "Google Sans Flex"`;
 		(ctx as any).letterSpacing = cs.letterSpacing;
 		ctx.textBaseline = "middle";
 		const text = digits.textContent ?? "404", ty = r.top + r.height/2;

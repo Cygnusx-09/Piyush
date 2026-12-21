@@ -5,6 +5,7 @@
 // the nav's glass redraws what is under it and can only read single-gradient masks.
 // "contain" (a phone screen on grey): only the grey ground melts, so it needs no blurred copy.
 // Size of the fade and the blur: --edge-fade and --edge-blur in src/styles/home.css.
+// soft={false}: a plain picture with rounded corners (--radius), no fade, no blurred copy (Home, 2026-12-21: "remove the blur for now").
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 interface Props {
@@ -12,15 +13,23 @@ interface Props {
 	alt: string;
 	sizes: string;
 	fit: string;
+	/** false = plain: no melting edges, no blurred copy; rounded corners instead */
+	soft?: boolean;
 }
-const { src, alt, sizes, fit } = Astro.props;
+const { src, alt, sizes, fit, soft = true } = Astro.props;
 const widths = [480, 800, 1200, 1800];
 ---
 
-<div class:list={["thumb", fit]}>
-	<div class="fade soft"><div class="fade down">{fit === "cover" && <Image src={src} alt="" widths={widths} sizes={sizes} />}</div></div>
-	<div class="fade sharp"><div class="fade down"><Image src={src} alt={alt} widths={widths} sizes={sizes} /></div></div>
-</div>
+{soft ? (
+	<div class:list={["thumb", fit]}>
+		<div class="fade soft"><div class="fade down">{fit === "cover" && <Image src={src} alt="" widths={widths} sizes={sizes} />}</div></div>
+		<div class="fade sharp"><div class="fade down"><Image src={src} alt={alt} widths={widths} sizes={sizes} /></div></div>
+	</div>
+) : (
+	<div class:list={["thumb", "plain", fit]}>
+		<Image src={src} alt={alt} widths={widths} sizes={sizes} />
+	</div>
+)}
 
 <style>
 	.thumb {
@@ -57,8 +66,13 @@ const widths = [480, 800, 1200, 1800];
 		object-fit: cover;
 		transition: transform 0.6s var(--ease-out);
 	}
-	.contain .down {
+	.contain .down,
+	.plain.contain {
 		background: #f1f1f1;
+	}
+	.plain {
+		overflow: hidden;
+		border-radius: var(--radius, 12px);
 	}
 	.contain img {
 		object-fit: contain;

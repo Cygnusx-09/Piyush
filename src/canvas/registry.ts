@@ -42,9 +42,10 @@ export const items: CanvasItem[] = [
 
 	// Components kept for reference
 	{ id: "part-footer-old", name: "Footer (old) · component", src: "/canvas-parts/footer", width: W, x: 0, y: 6400 },
+	{ id: "part-footer-b", name: "Footer · B index · component", src: "/canvas-parts/footer-b", width: W, x: W + 200, y: 6400 },
 
 	// Finished component, picked from the five feels below
-	{ id: "part-scroll-loupe", name: "ScrollLoupe · component (ready)", src: "/canvas-parts/scroll-loupe", width: W, height: H, x: 0, y: 7000 - H },
+	{ id: "part-scroll-loupe", name: "ScrollLoupe · component", src: "/canvas-parts/scroll-loupe", width: W, height: H, x: 0, y: 7000 - H },
 
 	// Section index: five motion feels, one screen each (scroll inside to drive the rail)
 	...(["magnify", "tape", "thread", "spring", "quiet"] as const).map((v, k) => ({

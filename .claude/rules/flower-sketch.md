@@ -7,6 +7,7 @@ paths:
 
 # Flower sketch (About background)
 - **Booting:** `about.astro` dynamically imports the sketch on the first `pointermove`/`pointerdown` (not on load) and skips it under `prefers-reduced-motion` or Data Saver. `FLOWER_MODE` in that script picks the implementation:
+  - `"baked"` (live since 2026-12-21, "too laggy") → `src/scripts/flower-baked.ts`: the deck is painted ahead of time by the same brush code (`src/scripts/flower-bake.ts`, a dev tool, run with `node scripts/bake-flowers.cjs [count] [quality]` while the dev server is up; needs the real GPU) into `public/flowers/f-NN.webp` (800px, 35 × ~48 KB) and drawn with a plain 2D canvas: no p5, no p5.brush on the page. Same CONFIG numbers as flower.ts; change them in both. Re-bake for a new set of flowers.
   - `"stamp"` → `src/scripts/flower.ts`. Faithful port of Framer's `flower/Flower_p5.tsx`: a pre-rendered deck of 35 flowers, stamped with bloom/hold/fade. This is the known-good fallback; keep it unchanged.
   - `"grow"` → `src/scripts/flower-grow.ts`. Experimental: flowers are drawn live ring by ring, and the gesture maps to form (speed → spikiness, direction → rotation, pause/tap → size). Tune with `CONFIG` and `GESTURE` at the top.
 - **Pointer input:** the canvas is fixed and `pointer-events: none`. Input comes from `window` pointer listeners, not p5's handlers, so links stay clickable and touch scrolling stays native. Never `return false` from touch handlers.

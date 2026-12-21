@@ -6,6 +6,8 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import { GlassLayer } from "../components/liquid-glass/glass-layer";
+import { GlassPopupAnchor, GlassPopupSurface, useGlassPopup } from "../components/liquid-glass/glass-popup";
+import { PULL, SPRINGS } from "../components/liquid-glass/engine";
 import { GLASS_PANEL } from "./dev-panels"; // localhost slider panels on/off
 
 // The look of the glass: Piyush's final numbers, 2026-12-20 (bar + Contact + pill). Tune it with the sliders on localhost (glass-panel.ts), then paste the copied numbers here.
@@ -32,8 +34,32 @@ export type Glass = typeof GLASS;
 const bar = document.querySelector<HTMLElement>("[data-nav-bar]");
 const pill = document.querySelector<HTMLElement>("[data-nav-pill]");
 const contact = document.querySelector<HTMLElement>("[data-contact-trigger]");
+// CONTACT_STRETCH (NavContact.astro): the kit's GlassPopup draws Contact's glass and its box as one body, so the bar's
+// own glass layer is not put on Contact as well.
+const contactBox = document.querySelector<HTMLElement>("[data-contact][data-stretch] [data-contact-box]");
 const way = document.querySelector<HTMLElement>("[data-way]"); // Back, case studies only
 const me = document.querySelector<HTMLElement>("[data-me]"); // Piyush = home
+const chips = [...document.querySelectorAll<HTMLElement>("[data-glass-chip]")];
+// In-page chips (Open lab) answer the pointer (2026-12-21): hover swells the glass on wobbly springs, a press grows it,
+// and hold-and-drag pulls it after the pointer, then it swings back like gel. false = still, like the nav.
+const CHIP_WOBBLE = true;
+// How much (2026-12-21 "the swell and pull is very less, make it more"). The library's own numbers stay untouched in its
+// files; these are set on its exported settings at start-up. Only glass that swells is pulled or wobbles, and on this site
+// that is only the in-page chips (the nav's glass is all swell={false}), so the nav is unaffected.
+const CHIP_FEEL = {
+	pullReach: 26, // px the glass follows a drag (library: 10)
+	pullReachPerPx: 0.17, // of its width (library: 0.04)
+	pullStretch: 0.26, // most it stretches along the pull (library: 0.12)
+	pullBounce: 0.62, // swing back like gel when let go: 0 = none, towards 1 = more (library: 0.42)
+	wobbleX: 0.24, // hover wobble damping, width: lower = wobblier (library: 0.42)
+	wobbleY: 0.18, // hover wobble damping, height (library: 0.34)
+};
+if (CHIP_WOBBLE) {
+	Object.assign(PULL, { reachMax: CHIP_FEEL.pullReach, reachPerPx: CHIP_FEEL.pullReachPerPx, stretchMax: CHIP_FEEL.pullStretch, releaseBounce: CHIP_FEEL.pullBounce });
+	const springs = SPRINGS as unknown as Record<string, { omega: number; zeta: number }>;
+	springs.hoverX = { ...springs.hoverX, zeta: CHIP_FEEL.wobbleX };
+	springs.hoverY = { ...springs.hoverY, zeta: CHIP_FEEL.wobbleY };
+} // in-page buttons dressed like Piyush (Home's Open lab); their inner pill is a [data-chip-pill], so it is in `pills` below
 const pills = [pill, document.querySelector<HTMLElement>("[data-contact-pill]"), ...document.querySelectorAll<HTMLElement>("[data-chip-pill]")]; // one pill for the row, shown in pieces: nav-pill.ts
 let set: (g: Glass) => void = () => {};
 
@@ -55,9 +81,14 @@ const show = (g: Glass) => {
 function NavGlass() {
 	const [g, setGlass] = useState<Glass>(GLASS);
 	set = setGlass;
+	// "unfold" = the kit's Popover motion (the button's glass becomes the box), "stretch" = its Select's: NavContact.astro
+	const unfold = contactBox?.closest("[data-contact]")?.getAttribute("data-stretch") === "unfold";
+	const popup = useGlassPopup(unfold ? { opening: "morph", from: "bottom" } : {});
 	return (
 		<>
-			{[bar, contact, way, me].map((host) =>
+			{contactBox && contact && createPortal(<GlassPopupAnchor popup={popup} />, contact)}
+			{contactBox && createPortal(<GlassPopupSurface popup={popup} />, contactBox)}
+			{[bar, contactBox ? null : contact, way, me].map((host) =>
 				host &&
 				createPortal(
 					<GlassLayer
@@ -65,6 +96,18 @@ function NavGlass() {
 						blur={g.frost}
 						optics={{ tintColor: "#fff", refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow }}
 						swell={false}
+					/>,
+					host,
+				),
+			)}
+			{chips.map((host) =>
+				createPortal(
+					<GlassLayer
+						tint={g.tint}
+						blur={g.frost}
+						optics={{ tintColor: "#fff", refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow }}
+						swell={CHIP_WOBBLE}
+						pull={CHIP_WOBBLE}
 					/>,
 					host,
 				),

@@ -1,5 +1,6 @@
 ---
 name: ui-skills-root
+disable-model-invocation: true # local edit 2026-12-21: conflicts with this site (plain CSS / no remote fetch); run only via /ui-skills-root
 description: Use before UI-related work to select the smallest useful UI Skills context through the ui-skills CLI.
 license: MIT
 metadata:

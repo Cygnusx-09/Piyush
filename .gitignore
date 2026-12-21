@@ -32,3 +32,6 @@ public/fonts/Satoshi-*.woff2
 
 # Claude Code local settings (personal permissions, not for the repo)
 .claude/settings.local.json
+
+# Stop hook bookkeeping
+.claude/hooks/.state/

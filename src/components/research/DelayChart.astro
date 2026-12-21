@@ -46,7 +46,7 @@ const H = r0 + rows.length * rowH;
 <style>
 	.delay { margin: 0; color: var(--ink, #111); }
 	.title { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
-	.sub { margin: 0 0 28px; color: var(--muted, #6b6b6b); font-size: 15px; line-height: 1.5; max-width: var(--text-max, 720px); }
+	.sub { margin: 0 0 28px; color: var(--muted, #6b6b6b); font-size: var(--t-ui); line-height: var(--lh-body); max-width: var(--text-max, 720px); }
 	.scroll { overflow-x: auto; }
 	svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: "Google Sans Flex", sans-serif; }
 	.band { font-size: 12px; fill: var(--muted, #6b6b6b); }
@@ -56,5 +56,5 @@ const H = r0 + rows.length * rowH;
 	.end { text-anchor: end; }
 	.dot { fill: currentColor; }
 	.arrow { stroke: currentColor; stroke-width: 1.25; }
-	figcaption { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+	figcaption { margin-top: 16px; font-size: var(--t-small); line-height: var(--lh-small); color: var(--muted, #6b6b6b); }
 </style>

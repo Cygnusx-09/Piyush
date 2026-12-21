@@ -183,7 +183,8 @@ export function navPill(header: HTMLElement) {
 	};
 	// At rest: Contact while its box is open, else the page (on Home, the section) you are on.
 	const rest = () => {
-		if (contactWrap?.hasAttribute("data-open")) return items.findIndex((it) => it.host.el.matches("[data-contact-trigger]"));
+		// …or while the site footer fills the screen (HomeNav sets data-at-contact; 2026-12-22, "Highlight Contact")
+		if (contactWrap?.hasAttribute("data-open") || header.hasAttribute("data-at-contact")) return items.findIndex((it) => it.host.el.matches("[data-contact-trigger]"));
 		const i = links.findIndex((a) => a.hasAttribute("aria-current"));
 		if (i >= 0) return items.findIndex((it) => it.link === i);
 		// no icon is current (Home's intro): rest on Piyush, who is this page

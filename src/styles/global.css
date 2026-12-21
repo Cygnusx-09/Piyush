@@ -1,13 +1,13 @@
 @font-face {
 	font-family: "Geist Mono";
 	src: url("/fonts/GeistMono-Regular.woff2") format("woff2");
-	font-weight: 400;
+	font-weight: var(--w-regular);
 	font-display: swap;
 }
 @font-face {
 	font-family: "Geist Pixel Triangle";
 	src: url("/fonts/GeistPixel-Triangle.woff2") format("woff2");
-	font-weight: 400;
+	font-weight: var(--w-regular);
 	font-display: swap;
 }
 @font-face {
@@ -28,6 +28,41 @@
 	--black-900: rgb(17, 17, 17);
 	--grey-600: rgb(89, 89, 89);
 	--bg: #fff;
+
+	/* TYPE SCALE (Piyush, 2026-12-21): one family (Google Sans Flex), ~1.33 between steps, built from the sizes he used most.
+	   Hierarchy rule: neighbouring levels differ in at most two of size / weight / colour.
+	   Before the scale: ../versions/type-before-scale-2026-12-21/ */
+	--t-display: clamp(56px, 2.5rem + 3.9vw, 96px); /* Home hero, case-study titles, footer CTA */
+	--t-h1: clamp(36px, 1.6rem + 1.7vw, 48px); /* page titles */
+	--t-h2: clamp(28px, 1.5rem + 0.6vw, 32px); /* section headings */
+	--t-h3: 24px; /* sub-heads, lead lines */
+	--t-body: 18px; /* reading text */
+	--t-ui: 16px; /* nav, labels, card titles, buttons */
+	--t-small: 14px; /* tags, captions, meta */
+	--lh-display: 1.05;
+	--lh-h1: 1.1;
+	--lh-h2: 1.15;
+	--lh-h3: 1.25;
+	--lh-body: 1.55;
+	--lh-ui: 1.3;
+	--lh-small: 1.4;
+	--w-regular: 400; /* body */
+	--w-medium: 500; /* UI, sub-heads */
+	--w-semibold: 600; /* headings */
+	/* three text colours; brand/project colours stay their own */
+	--ink: #111; /* primary */
+	--ink-2: #595959; /* secondary, 7:1 on white */
+	--ink-3: #737373; /* meta, 4.7:1 on white: the lightest grey that passes AA for body text */
+}
+
+h1,
+h2,
+h3 {
+	text-wrap: balance; /* no lone word on a heading's last line */
+}
+p,
+li {
+	text-wrap: pretty; /* fewer orphans in running text */
 }
 
 *,
@@ -37,6 +72,7 @@
 }
 
 html {
+	overflow-x: clip; /* with body's: see body */
 	background: var(--bg);
 	color: var(--black-900);
 	font-family: "Google Sans Flex", system-ui, sans-serif;
@@ -44,6 +80,21 @@ html {
 	/* No scrollbar anywhere: the page still scrolls (wheel, keys, touch, Lenis), the bar is just not drawn.
 	   Firefox and the modern standard. */
 	scrollbar-width: none;
+}
+
+/* Form controls don't inherit the page font by default (they fall back to the system font, e.g. Arial):
+   make every button, input, select and textarea use Google Sans Flex too. */
+button,
+input,
+select,
+textarea,
+dialog {
+	font-family: inherit;
+	color: inherit; /* buttons default to the system's black, not the text colour */
+}
+strong,
+b {
+	font-weight: var(--w-semibold); /* the browser's bold is 700; the scale's heaviest is 600 */
 }
 
 /* Chrome, Edge, Safari. On the scrolling element the bar is drawn by the viewport, so html and body both need it. */
@@ -55,6 +106,8 @@ body::-webkit-scrollbar {
 }
 
 body {
+	overflow-x: clip; /* glass canvases reach a little past their buttons (Contact at the right edge on phones): never a sideways scroll.
+	   Needs html's clip too: alone, body's overflow is handed to the viewport (which still scrolls) instead of clipping. */
 	margin: 0;
 }
 

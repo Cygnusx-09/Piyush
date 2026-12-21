@@ -3,58 +3,58 @@
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-Light.woff2") format("woff2");
-	font-weight: 300;
+	font-weight: var(--w-regular);
 	font-style: normal;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-LightItalic.woff2") format("woff2");
-	font-weight: 300;
+	font-weight: var(--w-regular);
 	font-style: italic;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
-	font-weight: 400;
+	font-weight: var(--w-regular);
 	font-style: normal;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-Italic.woff2") format("woff2");
-	font-weight: 400;
+	font-weight: var(--w-regular);
 	font-style: italic;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
-	font-weight: 500;
+	font-weight: var(--w-medium);
 	font-style: normal;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
-	font-weight: 700;
+	font-weight: var(--w-semibold);
 	font-style: normal;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Satoshi";
 	src: url("/fonts/Satoshi-BoldItalic.woff2") format("woff2");
-	font-weight: 700;
+	font-weight: var(--w-semibold);
 	font-style: italic;
 	font-display: swap;
 }
 
 .case {
-	font-family: "Satoshi", system-ui, sans-serif;
-	font-size: 16px;
-	line-height: 1.2; /* Framer's default text line height */
-	color: #000;
+	font-family: "Google Sans Flex", system-ui, sans-serif;
+	font-size: var(--t-ui);
+		line-height: var(--lh-ui); /* Framer's default text line height */
+	color: var(--ink);
 	background: #fff;
 }
 /* Reading width: about 70 letters a line at 20px. Running text on the case studies never gets wider.

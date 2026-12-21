@@ -133,7 +133,7 @@ export const sukhisoul = {
 			{ n: "43+", label: "Issues" },
 		],
 		photos: [
-			{ src: researchAffinityNotes, alt: "Handwritten notes from the usability sessions" },
+			{ src: researchAffinityNotes, alt: "Handwritten heuristic evaluation notes from the user tests" },
 			{ src: researchUsabilityTest, alt: "A participant using the app during a usability test" },
 			{ src: researchAffinityWall, alt: "Affinity-mapping wall of sticky notes" },
 			{ src: researchInterview, alt: "A user interview in progress" },

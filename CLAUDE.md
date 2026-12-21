@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
-Astro rebuild of Piyush's Framer portfolio (live: work-piyush.framer.website, Framer project `Portfolio--TYbVFoqupMNceQw99BVA`, reachable via the Framer MCP). Migration is page by page. Layouts mostly match Framer; Home and About get redesigned. Built so far: `/about`, the 404 page, and all four case studies `/branding`, `/sukhisoul`, `/crd`, `/okcupid`. `/` = Home, built 2026-11-18 from Figma frame **14:74 "Desktop - 2"** (grey boxes = placeholders, gap under hero = Selected Work). Uses `Base` + `HomeNav` + `src/styles/home.css` spacing tokens; scroll-shrinking hero; About = live iframe of /about zoomed to full screen, then navigates (view transition). Progress log and next micro-task: `SESSIONS.md`.
+Astro rebuild of Piyush's Framer portfolio (live: work-piyush.framer.website, Framer project `Portfolio--TYbVFoqupMNceQw99BVA`, reachable via the Framer MCP), page by page. Framer ports: `/about`, 404, `/branding`, `/sukhisoul`, `/crd`, `/okcupid`. Built new from his own designs: `/` (Home), `/morii`, `/sleep-debt`. Check pages: `/canvas` (localhost only), `/research-map`, `/diagram-review`. Home uses `Base` + `HomeNav` + `src/styles/home.css` tokens; the header comment of `src/pages/index.astro` names its current design source and the saved earlier versions. Progress log and next micro-task: `SESSIONS.md`.
 
 ## Commands
 - `npx astro dev --background` starts the dev server on :4321 (see AGENTS.md). Manage it with `npx astro dev status|stop|logs`.
@@ -12,12 +12,7 @@ Astro rebuild of Piyush's Framer portfolio (live: work-piyush.framer.website, Fr
 
 ## Architecture
 - **No UI framework.** Pages are `.astro` files plus plain CSS. Interactive code is vanilla TS inside a `<script>` block. Don't add React unless a feature genuinely needs it. One exception: the nav's liquid glass (`src/scripts/nav-glass.tsx`) mounts a React layer into plain HTML; don't edit `src/components/liquid-glass/`.
-- **Fonts are self-hosted woff2 files in `public/fonts/`**, declared with `@font-face` in `src/styles/global.css`:
-  - Geist Mono (headings)
-  - Geist Pixel Triangle (tagline)
-  - Google Sans Flex (body)
-  
-  The files come from the `geist` and `@fontsource-variable/google-sans-flex` npm packages. No font or asset CDNs (privacy constraint).
+- **One font: Google Sans Flex, everywhere** (Piyush, 2026-12-21: "no matter what … unless I say otherwise specifically"). Every new element, page, chart, canvas-drawn text and preload uses `"Google Sans Flex", system-ui, sans-serif` (file `GoogleSansFlex-wght.woff2`). Another face only when he names it for that element. The Geist, Geist Mono, Geist Pixel Triangle and Satoshi `@font-face` rules stay declared in `global.css` / `case.css` but nothing uses them (an unused @font-face downloads nothing). Self-hosted from npm packages; no font or asset CDNs (privacy constraint).
 - **Colour tokens** carried over from Framer are in `:root` in `global.css`: `--black-900`, `--grey-600`.
 - **About copy lives in `src/content/about.ts`.** Empty strings are not rendered.
 

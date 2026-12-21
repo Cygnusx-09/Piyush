@@ -5,6 +5,7 @@
 import { Image } from "astro:assets";
 import CaseLayout from "../layouts/CaseLayout.astro";
 import NextProject from "../components/case/NextProject.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import Rich from "../components/case/Rich.astro";
 import { crd as c } from "../content/crd";
 
@@ -12,6 +13,16 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 ---
 
 <CaseLayout title={c.title} description={c.description}>
+	<ScrollLoupe sections={[
+		["crdhero", "Overview"],
+		["abstract", "Abstract"],
+		["methods", "Approach & Methodology"],
+		["field", "Field Work"],
+		["scope", "Scope and Limitations"],
+		["insights", "Research Insights"],
+		["artisans", "The Artisans"],
+		["report", "Report"],
+	]} />
 	<main class="main">
 		<!-- 1 · cover -->
 		<div class="hero">
@@ -46,7 +57,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 				</div>
 			</section>
 
-			<section class="research">
+			<section class="research" id="abstract">
 				<div class="abstract">
 					<p class="quote">{c.quote}</p>
 					<h2 class="h-sub">Abstract:</h2>
@@ -68,7 +79,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</div>
 
 		<!-- 4 · approach & methodology -->
-		<section class="methods">
+		<section class="methods" id="methods">
 			<h2 class="h-sub h-dark center">Approach &amp; Methodology</h2>
 			<div class="methods-in">
 				<h3 class="h-big">Ethnographic research</h3>
@@ -77,7 +88,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</section>
 
 		<!-- 5 · field work & process -->
-		<section class="field">
+		<section class="field" id="field">
 			<h2 class="h-big field-head">Field Work &amp; Process</h2>
 			<div class="field-in">
 				<ul class="field-grid">
@@ -92,7 +103,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</section>
 
 		<!-- 6 · scope and limitations -->
-		<section class="scope">
+		<section class="scope" id="scope">
 			<div class="scope-in">
 				<h2 class="h-48">Scope and Limitations</h2>
 				<div class="scope-text">{c.scope.map((p) => <p>{p}</p>)}</div>
@@ -100,7 +111,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</section>
 
 		<!-- 7 · research insights -->
-		<section class="insights">
+		<section class="insights" id="insights">
 			<h2 class="h-insights">Research Insights</h2>
 			{c.insights.map((i) => (
 				<div class="insight">
@@ -111,7 +122,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</section>
 
 		<!-- 8 · the artisans -->
-		<section class="artisans">
+		<section class="artisans" id="artisans">
 			<div class="artisans-head">
 				<h2>The Artisans We Interviewed</h2>
 				<p>{c.artisansIntro}</p>
@@ -127,7 +138,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		</section>
 
 		<!-- 9 · full report -->
-		<section class="report">
+		<section class="report" id="report">
 			<a class="report-link" href={c.report.href} target="_blank" rel="noopener">{c.report.label}<span class="sr-only"> (opens in new tab)</span></a>
 			<div class="books">
 				{c.report.imgs.map((i) => <Image src={i.src} alt={i.alt} widths={[640, 960, 1312, 1968]} sizes="(max-width: 809.98px) 100vw, 46vw" />)}
@@ -167,20 +178,22 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		list-style: none;
 	}
 	.h-sub {
-		font-size: 32px;
-		font-weight: 700;
-		color: rgb(36, 36, 36);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-semibold);
+		color: var(--ink);
 	}
 	.h-dark {
-		color: rgb(35, 35, 35);
+		color: var(--ink);
 	}
 	.center {
 		text-align: center;
 	}
 	.h-big {
-		font-size: 47px;
-		font-weight: 700;
-		color: rgb(35, 35, 35);
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-semibold);
+		color: var(--ink);
 	}
 
 	/* 1 · cover */
@@ -207,7 +220,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 24px;
 	}
 	.tags li {
-		font-weight: 500;
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 		white-space: nowrap;
 	}
@@ -237,17 +250,18 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 120px;
 	}
 	.title {
-		font-size: 2.8rem;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
 		color: var(--black-900);
 	}
 	.title span {
 		display: block;
 	}
 	.t-bold {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 	}
 	.t-rest {
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 	.facts {
 		display: flex;
@@ -265,10 +279,10 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		column-gap: 60px;
 		padding: 0 12px 8px;
 		box-shadow: inset 0 -0.5px 0 rgb(217, 217, 217); /* Framer draws its 0.5px stroke inside the box */
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 	.fact dt {
-		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+		color: var(--ink-3); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
 	}
 	.names {
 		display: grid;
@@ -296,12 +310,14 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 	}
 	.quote {
 		padding-bottom: 42px;
-		font-size: 32px;
-		font-weight: 700;
-		color: rgb(36, 36, 36);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-semibold);
+		color: var(--ink);
 	}
 	.abstract-text {
-		font-size: 20px;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 	.abstract-text p + p::before {
@@ -310,7 +326,7 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		height: 1.2em; /* Framer's empty paragraph between the two */
 	}
 	.abstract-text :global(strong) {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 		color: var(--black-900);
 	}
 	.abstract-img {
@@ -329,7 +345,8 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		padding-top: 120px;
 	}
 	.objectives-text {
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.context {
 		display: flex;
@@ -337,8 +354,9 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 10px;
 	}
 	.context-text {
-		font-size: 24px;
-		font-weight: 500;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 	}
 	.context-text p + p::before {
@@ -369,9 +387,10 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		padding: 8px 24px;
 		border-radius: 20px;
 		box-shadow: inset 0 0 0 1px rgb(192, 192, 192); /* Framer strokes don't take layout space */
-		font-size: 24px;
-		font-weight: 500;
-		color: rgb(35, 35, 35);
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-medium);
+		color: var(--ink);
 	}
 
 	/* 5 · field work */
@@ -404,8 +423,9 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 10px;
 	}
 	.cap {
-		font-size: 14px;
-		font-weight: 300;
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		font-weight: var(--w-regular);
 		font-style: italic;
 		text-align: center;
 	}
@@ -421,12 +441,14 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 10px;
 	}
 	.h-48 {
-		font-size: 48px;
-		font-weight: 700;
-		color: rgb(35, 35, 35);
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-semibold);
+		color: var(--ink);
 	}
 	.scope-text {
-		font-size: 20px;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 	}
 
 	/* 7 · insights */
@@ -437,9 +459,10 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		padding: 120px;
 	}
 	.h-insights {
-		font-size: 3rem;
-		font-weight: 700;
-		color: rgb(35, 35, 35);
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-semibold);
+		color: var(--ink);
 	}
 	.insight {
 		display: flex;
@@ -451,14 +474,15 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		width: 60%;
 	}
 	.insight h3 {
-		font-size: 2rem;
-		font-weight: 500;
-		line-height: 1.32;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		letter-spacing: -0.02em;
 		color: var(--black-900);
 	}
 	.insight p {
-		font-size: 1.1rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 
@@ -477,12 +501,14 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		gap: 10px;
 	}
 	.artisans-head h2 {
-		font-size: 48px;
-		font-weight: 500;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-medium);
 	}
 	.artisans-head p {
 		width: 60%;
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 	}
 	.artisan-grid {
 		width: 80%;
@@ -511,9 +537,10 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		padding: 64px;
 	}
 	.report-link {
-		font-size: 48px;
-		font-weight: 500;
-		color: #000;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-medium);
+		color: var(--ink);
 		text-decoration: underline;
 	}
 	.books {
@@ -553,7 +580,8 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 			width: 100%;
 		}
 		.tags li {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 
 		.split {
@@ -572,30 +600,37 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 			gap: 42px;
 		}
 		.title {
-			font-size: 1.8rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.research {
 			width: 100%;
 			padding: 12px;
 		}
 		.quote {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.abstract .h-sub {
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.abstract-text {
-			font-size: 16px;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		/* Framer's phone override drops the paragraph to 16px but the bold run keeps its own 20px */
 		.abstract-text :global(strong) {
-			font-size: 20px;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.objectives-text {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.context-text {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.methods {
@@ -603,14 +638,17 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		}
 		.methods .h-sub {
 			align-self: stretch;
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 			text-align: left;
 		}
 		.h-big {
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.pills li {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 
 		.field-head {
@@ -633,10 +671,12 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 			width: 100%;
 		}
 		.h-48 {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.scope-text {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.insights {
@@ -644,25 +684,29 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 			padding: 120px 12px 12px;
 		}
 		.h-insights {
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.insight h3,
 		.insight p {
 			width: 100%;
 		}
 		.insight h3 {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 
 		.artisans {
 			padding: 120px 12px 12px;
 		}
 		.artisans-head h2 {
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.artisans-head p {
 			width: 100%;
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.artisan-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -683,7 +727,8 @@ const grid3 = "(max-width: 809.98px) 100vw, 27vw";
 		}
 		.report-link {
 			align-self: flex-start; /* only the words are clickable, like Framer */
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.books {
 			flex-direction: column;

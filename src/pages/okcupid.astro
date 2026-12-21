@@ -5,6 +5,7 @@
 import { Image } from "astro:assets";
 import CaseLayout from "../layouts/CaseLayout.astro";
 import NextProject from "../components/case/NextProject.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import Rich from "../components/case/Rich.astro";
 import { okcupid as o } from "../content/okcupid";
 
@@ -17,6 +18,21 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 ---
 
 <CaseLayout title={o.title} description={o.description}>
+	<ScrollLoupe sections={[
+		["okcupid_hero", "Overview"],
+		["approach", "Approach"],
+		["existing-flow", "Existing User Flow"],
+		["desk-research", "Desk Research"],
+		["photoscroll", "User Research"],
+		["affinity", "Affinity Mapping"],
+		["statement", "Problem Statement"],
+		["journey", "User Journey"],
+		["mental-model", "Mental Models"],
+		["ia", "Information Architecture"],
+		["wireframes", "Wireframes"],
+		["ideas", "Ideas"],
+		["reflections", "Reflections"],
+	]} />
 	<main class="main">
 		<!-- 1 · hero -->
 		<section class="sec hero" id="okcupid_hero">
@@ -50,7 +66,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 3 · problem + outcome -->
-		<section class="sec ov-sec">
+		<section class="sec ov-sec" id="problem">
 			<div class="ov">
 				<div class="ov-problem">
 					<p class="ov-label lh">{o.problem.label}</p>
@@ -75,7 +91,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 5 · approach -->
-		<section class="sec ap-sec">
+		<section class="sec ap-sec" id="approach">
 			<div class="ap">
 				<span class="pill-line black lh ap-label">{o.approach.label}</span>
 				<div class="ap-steps">
@@ -90,7 +106,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 6 · existing user flow -->
-		<section class="sec ex-sec">
+		<section class="sec ex-sec" id="existing-flow">
 			<div class="ex">
 				<div class="ex-head">
 					<span class="pill-dark lh">{o.existing.label}</span>
@@ -115,7 +131,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 7 · desk research -->
-		<section class="sec">
+		<section class="sec" id="desk-research">
 			<div class="desk">
 				<div class="w90"><span class="pill-dark lh">{o.desk.label}</span></div>
 				<div class="desk-grid">
@@ -160,7 +176,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 10 · affinity mapping -->
-		<section class="sec">
+		<section class="sec" id="affinity">
 			<div class="af">
 				<div class="af-head">
 					<span class="pill-dark lh af-pill">{o.affinity.label}</span>
@@ -189,7 +205,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 12 · problem statement -->
-		<section class="sec">
+		<section class="sec" id="statement">
 			<div class="ps">
 				<span class="pill-dark sm lh">{o.statement.label}</span>
 				<div class="ps-text"><p><Rich segs={o.statement.body} /></p></div>
@@ -197,7 +213,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 13 · user journey -->
-		<section class="sec uj-sec">
+		<section class="sec uj-sec" id="journey">
 			<div class="uj">
 				<div class="uj-row-wrap">
 					<div class="uj-row">
@@ -240,7 +256,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 15 · mental model research -->
-		<section class="sec">
+		<section class="sec" id="mental-model">
 			<div class="mm">
 				<div class="mm-top">
 					<div class="mm-label"><span class="pill-dark lh w285">{o.mental.label}</span></div>
@@ -279,7 +295,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 18 · information architecture -->
-		<section class="sec">
+		<section class="sec" id="ia">
 			<div class="iac">
 				<div class="iac-row">
 					<span class="pill-dark lh">{o.ia.label}</span>
@@ -290,7 +306,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 19 · wireframes -->
-		<section class="sec">
+		<section class="sec" id="wireframes">
 			<div class="wf">
 				<div class="wf-head">
 					<span class="pill-dark lh">{o.wire.label}</span>
@@ -306,7 +322,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 21 · idea 1 -->
-		<section class="sec idea-sec i1-sec">
+		<section class="sec idea-sec i1-sec" id="ideas">
 			<div class="idea">
 				<div class="idea-head">
 					<span class="pill-line idea-pill lh">{o.idea1.label}</span>
@@ -404,7 +420,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		</section>
 
 		<!-- 26 · reflections -->
-		<section class="sec rf-sec">
+		<section class="sec rf-sec" id="reflections">
 			<div class="rf">
 				<div class="rf-label"><span class="pill-dark lh w297">{o.reflections.label}</span></div>
 				<div class="rf-grid">{o.reflections.items.map((r) => <div><h2>{r.t}</h2><p class="lh">{r.d}</p></div>)}</div>
@@ -444,7 +460,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.main h1,
 	.main h2,
 	.main h3 {
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 	.lh {
 		line-height: 134.91%;
@@ -494,21 +510,25 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.pill-dark {
 		padding: 8px 24px;
 		background: rgb(28, 28, 28);
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: rgb(238, 238, 238);
 	}
 	.pill-dark.sm {
-		font-size: 1rem;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 	}
 	.pill-dark.xs {
 		padding: 8px 16px;
-		font-size: 1rem;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 	}
 	.pill-line {
 		padding: 8px 24px;
 		box-shadow: inset 0 0 0 1px rgb(28, 28, 28); /* Framer strokes don't take layout space */
-		font-size: 24px;
-		color: rgb(28, 28, 28);
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		color: var(--ink);
 	}
 	.pill-line.black {
 		box-shadow: inset 0 0 0 1px #000;
@@ -516,16 +536,19 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.pill-line.small {
 		padding: 8px 12px;
 		border-radius: 24px;
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 	}
 	.pill-line.sm {
-		font-size: 1rem;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 	}
 	.pill-soft {
 		padding: 8px 16px;
 		box-shadow: inset 0 0 0 1px rgb(192, 192, 192);
-		font-size: 1.25rem;
-		font-weight: 500;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-medium);
 		color: rgb(224, 0, 149);
 	}
 	.w285 {
@@ -537,7 +560,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 
 	.cap {
 		font-style: italic;
-		color: rgb(17, 17, 17);
+		color: var(--ink);
 		text-align: center;
 	}
 	.fig {
@@ -569,7 +592,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		padding-left: 1.4em;
 	}
 	.main ol.bm li::marker {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 	}
 
 	/* auto-fit headings: Framer scales the text to fill its box exactly (SVG viewBox); cqw does the same */
@@ -578,7 +601,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		padding: 10px;
 	}
 	.fit p {
-		font-weight: 300;
+		font-weight: var(--w-regular);
 		font-style: italic;
 		line-height: 1.2;
 		white-space: nowrap;
@@ -600,8 +623,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		padding: 0 64px;
 	}
 	.hero-label {
-		font-weight: 500;
-		color: rgb(78, 78, 78);
+		font-weight: var(--w-medium);
+		color: var(--ink-2);
 	}
 	.hero-main {
 		display: flex;
@@ -610,13 +633,14 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.hero-title {
 		width: 90%;
-		font-size: 5rem;
-		color: rgb(17, 17, 17);
+		font-size: var(--t-display);
+		line-height: var(--lh-display);
+		color: var(--ink);
 	}
 	.hero-body {
 		max-width: min(50%, var(--text-max, 720px));
-		font-size: 1.25rem;
-		line-height: 130%;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		letter-spacing: -0.02em;
 		color: var(--grey-600);
 	}
@@ -665,13 +689,13 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		justify-content: center;
 	}
 	.meta dt {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 		color: var(--grey-600);
 	}
 	.meta dd {
 		display: flex;
 		flex-direction: column;
-		color: rgb(28, 28, 28);
+		color: var(--ink);
 	}
 	.tl-chart {
 		width: 100%;
@@ -687,7 +711,7 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		align-items: center;
 	}
 	.tl-pills .pill-line {
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 
 	/* 3 · problem + outcome */
@@ -706,19 +730,22 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.ov-label {
 		flex: none;
-		font-size: 1.25rem;
-		font-weight: 700;
-		color: rgb(78, 78, 78);
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-semibold);
+		color: var(--ink-2);
 	}
 	.ov-label.big {
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.ov-text {
 		width: 60%;
 		max-width: min(70%, var(--text-max, 720px));
-		font-size: 2rem;
-		font-weight: 500;
-		color: rgb(17, 17, 17);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
+		color: var(--ink);
 	}
 	.ov-out {
 		width: 100%;
@@ -758,8 +785,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.disc-intro p {
 		width: 100%;
 		max-width: min(40%, var(--text-max, 720px));
-		font-size: 24px;
-		font-weight: 300;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-regular);
 		font-style: italic;
 		color: var(--black-900);
 	}
@@ -784,8 +812,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 108px;
 	}
 	.ap-label {
-		font-weight: 500;
-		color: rgb(59, 58, 58);
+		font-weight: var(--w-medium);
+		color: var(--ink-2);
 		white-space: pre;
 	}
 	.ap-steps {
@@ -804,8 +832,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.ap-d {
 		width: 300px;
-		font-weight: 500;
-		color: rgb(78, 78, 78);
+		font-weight: var(--w-medium);
+		color: var(--ink-2);
 	}
 
 	/* 6 · existing user flow */
@@ -835,8 +863,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.ex-lead {
 		width: 40%;
-		font-size: 2rem;
-		color: rgb(17, 17, 17);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		color: var(--ink);
 	}
 	.ex-body-wrap {
 		flex: 1 1 0;
@@ -847,7 +876,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.ex-body {
 		width: 100%;
 		max-width: min(90%, var(--text-max, 720px));
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--grey-600);
 	}
 	.ex-row {
@@ -870,12 +900,14 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		flex-direction: column;
 	}
 	.ex-gap h3 {
-		font-size: 2rem;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		color: rgb(224, 0, 149);
 	}
 	.ex-gap p {
-		font-size: 1.25rem;
-		color: rgb(76, 76, 76);
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		color: var(--ink-2);
 	}
 	.ex-test {
 		flex: 1 1 0;
@@ -941,7 +973,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.ur-body {
 		width: 60%;
-		font-size: 1.7rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.ur-grid {
@@ -965,14 +998,15 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.goals {
 		width: 100%;
 		padding: 10px;
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 	.goals .blank {
 		height: 1.3491em;
 	}
 	.goals :global(strong) {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 	}
 	.stats {
 		margin: 0;
@@ -999,14 +1033,14 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 12px;
 	}
 	.stat-n {
-		font-size: 42px;
-		font-weight: 500;
-		line-height: 1.2;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-medium);
 		color: rgb(224, 0, 149);
 	}
 	.stat-l {
-		font-weight: 500;
-		color: rgb(112, 112, 112);
+		font-weight: var(--w-medium);
+		color: var(--ink-3);
 	}
 
 	/* 9 · research photos — Framer's component is a fixed 1440px frame on desktop, centred (and clipped) */
@@ -1042,7 +1076,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 10px;
 	}
 	.photos-grid figcaption {
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 	}
 
 	/* 10 · affinity */
@@ -1061,7 +1096,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.af-body {
 		max-width: min(50%, var(--text-max, 720px));
-		font-size: 1.7rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.af-key {
@@ -1071,7 +1107,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 33px;
 	}
 	.af-key h2 {
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.af-cards {
@@ -1095,7 +1132,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.af-quote {
 		width: 100%;
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		font-style: italic;
 		color: rgb(224, 0, 149);
 	}
@@ -1106,7 +1144,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	/* At tablet widths the cards get narrower than "Onboarding": Framer breaks mid-word ("Onboardi/ng");
 	   we hyphenate instead (and break after the slash) so the titles stay inside the card */
 	.af-title h3 {
-		font-size: 2.5rem;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
 		color: var(--black-900);
 		hyphens: manual;
 	}
@@ -1131,9 +1170,10 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.afb-text {
 		width: 100%;
 		max-width: min(50%, var(--text-max, 720px));
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		font-style: italic;
-		color: rgb(17, 17, 17);
+		color: var(--ink);
 	}
 
 	/* 12 · problem statement */
@@ -1152,8 +1192,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		max-width: min(60%, var(--text-max, 720px));
 	}
 	.ps-text p {
-		font-size: 2rem;
-		color: rgb(17, 17, 17);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		color: var(--ink);
 	}
 
 	/* 13 · user journey */
@@ -1191,8 +1232,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 10px;
 	}
 	.uj-text {
-		font-size: 1.5rem;
-		color: rgb(17, 17, 17);
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		color: var(--ink);
 	}
 	.uj-steps {
 		display: flex;
@@ -1236,7 +1278,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		flex: 1 1 0;
 		min-width: 0;
 		max-width: min(50%, var(--text-max, 720px));
-		font-size: 1.7rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.pp-grid {
@@ -1255,9 +1298,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.pp-item ol {
 		width: 100%;
-		font-size: 32px;
-		font-weight: 500;
-		line-height: 1.2;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		color: var(--black-900);
 	}
 	.pp-d {
@@ -1267,7 +1310,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.pp-d p {
 		width: 80%;
-		font-size: 1.2rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 
@@ -1323,38 +1367,42 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.mm-c1 h2 {
 		width: 100%;
-		font-size: 42px;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
 		color: rgb(224, 0, 149);
 	}
 	.mm-body {
 		align-self: flex-start;
 		width: 80%;
-		font-weight: 500;
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 	}
 	.mm-asked {
 		width: 100%;
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.mm-asked .lead {
-		font-weight: 300;
+		font-weight: var(--w-regular);
 		color: var(--grey-600);
 	}
 	.mm-asked .q {
-		font-weight: 500;
-		color: rgb(17, 17, 17);
+		font-weight: var(--w-medium);
+		color: var(--ink);
 	}
 	.mm-found {
 		width: 100%;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		font-style: italic;
 		color: var(--black-900);
 	}
 	.mm-find h2 {
 		width: 100%;
 		max-width: 70%;
-		font-size: 42px;
-		color: rgb(71, 71, 71);
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		color: var(--ink-2);
 		text-align: center;
 	}
 	.mm-pills {
@@ -1392,7 +1440,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	.mb-text {
 		width: 100%;
 		max-width: min(40%, var(--text-max, 720px));
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		font-style: italic;
 		letter-spacing: -0.02em;
 		color: rgba(18, 18, 18, 0.93);
@@ -1406,11 +1455,11 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.fit-concept p {
 		font-size: 13.327cqw;
-		color: rgb(64, 64, 64);
+		color: var(--ink-2);
 	}
 	.fit-refined p {
 		font-size: 12.054cqw;
-		color: rgb(64, 64, 64);
+		color: var(--ink-2);
 	}
 
 	/* 18 · information architecture */
@@ -1441,8 +1490,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.iac-text p,
 	.wf-text {
-		font-size: 2rem;
-		color: rgb(71, 71, 71);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		color: var(--ink-2);
 	}
 	.iac-fig {
 		width: 100%;
@@ -1498,12 +1548,14 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.idea-pill {
 		padding: 8px 16px;
-		font-size: 1.2rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 	}
 	.idea-title {
 		flex: 1 1 0;
 		min-width: 0;
-		font-size: 2.5rem;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
 		color: rgb(224, 0, 149);
 	}
 	.idea-title-wrap {
@@ -1529,9 +1581,10 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 	}
 	.i1-li {
 		width: 100%;
-		font-size: 32px;
-		font-weight: 500;
-		color: rgb(71, 71, 71);
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
+		color: var(--ink-2);
 	}
 	.stages-wrap {
 		display: flex;
@@ -1611,7 +1664,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
-		font-size: 1.25rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 	.i-card-text.g60 {
@@ -1624,8 +1678,9 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		color: var(--black-900);
 	}
 	.i-card-text .strong {
-		font-size: 1.3rem;
-		font-weight: 700;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-semibold);
 		color: var(--black-900);
 	}
 	/* "Pick your Must-Haves" sits 120px down in a box as tall as the image */
@@ -1686,7 +1741,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		display: flex;
 		flex-direction: column;
 		gap: 32px;
-		font-size: 1.6rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.i4-img {
@@ -1784,11 +1840,12 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		display: flex;
 		flex-direction: column;
 		gap: 32px;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.i5-list .grey {
-		color: rgb(71, 71, 71);
+		color: var(--ink-2);
 	}
 	/* Framer: the image is 0.5fr alone in its row, i.e. half the row */
 	.i5-why {
@@ -1815,7 +1872,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		padding: 10px;
 	}
 	.rf-label .pill-dark {
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.rf-grid {
 		width: 100%;
@@ -1830,12 +1888,14 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		gap: 24px;
 	}
 	.rf-grid h2 {
-		font-size: 32px;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		color: rgb(224, 0, 149);
 	}
 	.rf-grid p {
-		font-size: 24px;
-		color: rgb(115, 115, 115); /* a11y: was rgb(139), 3.4:1 → 4.7:1 */
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		color: var(--ink-3); /* a11y: was rgb(139), 3.4:1 → 4.7:1 */
 	}
 
 	/* Desktop 2 (≥1600) */
@@ -1851,10 +1911,12 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			gap: 64px 24px;
 		}
 		.pill-soft {
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.ap-d {
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.photos-in {
 			align-items: center;
@@ -1926,7 +1988,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.hero-title {
 			width: 100%;
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.hero-body {
 			max-width: none;
@@ -1969,7 +2032,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		.ov-text {
 			width: 100%;
 			max-width: none;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.ov-out {
 			gap: 64px;
@@ -1983,7 +2047,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.disc-intro p {
 			max-width: min(100%, var(--text-max, 720px));
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		.fit-discovery {
 			width: 80%;
@@ -1996,25 +2061,30 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			gap: 96px;
 		}
 		.pill-soft {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.ap-d {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 
 		.ex-head {
 			max-width: none;
 		}
 		.ex-head .pill-dark {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.ex-lead {
 			width: 100%;
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.ex-body {
 			max-width: none;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.ex-row {
 			max-width: none;
@@ -2033,7 +2103,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 
 		.desk .pill-dark,
 		.ur-head .pill-dark {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.desk-grid {
 			max-width: none;
@@ -2049,7 +2120,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.ur-body {
 			width: 100%;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.ur-grid {
 			max-width: none;
@@ -2062,7 +2134,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			order: -1;
 		}
 		.pill-line.small {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.stats {
 			gap: 24px;
@@ -2071,7 +2144,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			height: auto;
 		}
 		.stat-n {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 
 		.photos-grid {
@@ -2080,20 +2154,24 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 
 		.af-pill {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		.af-body {
 			max-width: none;
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.af-cards {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.af-quote {
-			font-size: 16px;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.af-title h3 {
-			font-size: 1.8rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 
 		.afb-sec {
@@ -2107,7 +2185,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.afb-text {
 			max-width: none;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.ps {
@@ -2117,7 +2196,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.ps .pill-dark,
 		.uj-labels .pill-dark {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		.ps-text {
 			flex: none;
@@ -2125,7 +2205,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			max-width: none;
 		}
 		.ps-text p {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 
 		.uj-sec {
@@ -2162,7 +2243,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			flex: none;
 			width: 100%;
 			max-width: none;
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.pp-grid {
 			max-width: none;
@@ -2170,10 +2252,12 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.pp-item ol {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.pp-d p {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		/* rows stay equal height on phone (Framer keeps "auto" rows here) */
@@ -2186,7 +2270,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.mm-c1 h2,
 		.mm-find h2 {
-			font-size: 2rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.mm-body {
 			width: 100%;
@@ -2203,7 +2288,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			justify-content: flex-start;
 		}
 		.mm-pills .pill-line {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.mb-fig,
@@ -2212,7 +2298,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.mb-text {
 			max-width: none;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.fit-concept,
@@ -2231,7 +2318,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.iac-row .pill-dark,
 		.wf-head .pill-dark {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.iac-text {
 			width: 100%;
@@ -2239,7 +2327,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.iac-text p,
 		.wf-text {
-			font-size: 1.8rem;
+			font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		}
 		.iac-fig {
 			max-width: none;
@@ -2259,16 +2348,19 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			width: 100%;
 		}
 		.idea-pill {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.idea-title {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.i1 {
 			max-width: none;
 		}
 		.i1-li {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.stages-wrap {
 			flex-direction: column;
@@ -2279,7 +2371,8 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 		}
 		.stage-pill {
 			padding: 8px 12px;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.stages :global(.a125) {
 			width: 64px;
@@ -2375,16 +2468,19 @@ const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBo
 			max-width: none;
 		}
 		.rf-label .pill-dark {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.rf-grid {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.rf-grid h2 {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.rf-grid p {
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 	}
 </style>

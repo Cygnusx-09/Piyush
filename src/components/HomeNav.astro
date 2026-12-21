@@ -76,6 +76,14 @@ const links = [
 	addEventListener("scroll", follow, { passive: true });
 	follow();
 
+	// Every page: once the site footer's top has come up past mid-screen, Contact is where you are (pill rests on it)
+	const footer = document.getElementById("site-footer");
+	if (footer)
+		new IntersectionObserver(([e]) => {
+			header.toggleAttribute("data-at-contact", e.isIntersecting);
+			pill.refresh();
+		}, { rootMargin: "0px 0px -50% 0px" }).observe(footer);
+
 	// Back or Home: Back only when the page before this one, in this tab, was on this site
 	const way = header.querySelector<HTMLAnchorElement>("[data-way]");
 	if (way) {
@@ -204,9 +212,9 @@ const links = [
 		padding-inline: var(--gutter);
 		margin-bottom: var(--nav-shift, 0px); /* SukhiSoul: its 10px of air goes under the bar, not above it */
 		font-family: "Google Sans Flex", system-ui, sans-serif;
-		font-size: 1rem;
-		font-weight: 500;
-		line-height: 1.2;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
+		font-weight: var(--w-medium);
 	}
 	/* Gone: up past its own top edge and the 12px it is pinned at, so no sliver is left showing.
 	   Leaving is quicker than returning (Apple: getting out of the way is not an event). */
@@ -301,6 +309,10 @@ const links = [
 	.link[aria-current] .icon::after {
 		opacity: calc(1 - var(--open) * 2);
 	}
+	/* at the footer the pill is on Contact: the page's own dot steps back too */
+	:global([data-at-contact]) .link[aria-current] .icon::after {
+		opacity: 0;
+	}
 	.word {
 		width: calc(var(--w, 0px) * var(--open));
 		overflow: hidden;
@@ -341,7 +353,7 @@ const links = [
 		padding: 0 24px 0 22px; /* icon side 2px less, so both look equal */
 		border-radius: 999px;
 		background: #fff;
-		color: #111;
+		color: var(--ink);
 		text-decoration: none;
 		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
 		transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
@@ -417,7 +429,7 @@ const links = [
 
 	/* clear pill: black text all the time; until the glass draws, a hairline shows where it is */
 	[data-pill="clear"] .link {
-		color: #111;
+		color: var(--ink);
 	}
 	[data-pill="clear"] .pill {
 		background: var(--pill-fill, #fff); /* GLASS.pillWhite in nav-glass.tsx */

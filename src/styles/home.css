@@ -11,7 +11,7 @@
 
 	/* layout rhythm — between things */
 	--space-head: clamp(24px, 3.4vw, 48px); /* section label → its content */
-	--space-section: clamp(120px, 16.5vw, 240px); /* section → section */
+	--space-section: clamp(160px, 28.9vw, 416px); /* section → section: his Figma 381:124 (~411-419 → 416), was 240 */
 
 	/* horizontal */
 	/* --gutter, the one left edge, is set in components/HomeNav.astro: every page shares it */
@@ -19,8 +19,8 @@
 	--home-nav-h: clamp(80px, 5.2vw + 36px, 111px); /* the bar ends here: 111 @1440 as in his Figma */
 
 	/* Kite redesign (2026-12-17), values at 1440 */
-	--space-intro: clamp(48px, 12.6vw, 181px); /* nav → the sentence: 292 from the top */
-	--space-bio: clamp(24px, 3.75vw, 54px); /* sentence → "Previously" */
+	--space-intro: clamp(64px, 14.8vw, 213px); /* nav → the sentence: +32 on desktop (was clamp(48px, 12.6vw, 181px); 2026-12-21 "the whole text … too") */
+	--space-bio: clamp(16px, 1.7vw, 24px); /* sentence → "Previously": 24 on desktop = --space-3 (2026-12-21: 54 → 64 → 48 → 32 → 24) */
 	--mist-h: clamp(64px, 12svh, 140px); /* the bottom mist: how tall */
 	--mist-blur: 12px; /* the strongest blur, at the bottom edge; it halves layer by layer going up */
 	--mist-white: 0.85; /* how white it is at the very bottom */
@@ -28,7 +28,7 @@
 	--space-work: clamp(40px, 5.5vw, 80px); /* "Previously" → "Selected work": small, so the first project shows in the lower third of the first screen (2026-12-17; was clamp(120px, 36vw, 522px)) */
 	--space-label: clamp(24px, 2.4vw, 35px); /* "Selected work" → first picture */
 	--work-label-x: 21px; /* "Selected work" sits out in the margin, as in Kite */
-	--column-max: 1200px; /* the projects, Lab and Research */
+	--column-max: 1112px; /* the projects and Research: his Figma column 1113 → 1112 on the 8px grid (was 1200) */
 	--column-gutter: clamp(24px, 8.33vw, 120px); /* = 120 at 1440, so the column is exactly 1200 there */
 	--work-shape: 1200 / 444; /* project pictures: wider, same height (his comment); new thumbnails to come */
 	--work-h: clamp(240px, 64svh, 680px); /* project picture height: one project a screen (2026-12-17) */
@@ -44,7 +44,33 @@
 	--edge-blur: 11px; /* how out of focus the edge gets */
 	--edge-band: 1.3; /* how far in the photo turns sharp, in fades: higher = a wider blurry strip */
 
-	--radius: 8px;
+	--radius: 12px; /* his Figma 381:124 (was 8) */
+
+	/* Home editorial grid (his Figma "Home / Desktop 1440", 381:124, rebuilt on a grid 2026-12-21).
+	   Three zones, as named lines: the MARGIN (labels hang here, Müller-Brockmann style), the CONTENT (12 columns),
+	   and FULL bleed (the Lab strip). At 1440: margin 24 · content 1112 at x 164 · columns 78 · gutter 16.
+
+	   |full|edge                 |content  12 cols × 78, gutter 16  content|                 edge|full|
+	   0    24                    164                                    1276                 1416 1440   */
+	--grid-margin: var(--space-3); /* the screen edge → labels and the Open lab pill: 24 */
+	--grid-gutter: var(--space-2); /* between columns, and so between any two cards side by side: 16 */
+	--grid-columns: 12;
+	--content: min(var(--column-max), 100vw - 2 * var(--column-gutter)); /* the content zone's width */
+	--col: calc((var(--content) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns)); /* one column: 78 at 1440 */
+	--page-grid:
+		[full-start] var(--grid-margin)
+		[edge-start] minmax(0, 1fr)
+		[content-start] min(var(--column-max), 100% - 2 * var(--column-gutter))
+		[content-end] minmax(0, 1fr)
+		[edge-end] var(--grid-margin)
+		[full-end];
+	--grid-gap: var(--grid-gutter); /* older name, same gutter */
+	--grid-row: var(--space-5); /* a row's text → the next row's pictures: 48 */
+	--head-gap: var(--space-4); /* a section's label (and its line) → its content: 32 (Figma 35 / 25 / 14) */
+	--label-edge: var(--grid-margin); /* older name: labels sit on the edge line (Figma 11 / 24 / 164 → 24) */
+	--work-feature: 1112 / 560; /* the featured project, 12 columns: 560 tall at 1440 (was 472; 2026-12-21 "increase the height") */
+	--work-half: 548 / 560; /* the grid projects, 6 columns: same height as the featured one */
+	--research-half: 528 / 473; /* Research cards: Figma 381:124 (528 × 473, 2026-12-21; was 548 / 472) */
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

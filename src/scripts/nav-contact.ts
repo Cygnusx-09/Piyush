@@ -5,12 +5,37 @@ export function navContact(root: HTMLElement) {
 	const trigger = root.querySelector<HTMLButtonElement>("[data-contact-trigger]")!;
 	const copy = root.querySelector<HTMLButtonElement>("[data-copy]")!;
 	const status = root.querySelector<HTMLElement>("[data-copy-status]")!;
+	const box = root.querySelector<HTMLElement>("[data-contact-box]")!;
+	const stretch = root.hasAttribute("data-stretch");
 	const isOpen = () => root.hasAttribute("data-open");
+	let closing = 0;
 	const set = (open: boolean, instant = false) => {
 		root.toggleAttribute("data-instant", instant);
 		root.toggleAttribute("data-open", open);
 		trigger.setAttribute("aria-expanded", String(open));
+		if (stretch) glass(open);
 	};
+	// CONTACT_STRETCH: the glass (GlassPopup) watches the box itself: data-open while open, data-ending-style while it
+	// closes, and the box stays until every animation in it has finished (the glass finishes its own once it is back in the pill).
+	function glass(open: boolean) {
+		const turn = ++closing;
+		if (open) {
+			box.removeAttribute("data-ending-style");
+			box.setAttribute("data-open", "");
+			return;
+		}
+		if (!box.hasAttribute("data-open")) return;
+		box.setAttribute("data-ending-style", "");
+		const done = () => {
+			if (turn !== closing) return; // reopened on the way: it carries on from there
+			box.removeAttribute("data-ending-style");
+			box.removeAttribute("data-open");
+		};
+		requestAnimationFrame(() => {
+			Promise.all(box.getAnimations({ subtree: true }).map((a) => a.finished)).then(done, done);
+			setTimeout(done, 2000); // safety: never left half shut
+		});
+	}
 
 	// detail 0 = Enter or Space: no animation for the keyboard
 	trigger.addEventListener("click", (e) => set(!isOpen(), e.detail === 0));

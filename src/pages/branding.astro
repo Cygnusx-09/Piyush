@@ -3,6 +3,7 @@
 import { Image } from "astro:assets";
 import CaseLayout from "../layouts/CaseLayout.astro";
 import NextProject from "../components/case/NextProject.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import { branding as b } from "../content/branding";
 
 const full = "100vw";
@@ -14,6 +15,12 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 ---
 
 <CaseLayout title={b.title} description={b.description}>
+	<ScrollLoupe names={false} sections={[
+		["brand_hero", "Overview"],
+		["vision", "Vision"],
+		["process", "Research and Design Process"],
+		["direction", "Creative Direction"],
+	]} />
 	<main class="main">
 		<section class="hero" id="brand_hero">
 			<div class="hero-text">
@@ -25,7 +32,7 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 		<Image class="hero-img" src={b.img.shopSign.src} alt={b.img.shopSign.alt} widths={wide} sizes={full} loading="eager" fetchpriority="high" />
 		<Image class="full logo-overview" src={b.img.logoOverview.src} alt={b.img.logoOverview.alt} widths={wide} sizes="(max-width: 809.98px) 120vw, 100vw" />
 
-		<section class="vision">
+		<section class="vision" id="vision">
 			<div class="vision-text">
 				<h2>{b.vision.title}</h2>
 				<p>{b.vision.body}</p>
@@ -62,7 +69,7 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 			{b.research.map((r) => <Image src={r.src} alt={r.alt} widths={[400, 800, 1200]} sizes="(max-width: 809.98px) 176px, 17vw" />)}
 		</div>
 
-		<section class="text-block direction">
+		<section class="text-block direction" id="direction">
 			<div class="text-col">
 				<h2>{b.direction.title}</h2>
 				<p>{b.direction.body}</p>
@@ -111,8 +118,9 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 	.hero-name {
 		display: inline;
 		margin: 0;
-		font-size: 36px;
-		font-weight: 700;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-semibold);
 	}
 	.tags {
 		display: flex;
@@ -126,9 +134,10 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 		padding: 4px 12px;
 		border-radius: 5px;
 		background: rgb(225, 225, 225);
-		font-size: 14px;
-		font-weight: 500;
-		color: rgb(94, 94, 94); /* a11y: was rgb(116) — 3.6:1 on the chip, now 5:1 */
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		font-weight: var(--w-medium);
+		color: var(--ink-2); /* a11y: was rgb(116) — 3.6:1 on the chip, now 5:1 */
 	}
 
 	.main :global(.hero-img) {
@@ -151,14 +160,15 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 	}
 	.vision-text h2 {
 		margin: 0;
-		font-size: 32px;
-		font-weight: 700;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-semibold);
 		color: var(--grey-600);
 	}
 	.vision-text p {
-		font-size: 1rem;
-		font-weight: 700;
-		line-height: 1.5;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
+		font-weight: var(--w-semibold);
 		letter-spacing: -0.02em;
 		color: var(--grey-600);
 	}
@@ -202,8 +212,9 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 	}
 	.text-col h2 {
 		margin: 0;
-		font-size: 21px;
-		font-weight: 500;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-medium);
 		color: var(--black-900);
 	}
 	.text-col p {
@@ -246,10 +257,12 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 		}
 		.hero-text {
 			width: 90%;
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		.hero-name {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.tags {
 			/* Framer's auto-width wrapping stack ends up one tag per line */
@@ -273,10 +286,12 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 			padding: 12px;
 		}
 		.vision-text h2 {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.vision-text p {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		.main :global(.vision-img) {
 			width: 100%;
@@ -296,11 +311,13 @@ const words = (t: string) => t.split(/(\S*-\S*)/);
 			width: 100%;
 		}
 		.text-col p {
-			font-size: 0.8rem;
+			font-size: var(--t-small);
+		line-height: var(--lh-small);
 		}
 		/* Framer quirk kept as-is: only "Creative Direction" drops to 1rem; the process title stays 21px */
 		.text-block.direction h2 {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.research {
 			flex-wrap: wrap;

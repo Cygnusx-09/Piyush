@@ -1,10 +1,16 @@
 ---
 // / — Home, from Piyush's Kite edit "Home — Desktop 1440" (2026-12-17): centred intro, projects 1200 wide, a project index on the right.
 // Before it: ../versions/home-before-kite-redesign-2026-12-17/ (left-aligned, About zoom at the end). Older: home-before-intro-2026-12-16/.
-// Fonts: Google Sans Flex (nav, hero, body — the global default), Geist (section labels).
+// Fonts: Google Sans Flex (nav, hero, body — the global default), Google Sans Flex everywhere (2026-12-21: one font site-wide).
 import Base from "../layouts/Base.astro";
 import HomeNav from "../components/HomeNav.astro";
 import SoftImage from "../components/SoftImage.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
+import LabStrip from "../components/LabStrip.astro";
+import HeroReel from "../components/case/HeroReel.astro";
+import { morii } from "../content/morii";
+import SiteFooter from "../components/SiteFooter.astro";
+import { navIcons } from "../components/nav-icons"; // Open lab uses the nav's own Lab icon (terminal)
 import "../styles/home.css";
 import "lenis/dist/lenis.css";
 import okDiscovery from "../assets/case/okcupid/hero-discovery.png";
@@ -15,17 +21,38 @@ import sleepCover from "../assets/sleep/cover-illustration.webp";
 import moriiTool from "../assets/case/morii/hero-a.webp";
 
 const work = [
+	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Creative tech · Craft design tool", img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain", reel: morii.hero },
 	{ href: "/okcupid", title: "OkCupid", line: "Rebuilding trust in compatibility matching", tags: "UX research · Mobile", img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" },
 	{ href: "/sukhisoul", title: "SukhiSoul", line: "This one mistake changed our design process", tags: "Product design · Mobile", img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" },
 	{ href: "/branding", title: "Surabhi Bakery", line: "Brand identity for a 55-year-old bakery", tags: "Brand identity", img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" },
-	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Creative tech · Web tool", img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain" },
 ];
 const research = [
-	{ href: "/sleep-debt", title: "Sleep debt", line: "A systems map of student sleep", tags: "Systems thinking", img: sleepCover, alt: "Illustration of two children asleep under red and green quilts", fit: "cover" },
+	{ href: "/sleep-debt", title: "Sleep debt", line: "A systems map of student sleep", tags: "Design research · Systems thinking", img: sleepCover, alt: "Illustration of two children asleep under red and green quilts", fit: "cover" },
 	{ href: "/crd", title: "Khadi Wool, Bikaner", line: "A short-term ethnographic study", tags: "Field research", img: crdHero, alt: "An artisan spinning yarn at a charkha", fit: "cover" },
 ];
 // one card for both: one a row in Work, two a row in Research, all on the 1200px column
-const sections = { work: { items: work, sizes: "(max-width: 809.98px) 100vw, min(1200px, 84vw)" }, research: { items: research, sizes: "(max-width: 809.98px) 100vw, min(600px, 42vw)" } };
+const sections = { work: { items: work, sizes: "(max-width: 809.98px) 100vw, min(1200px, 84vw)" }, research: { items: research, sizes: "(max-width: 809.98px) 100vw, min(548px, 42vw)" } };
+// Work layout: "grid" = his Figma 381:124 (2026-12-21): one featured project, then two a row, plus a draft slot
+// for the next project. "slots" = one project a screen, as before (2026-12-17).
+const HOME_LAYOUT: "grid" | "slots" = "grid";
+// Project pictures: true = edges melt into the page (blur + fade, 2026-12-17); false = plain, rounded (2026-12-21 "remove the blur for now")
+const SOFT_EDGES = false;
+// Morii's card plays its case-study hero reel (the screens gliding into the centre) instead of a still (2026-12-21). false = the still.
+const MORII_REEL = true;
+// The bottom of the screen: "gradual" = a pure progressive blur, no white (his Framer reference, 2026-12-21);
+// "mist" = blur under a white wash (2026-12-17)
+const BOTTOM_BLUR: "gradual" | "mist" = "gradual";
+const draft = { title: "Next project", line: "In progress", tags: "Coming soon" }; // the fifth slot until the new project is ready
+// Section index on the right: "loupe" = ScrollLoupe (the case-study component), one mark per project plus About,
+// Lab and Research. "projects" = the old project index (odometer name, only while the projects pass).
+const HOME_INDEX: "loupe" | "projects" = "loupe";
+// in the grid two projects share a row (same scroll height), so the loupe marks sections, not projects
+const loupe: [string, string][] =
+	HOME_LAYOUT === "grid"
+		? [["intro", "About"], ["work", "Selected work"], ["lab", "Lab"], ["research", "Research"]]
+		: [["intro", "About"], ...work.map((w) => [w.href.slice(1), w.title] as [string, string]), ["lab", "Lab"], ["research", "Research"]];
+// Lab on Home: "strip" = the drifting row of experiments (LabStrip, 2026-12-21); "panel" = the old grey "Open Lab" panel.
+const LAB_TEASER: "strip" | "panel" = "strip";
 const TICKS = 12; // lines in the project index; the bulge travels down them as you scroll the projects
 ---
 
@@ -42,26 +69,34 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 			})();
 		</script>
 		<!-- a soft white mist at the bottom of the screen: the page fades and blurs into it (2026-12-17) -->
-		<div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-		<section class="intro" aria-labelledby="name" data-nav-section="piyush" data-color-reveal>
+		{HOME_INDEX === "loupe" && <ScrollLoupe sections={loupe} />}
+		{BOTTOM_BLUR === "mist" && <div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>}
+		{BOTTOM_BLUR === "gradual" && <div class="gradual-blur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>}
+		<section class="intro" id="intro" aria-labelledby="name" data-nav-section="piyush" data-color-reveal>
 			<h1 class="bio" id="name" data-reveal="hover">Piyush Bhayekar designs mobile and web experiences with research and ship them with code <br class="wide-only" />which people won't notice but always feel</h1>
 			<p class="before" data-reveal="hover">Previously creative tech intern @moriidesign</p>
 		</section>
 
 		<section class="work" id="work" data-nav-section="work" aria-labelledby="work-h">
 			<!-- the project index: pinned on the right while the projects pass; the name rolls like an odometer -->
-			<div class="index-rail" aria-hidden="true">
-				<div class="index" data-index>
-					<span class="index-name" data-index-name><span>{work[0].title}</span></span>
-					{Array.from({ length: TICKS }, () => <i />)}
+			{HOME_INDEX === "projects" && (
+				<div class="index-rail" aria-hidden="true">
+					<div class="index" data-index>
+						<span class="index-name" data-index-name><span>{work[0].title}</span></span>
+						{Array.from({ length: TICKS }, () => <i />)}
+					</div>
 				</div>
-			</div>
-			<h2 class="work-label" id="work-h">Selected work</h2>
-			<ul class="cards wide" data-index-cards>
-				{sections.work.items.map((w) => (
-					<li data-index-title={w.title}>
+			)}
+			<div class="sec-head"><h2 class="work-label" id="work-h">Selected work</h2></div>
+			<ul class:list={["cards wide", { grid: HOME_LAYOUT === "grid" }]} data-index-cards>
+				{sections.work.items.map((w, i) => (
+					<li id={w.href.slice(1)} data-index-title={w.title}>
 						<a class="card" href={w.href} data-snap>
-							<SoftImage src={w.img} alt={w.alt} fit={w.fit} sizes={sections.work.sizes} />
+							{MORII_REEL && w.reel ? (
+								<div class="thumb reel-thumb"><HeroReel images={w.reel} /></div>
+							) : (
+								<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} sizes={HOME_LAYOUT === "grid" && i > 0 ? "(max-width: 809.98px) 100vw, min(548px, 42vw)" : sections.work.sizes} />
+							)}
 							<div class="meta">
 								<h3>{w.title}</h3>
 								<p>{w.line}</p>
@@ -70,25 +105,51 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 						</a>
 					</li>
 				))}
+				{HOME_LAYOUT === "grid" && (
+					<li class="draft">
+						<div class="draft-thumb" aria-hidden="true"></div>
+						<div class="meta">
+							<h3>{draft.title}</h3>
+							<p>{draft.line}</p>
+							<p class="muted">{draft.tags}</p>
+						</div>
+					</li>
+				)}
 			</ul>
 		</section>
 
 		<!-- lab -->
 		<section class="block" id="lab" data-nav-section="lab" aria-labelledby="lab-h">
-			<h2 class="label" id="lab-h">Check out my experiments at Lab</h2>
-			<a class="panel wide" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener">
-				<span class="panel-label">Open Lab<span class="sr-only"> (opens in new tab)</span></span>
-			</a>
+			<div class="sec-head">
+				<h2 class="label" id="lab-h">Check out my experiments at Lab</h2>
+				<span class="lab-open-swell">
+				<a class="lab-open" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener" data-glass-host data-glass-chip data-nav="open-lab" data-icon-play draggable="false">
+					<i class="lab-open-pill" data-chip-pill data-glass-host aria-hidden="true"></i>
+					<span class="lab-open-icon" aria-hidden="true" set:html={navIcons.lab} />
+					<span>Open lab</span><span class="sr-only"> (opens in new tab)</span>
+				</a>
+				</span>
+			</div>
+			{LAB_TEASER === "strip" ? (
+				<LabStrip />
+			) : (
+				<a class="panel wide" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener">
+					<span class="panel-label">Open Lab<span class="sr-only"> (opens in new tab)</span></span>
+				</a>
+			)}
 		</section>
 
 
 		<section class="block" id="research" data-nav-section="research" aria-labelledby="res-h">
-			<h2 class="label" id="res-h">Research work I have done</h2>
-			<ul class="cards wide two">
+			<div class="sec-head res-head">
+				<h2 class="label" id="res-h">Research</h2>
+				<p class="label-line">Collection of design research and ethnographic field work</p>
+			</div>
+			<ul class="cards wide two res-cards">
 				{sections.research.items.map((w) => (
 					<li>
 						<a class="card" href={w.href}>
-							<SoftImage src={w.img} alt={w.alt} fit={w.fit} sizes={sections.research.sizes} />
+							<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} sizes={sections.research.sizes} />
 							<div class="meta">
 								<h3>{w.title}</h3>
 								<p>{w.line}</p>
@@ -101,30 +162,59 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		</section>
 		<!-- About is off Home for now; a footer comes next. The zoom-into-/about section: ../versions/home-before-kite-redesign-2026-12-17/index.astro -->
 	</main>
+	<SiteFooter />
 </Base>
 
 <style>
 	/* Spacing tokens: src/styles/home.css. Layout from his Kite frame "Home — Desktop 1440" (2026-12-17). */
+	.home {
+		overflow-x: clip; /* safety: nothing should ever make the page scroll sideways */
+	}
 	.intro {
 		margin-inline: var(--gutter);
 	}
-	/* everything below the intro shares one centred column: 1200 wide at 1440 (x=120), as in Kite */
-	.column,
-	.block,
+	/* Everything below the intro sits on one editorial grid (--page-grid in home.css): each section is the grid,
+	   and its parts place themselves by name. Default = the content zone; heads = edge; the Lab strip = full. */
+	.work,
+	.block {
+		display: grid;
+		grid-template-columns: var(--page-grid);
+	}
+	.work > *,
+	.block > * {
+		grid-column: content;
+	}
+	.block > :global(.lab-strip) {
+		grid-column: full;
+	}
+	/* the 12 columns inside the content zone: cards span 12 (featured) or 6 (two a row) */
 	.cards.wide {
-		width: min(var(--column-max), 100% - 2 * var(--column-gutter));
-		margin-inline: auto;
+		grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+		column-gap: var(--grid-gutter);
 	}
-	.block .cards.wide {
-		width: 100%; /* already inside the column */
+	.cards.wide > li {
+		grid-column: span 12;
 	}
-	/* section labels: Geist SemiBold 21 / 1.2 */
+	/* section heads (Figma 381:124): the label sits out at the screen edge (--label-edge), whatever the column;
+	   Lab's has the Open lab pill at the other edge */
+	.sec-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-bottom: var(--head-gap);
+	}
+	.work > .sec-head,
+	.block > .sec-head {
+		grid-column: edge; /* from the left edge line (24) to the right one: labels hang in the margin */
+	}
+	/* section labels: Google Sans Flex SemiBold 21 (Figma had Geist) / 1.2 */
 	.label {
-		margin: 0 0 var(--space-head);
-		font-family: "Geist", system-ui, sans-serif;
-		font-size: 1.3125rem;
-		font-weight: 600;
-		line-height: 1.2;
+		margin: 0;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-semibold);
 	}
 	.muted {
 		color: var(--grey-600);
@@ -168,8 +258,47 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		/* white → transparent, eased (no line where it starts) */
 		background: linear-gradient(to top, rgb(255 255 255 / var(--mist-white)) 0%, rgb(255 255 255 / calc(var(--mist-white) * 0.82)) 15%, rgb(255 255 255 / calc(var(--mist-white) * 0.6)) 32%, rgb(255 255 255 / calc(var(--mist-white) * 0.36)) 52%, rgb(255 255 255 / calc(var(--mist-white) * 0.15)) 72%, rgb(255 255 255 / calc(var(--mist-white) * 0.04)) 88%, rgb(255 255 255 / 0) 100%);
 	}
+	/* "gradual" (his Framer reference): five layers, each blurring a wider band than the one above, about twice as
+	   hard, up to --gblur-max at the bottom edge. Each band: fades in, holds for 20%, fades out (the last holds to the edge).
+	   Same stops as the Framer component: 0/20/40/60, 20/40/60/80, 40/60/80/100, 60/80/100, 80/100. */
+	.gradual-blur {
+		--gblur-max: 16px; /* the strongest blur, at the bottom (Framer: 1rem) */
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 5;
+		height: var(--gblur-h, var(--mist-h));
+		pointer-events: none;
+	}
+	.gradual-blur > i {
+		position: absolute;
+		inset: 0;
+		-webkit-backdrop-filter: blur(calc(var(--gblur-max) * var(--k)));
+		backdrop-filter: blur(calc(var(--gblur-max) * var(--k)));
+		-webkit-mask-image: var(--band);
+		mask-image: var(--band);
+	}
+	.gradual-blur > i:nth-child(1) { --k: 0.083; --band: linear-gradient(transparent 0%, #000 20%, #000 40%, transparent 60%); }
+	.gradual-blur > i:nth-child(2) { --k: 0.166; --band: linear-gradient(transparent 20%, #000 40%, #000 60%, transparent 80%); }
+	.gradual-blur > i:nth-child(3) { --k: 0.377; --band: linear-gradient(transparent 40%, #000 60%, #000 80%, transparent 100%); }
+	.gradual-blur > i:nth-child(4) { --k: 0.749; --band: linear-gradient(transparent 60%, #000 80%, #000 100%); }
+	.gradual-blur > i:nth-child(5) { --k: 1; --band: linear-gradient(transparent 80%, #000 100%); }
+	/* the footer's last line stays sharp: the bottom blur fades out as the footer comes up (script below) */
+	.gradual-blur,
+	.mist {
+		transition: opacity 320ms ease-out;
+	}
+	:global(.blur-off) .gradual-blur,
+	:global(.blur-off) .mist {
+		opacity: 0;
+	}
+	/* Research → footer line: 240 ("add more space", 2026-12-21). On the section, not the footer: the footer's own
+	   scoped margin outranked a margin set from here, so the 160 meant before never applied (the gap was 16). */
+	#research {
+		margin-bottom: 240px;
+	}
 	@media (prefers-reduced-transparency: reduce) {
-		.mist > i {
+		.mist > i,
+		.gradual-blur {
 			display: none;
 		}
 	}
@@ -190,21 +319,21 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		opacity: 0;
 	}
 	.bio {
-		max-width: 604px;
+		max-width: 604px; /* tried 10 grid columns (924) on 2026-12-21: he preferred this */
 		margin: 0 auto;
-		color: #232323;
-		font-size: clamp(1.25rem, 1.125rem + 0.42vw, 1.5rem);
-		font-weight: 500;
-		line-height: 1.2;
+		color: var(--ink);
+		font-size: var(--t-h2); /* one step up the scale (was --t-h3, 24; 2026-12-21 "increase the font size of about me") */
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		letter-spacing: normal;
 		text-wrap: balance;
 	}
 	.before {
 		margin: var(--space-bio) 0 0;
-		color: #404040;
-		font-size: clamp(1rem, 0.9rem + 0.42vw, 1.25rem);
-		font-weight: 500;
-		line-height: 1.35;
+		color: var(--ink-2);
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-medium);
 	}
 	@media (max-width: 809.98px) {
 		.wide-only {
@@ -219,14 +348,14 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	.work {
 		position: relative;
 	}
-	/* "Selected work": Kite Medium 24, -0.02em, one line (his call 2026-12-17), at x=21 */
+	/* "Selected work": Kite Medium 24, -0.02em, one line (his call 2026-12-17); at the label edge with the others */
 	.work-label {
 		white-space: nowrap;
-		margin: 0 0 var(--space-label) var(--work-label-x);
-		color: #111;
-		font-size: 1.5rem;
-		font-weight: 500;
-		line-height: 1.2;
+		margin: 0;
+		color: var(--ink);
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-medium);
 		letter-spacing: -0.02em;
 	}
 
@@ -239,22 +368,212 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	}
 	/* one project a screen (2026-12-17): each sits centred in a screen-tall slot, and scrolling snaps to it */
 	/* one project a screen (2026-12-17): the gap makes each start a screen after the last; scrolling snaps to it */
-	.work .cards {
-		gap: calc(var(--work-slot) - var(--work-h) - var(--work-meta));
+	.work .cards:not(.grid) {
+		row-gap: calc(var(--work-slot) - var(--work-h) - var(--work-meta)); /* HOME_LAYOUT "slots" only */
 	}
 	.work .cards :global(.thumb) {
 		aspect-ratio: auto;
 		height: var(--work-h);
 	}
 	/* wide screens: pictures --work-wide × their height (was 2:1), height fixed at --work-h so one project a screen still holds; never past --work-side */
+	/* HOME_LAYOUT "slots" only: one project a screen, wider than the content zone, so it spans the full grid */
+	.work > .cards.wide:not(.grid) {
+		grid-column: full;
+	}
 	@media (min-width: 810px) {
-		.work .cards.wide {
+		.work .cards.wide:not(.grid) {
 			width: min(var(--work-h) * var(--work-wide), 100% - 2 * var(--work-side));
+			margin-inline: auto;
 		}
 	}
 	.two {
-		--shape: var(--research-shape);
-		grid-template-columns: repeat(2, 1fr);
+		--shape: var(--research-half); /* Figma 381:124: 6 columns × 472 */
+		row-gap: var(--grid-row);
+	}
+	.cards.wide.two > li {
+		grid-column: span 6; /* two a row (needs .cards.wide to outrank the span-12 default) */
+	}
+
+	/* HOME_LAYOUT "grid" (Figma 381:124): featured project across the column, then two a row; one gap, one row rhythm */
+	.work .cards.wide.grid {
+		row-gap: var(--grid-row);
+	}
+	.work .cards.grid > li {
+		--shape: var(--work-half);
+		grid-column: span 6; /* two a row */
+	}
+	.work .cards.grid > li:first-child {
+		--shape: var(--work-feature);
+		grid-column: span 12; /* featured: the whole content zone */
+	}
+	.work .cards.grid :global(.thumb) {
+		aspect-ratio: var(--shape);
+		height: auto;
+	}
+	/* MORII_REEL: the case-study reel fills the card's own shape (the reel's 1062:494 gives way to --shape) */
+	.reel-thumb {
+		overflow: hidden;
+		border-radius: var(--radius);
+	}
+	.reel-thumb :global(.reel) {
+		aspect-ratio: auto;
+		height: 100%;
+		border-radius: 0;
+		background: #f1f1f1; /* the same grey box as the other project cards (2026-12-21) */
+		--fade-white: 0; /* the reel's white edge fade would show as a white band on grey; the edge blur stays */
+	}
+	/* the fifth slot: the next project, still in the works */
+	.draft-thumb {
+		aspect-ratio: var(--shape);
+		border-radius: var(--radius);
+		background: #ededed;
+	}
+	.draft .meta {
+		color: var(--grey-600);
+	}
+
+	/* Research's line (Figma 381:124, node 502:198): at the other edge, right-aligned, top level with the label;
+	   Google Sans Flex Regular 16 / 1.2, -0.02em, two lines in 263px */
+	.res-head {
+		align-items: flex-start;
+	}
+	.label-line {
+		margin: 0;
+		max-width: 264px;
+		text-align: right;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: var(--t-ui);
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		font-weight: var(--w-regular);
+		color: var(--ink);
+	}
+	/* Figma: two cards 528 × 473, 57 apart across the content zone (not the 16 gutter) → the 64 step */
+	@media (min-width: 810px) {
+		.cards.wide.res-cards {
+			column-gap: var(--space-6); /* (11 gaps of a 12-column grid: on a phone it would overflow; there the cards stack) */
+		}
+	}
+	@media (max-width: 809.98px) {
+		.res-head {
+			flex-direction: column;
+			gap: var(--space-1);
+		}
+		.label-line {
+			text-align: left;
+		}
+	}
+
+	/* Open lab: the same white pill as the nav's Piyush / Contact (HomeNav .way, before its glass): 56 tall, hairline +
+	   soft shadow, 20px icon 10 from the word, Medium 16. Icon = the nav's Lab icon (terminal); hover plays its nudge. */
+	.lab-open {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 10px;
+		box-sizing: border-box;
+		height: 56px;
+		padding: 0 24px 0 22px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
+		font-weight: var(--w-medium);
+		text-decoration: none;
+		white-space: nowrap;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
+		transition: transform 160ms var(--ease-out), box-shadow 160ms ease-out;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.lab-open {
+		position: relative;
+		isolation: isolate;
+	}
+	.lab-open > span {
+		position: relative;
+		z-index: 1; /* over the glass and the pill */
+	}
+	.lab-open > span:not(.lab-open-icon) {
+		padding-top: 1px; /* level with the icon, as in the nav */
+	}
+	/* the white pill inside, 6 in from the edge (the nav's --pad): its glass is drawn by nav-glass.tsx, like Piyush's */
+	.lab-open-pill {
+		position: absolute;
+		z-index: 0;
+		inset: 6px;
+		border-radius: 999px;
+		background: #fff;
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); /* until the glass draws, a hairline shows where it is */
+		pointer-events: none;
+	}
+	.lab-open-pill :global(canvas) {
+		opacity: var(--pill-solid, 1);
+	}
+	.lab-open-icon {
+		display: flex;
+	}
+	.lab-open {
+		-webkit-user-drag: none; /* no "drag this link" ghost: holding and dragging pulls the glass instead */
+		user-select: none;
+	}
+	.lab-open-icon :global(svg) {
+		width: 20px;
+		height: 20px;
+	}
+	/* no :active shrink: the glass answers the press itself (CHIP_WOBBLE in scripts/nav-glass.tsx) and scales the button.
+	   On top of the library's small swell (1.04 hover / 1.08 press, fixed in its files), this wrapper adds more, on a
+	   springy curve that overshoots and settles. Total ≈ 1.10 hover, ≈ 1.19 press. */
+	.lab-open-swell {
+		--swell-hover: 1.06;
+		--swell-press: 1.1;
+		display: inline-flex;
+		flex: none;
+		transition: scale 520ms cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots ~10% past, then settles */
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.lab-open-swell:hover {
+			scale: var(--swell-hover);
+		}
+	}
+	.lab-open-swell:active {
+		scale: var(--swell-press);
+		transition-duration: 260ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lab-open-swell {
+			transition: none;
+		}
+		.lab-open-swell:hover,
+		.lab-open-swell:active {
+			scale: none;
+		}
+	}
+	.lab-open:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 2px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.lab-open {
+			transition: none;
+		}
+	}
+	@media (max-width: 809.98px) {
+		.work .cards.grid > li,
+		.cards.wide.two > li {
+			grid-column: span 12; /* phones: one a row */
+		}
+		.work .cards.grid > li,
+		.work .cards.grid > li:first-child {
+			--shape: 4 / 3; /* the wide and the near-square shapes are both too thin / too tall on a phone */
+		}
+		.lab-open {
+			height: 52px; /* the nav's phone height */
+			padding: 0 16px 0 14px;
+			gap: 8px;
+		}
 	}
 	.card {
 		display: block;
@@ -289,8 +608,9 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	}
 	.meta h3 {
 		margin: 0 0 var(--space-1);
-		font-size: 1.25rem;
-		font-weight: 500;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-medium);
 	}
 	.meta p {
 		margin: 0;
@@ -299,6 +619,7 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 
 	/* the project index (Kite: 12 lines at the right edge, 17px apart, 20 → 39 wide where you are; the name 12px #686868) */
 	.index-rail {
+		grid-column: full;
 		position: sticky;
 		top: calc(50svh - var(--index-h) / 2);
 		z-index: 5;
@@ -327,7 +648,7 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		top: 0; /* JS: level with the bulge */
 		display: block;
 		overflow: hidden;
-		color: #686868;
+		color: var(--ink-3);
 		font-size: 0.75rem;
 		line-height: 1.2;
 		letter-spacing: -0.01em;
@@ -356,7 +677,7 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		border-radius: var(--radius);
 		transition: transform 160ms var(--ease-out);
 		background: #d9d9d9;
-		color: #000;
+		color: var(--ink);
 		text-decoration: none;
 	}
 	.panel-label {
@@ -366,9 +687,9 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		padding: var(--space-1) var(--space-2);
 		border-radius: 999px;
 		background: #fff;
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1;
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		font-weight: var(--w-medium);
 	}
 
 	@media (max-width: 809.98px) {
@@ -382,13 +703,34 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		.two {
 			--shape: 4 / 3;
 		}
-		.work-label {
-			margin-left: var(--column-gutter);
-		}
 	}
 </style>
 
 <script>
+	// Open lab plays the nav's Lab icon exactly as the nav does (2026-12-21): data-nav gives it the nav's icon timings
+	// (styles/nav-icons.css), data-play runs the prompt's nudge, ripple() waves the cursor line (scripts/nav-wave.ts).
+	import { ripple } from "../scripts/nav-wave";
+	{
+		// the bottom blur steps away once the footer's last line is on screen, so the end of the page reads sharp
+		const end = document.querySelector("[data-site-footer] .end");
+		if (end) new IntersectionObserver(([e]) => document.documentElement.classList.toggle("blur-off", e.isIntersecting), { rootMargin: "0px 0px 120px 0px" }).observe(end);
+	}
+	{
+		const PLAY = 1150; // ms, as in nav-pill.ts
+		const still = matchMedia("(prefers-reduced-motion: reduce)");
+		for (const a of document.querySelectorAll<HTMLElement>("[data-icon-play]")) {
+			const play = () => {
+				if (a.hasAttribute("data-play") || still.matches) return;
+				a.setAttribute("data-play", "");
+				const line = a.querySelector<SVGPathElement>(".te-cursor");
+				if (line) ripple(line);
+				setTimeout(() => a.removeAttribute("data-play"), PLAY);
+			};
+			a.addEventListener("pointerenter", play);
+			a.addEventListener("focus", play);
+		}
+	}
+
 	import Lenis from "lenis";
 	import { colorReveal } from "../scripts/color-reveal/reveal";
 
@@ -414,6 +756,7 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	const SCROLL_CATCH = 0.13; // how quickly the page catches up with the wheel: higher = quicker, lower = floatier (Lenis default 0.1)
 	const SCROLL_SPEED = 1.3; // distance per wheel notch / trackpad swipe (1 = the browser's own)
 	const lenis = reduce ? null : new Lenis({ autoRaf: true, anchors: true, lerp: SCROLL_CATCH, wheelMultiplier: SCROLL_SPEED, touchMultiplier: SCROLL_SPEED });
+	if (lenis) (window as unknown as { __lenis: Lenis }).__lenis = lenis; // ScrollLoupe glides with it
 
 	// Snap between projects: when scrolling settles inside the work list, it glides so one project sits centred.
 	// A small nudge is enough to go on to the next one (never pulled back to where you were); a long flick lands

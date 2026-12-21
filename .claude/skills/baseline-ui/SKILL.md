@@ -1,5 +1,6 @@
 ---
 name: baseline-ui
+disable-model-invocation: true # local edit 2026-12-21: conflicts with this site (plain CSS / no remote fetch); run only via /baseline-ui
 description: Quickly deslop UI code by fixing spacing, hierarchy, typography, and small layout issues. Use when the interface needs a fast cleanup or polish pass.
 ---
 

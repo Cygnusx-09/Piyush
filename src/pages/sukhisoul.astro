@@ -4,6 +4,7 @@
 import { Image } from "astro:assets";
 import CaseLayout from "../layouts/CaseLayout.astro";
 import NextProject from "../components/case/NextProject.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import Rich from "../components/case/Rich.astro";
 import { sukhisoul as s } from "../content/sukhisoul";
 
@@ -12,6 +13,18 @@ const wide = [640, 960, 1280, 1920, 2560];
 ---
 
 <CaseLayout title={s.title} description={s.description} stackGap={10}>
+	<ScrollLoupe sections={[
+		["sukhihero", "Overview"],
+		["started", "How We Started"],
+		["again", "Why Again"],
+		["going", "How It's Going"],
+		["discovery", "Discovery"],
+		["research", "User Research"],
+		["insights", "Insights"],
+		["problems", "Core Problems"],
+		["ideation", "Ideation"],
+		["wireframes", "Wireframes"],
+	]} />
 	<main class="main">
 		<!-- 1 · cover -->
 		<section class="hero" id="sukhihero">
@@ -26,7 +39,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 2 · overview -->
-		<section class="overview">
+		<section class="overview" id="overview">
 			<div class="ov-left">
 				<p class="ov-label">{s.overview.label}</p>
 				<div class="ov-body">
@@ -38,7 +51,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 3 · how we started -->
-		<section class="team">
+		<section class="team" id="started">
 			<div class="team-left">
 				<p class="label team-label">{s.started.label}</p>
 				<div class="team-story">
@@ -61,7 +74,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 4 · why again -->
-		<section class="context">
+		<section class="context" id="again">
 			<div class="context-in">
 				<div class="again">
 					<p class="label again-label">{s.again.label}</p>
@@ -77,7 +90,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 5 · reflection + how is it going -->
-		<section class="reflect">
+		<section class="reflect" id="going">
 			<div class="reflect-in">
 				<div class="statements">
 					{s.reflection.map((r) => <p><Rich segs={r} /></p>)}
@@ -98,7 +111,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 7 · discovery -->
-		<section class="discovery">
+		<section class="discovery" id="discovery">
 			<div class="disc-in">
 				<p class="disc-label">{s.discovery.label}</p>
 				<div class="disc-row">
@@ -123,7 +136,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 9 · user research -->
-		<section class="research">
+		<section class="research" id="research">
 			<div class="res-in">
 				<div class="res-row">
 					<p class="res-text"><Rich segs={s.research.body} /></p>
@@ -137,7 +150,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 10 · insights (verbatim quotes) -->
-		<section class="insights">
+		<section class="insights" id="insights">
 			<div class="ins-in">
 				<span class="chip small">{s.insights.tag}</span>
 				<ul class="quotes">{s.insights.quotes.map((q) => <li>{q}</li>)}</ul>
@@ -145,7 +158,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 11 · core problems -->
-		<section class="problems">
+		<section class="problems" id="problems">
 			<div class="prob-in">
 				<h2 class="big-title">{s.problems.title}</h2>
 				<p class="prob-text"><Rich segs={s.problems.body} /></p>
@@ -165,7 +178,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</div>
 
 		<!-- 13 · ideation / lean UX -->
-		<section class="lean">
+		<section class="lean" id="ideation">
 			<div class="lean-in">
 				<h2 class="big-title">{s.ideation.title}</h2>
 				<div class="lean-row">
@@ -196,7 +209,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		</section>
 
 		<!-- 15 · wireframes -->
-		<section class="ideas">
+		<section class="ideas" id="wireframes">
 			<div class="ideas-head"><h2 class="big-title">{s.wireframes.title}</h2></div>
 			<div class="ideas-cont">
 				<div class="idea-row">
@@ -248,33 +261,35 @@ const wide = [640, 960, 1280, 1920, 2560];
 		padding-left: 33px;
 	}
 	.main :global(strong) {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 	}
 	.label {
-		font-weight: 700;
-		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+		font-weight: var(--w-semibold);
+		color: var(--ink-3); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
 	}
 	.chip {
 		align-self: flex-start;
 		padding: 4px 12px;
 		border-radius: 5px;
 		background: rgb(239, 239, 239);
-		font-size: 1rem;
-		font-weight: 500;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 		white-space: nowrap;
 	}
 	.chip.small {
-		font-size: 14px;
-		color: rgb(102, 102, 102); /* a11y: was rgb(124) on #efefef, 3.6:1 → 5:1 */
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		color: var(--ink-2); /* a11y: on the #efefef chip the lightest grey that passes is --ink-2 (6.3:1) */
 	}
 	.big-title {
 		width: 50%;
 		padding: 10px;
-		font-size: 94px;
-		font-weight: 300;
-		color: rgb(146, 146, 146); /* a11y: was rgb(164), 2.5:1 → 3.1:1 (large text) */
-		line-height: 1.2;
+		font-size: var(--t-display);
+		line-height: var(--lh-display);
+		font-weight: var(--w-regular);
+		color: var(--ink-3); /* a11y: was rgb(164), 2.5:1 → 3.1:1 (large text) */
 	}
 	.fig {
 		margin: 0;
@@ -285,7 +300,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.fig figcaption {
 		font-style: italic;
-		font-weight: 300;
+		font-weight: var(--w-regular);
 		text-align: center;
 	}
 
@@ -305,19 +320,22 @@ const wide = [640, 960, 1280, 1920, 2560];
 		gap: 10px;
 	}
 	.hero-name {
-		font-size: 42px;
-		font-weight: 700;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-semibold);
 	}
 	.hero-headline {
 		width: 383px;
-		font-size: 1.9rem;
-		font-weight: 500;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		color: var(--black-900);
 	}
 	.hero-sub {
 		width: 383px;
-		font-size: 1.1rem;
-		font-weight: 500;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 	}
 	.hero-phones {
@@ -344,19 +362,21 @@ const wide = [640, 960, 1280, 1920, 2560];
 	.ov-label {
 		flex: 0 1 auto;
 		min-width: 0;
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 	.ov-body {
 		flex: none;
 		width: 80%;
 	}
 	.ov-name {
-		font-size: 42px;
-		font-weight: 700;
+		font-size: var(--t-h1);
+		line-height: var(--lh-h1);
+		font-weight: var(--w-semibold);
 		font-style: italic;
 	}
 	.ov-text {
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 		white-space: pre-wrap;
 	}
@@ -372,9 +392,10 @@ const wide = [640, 960, 1280, 1920, 2560];
 		padding: 4px 12px;
 		border-radius: 5px;
 		background: rgb(225, 225, 225);
-		font-size: 14px;
-		font-weight: 500;
-		color: rgb(94, 94, 94); /* a11y: was rgb(116), 3.6:1 → 5:1 */
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		font-weight: var(--w-medium);
+		color: var(--ink-2); /* a11y: was rgb(116), 3.6:1 → 5:1 */
 		text-align: center;
 		white-space: nowrap;
 	}
@@ -402,7 +423,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		gap: 18px;
 	}
 	.date {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 		font-style: italic;
 		color: var(--grey-600);
 	}
@@ -412,7 +433,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 		gap: 42px;
 	}
 	.story-body {
-		font-size: 1.75rem;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 		color: var(--black-900);
 	}
 	.story-note {
@@ -438,7 +460,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		column-gap: 60px;
 		padding: 0 12px 8px;
 		box-shadow: inset 0 -1px 0 rgb(225, 225, 225); /* Framer draws strokes inside the box */
-		font-weight: 500;
+		font-weight: var(--w-medium);
 	}
 	/* Framer's "Design Team / Development team" grid: equal-height rows, 12px apart */
 	.fact.equal {
@@ -455,7 +477,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 		width: 183px;
 	}
 	.fact dt {
-		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+		color: var(--ink-3); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
 	}
 	.fact dd {
 		margin: 0;
@@ -491,15 +513,17 @@ const wide = [640, 960, 1280, 1920, 2560];
 		gap: 24px;
 	}
 	.again-lead {
-		font-size: 1.5rem;
-		font-weight: 700;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
+		font-weight: var(--w-semibold);
 		font-style: italic;
 	}
 	.again-list {
 		display: flex;
 		flex-direction: column;
 		gap: 40px;
-		font-size: 1.2rem;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		color: var(--grey-600);
 	}
 	.again-phones {
@@ -533,8 +557,9 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.statements p {
 		width: 40%;
-		font-size: 1.2rem;
-		font-weight: 300;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-regular);
 		font-style: italic;
 	}
 	.going {
@@ -551,7 +576,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.going-text p {
 		width: 60%;
-		font-size: 1.75rem;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
 	}
 
 	/* 6 · timeline */
@@ -588,7 +614,7 @@ const wide = [640, 960, 1280, 1920, 2560];
 	.disc-label {
 		width: 10%;
 		padding: 10px;
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 		color: var(--grey-600);
 	}
 	.disc-row {
@@ -604,8 +630,9 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.disc-text p {
 		width: 80%;
-		font-size: 2.2rem;
-		font-weight: 500;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		color: var(--black-900);
 	}
 	.disc-tag {
@@ -637,11 +664,12 @@ const wide = [640, 960, 1280, 1920, 2560];
 		display: flex;
 		flex-direction: column;
 		gap: 49px;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	/* Framer's list marker takes the weight of the item's first run (item 3 starts bold) */
 	.heur-list li.bold-marker::marker {
-		font-weight: 700;
+		font-weight: var(--w-semibold);
 	}
 	.heur-imgs {
 		flex: 1;
@@ -683,7 +711,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.res-text {
 		width: 60%;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		color: var(--black-900);
 	}
 	.res-side {
@@ -711,13 +740,14 @@ const wide = [640, 960, 1280, 1920, 2560];
 		white-space: nowrap;
 	}
 	.stat-n {
-		font-size: 56px;
-		font-weight: 300;
-		line-height: 1.2;
+		font-size: var(--t-display);
+		line-height: var(--lh-display);
+		font-weight: var(--w-regular);
 	}
 	.stat-l {
-		font-size: 14px;
-		font-weight: 500;
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+		font-weight: var(--w-medium);
 	}
 	.photos {
 		width: 100%;
@@ -751,7 +781,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 		list-style: none;
 	}
 	.quotes li {
-		font-size: 20px;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
 		font-style: italic;
 		white-space: pre-wrap;
 	}
@@ -772,7 +803,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 		align-self: flex-end;
 		width: 60%;
 		padding: 10px;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 
 	/* 12 · problem cards */
@@ -800,14 +832,15 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.card h3 {
 		padding-bottom: 32px;
-		font-size: 34px;
-		font-weight: 500;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-medium);
 		color: var(--black-900);
 	}
 	.card p {
-		font-size: 24px;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		font-style: italic;
-		line-height: 134.91%;
 		letter-spacing: -0.02em;
 		color: rgb(55, 123, 151); /* a11y: was rgb(61,136,167), 4:1 → 4.7:1 at phone size */
 	}
@@ -837,7 +870,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 	.lean-text {
 		width: 50%;
 		flex: none;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.lean-row .fig {
 		flex: 1;
@@ -864,7 +898,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 	.arch-text {
 		width: 60%;
 		margin-bottom: 1.2em; /* Framer's text box carries one empty trailing line */
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 
 	/* 15 · wireframes */
@@ -914,8 +949,9 @@ const wide = [640, 960, 1280, 1920, 2560];
 	.idea h3 {
 		position: relative;
 		padding-left: 1.40625em; /* 45px at 32px */
-		font-size: 2rem;
-		font-weight: 700;
+		font-size: var(--t-h2);
+		line-height: var(--lh-h2);
+		font-weight: var(--w-semibold);
 		color: var(--black-900);
 	}
 	.idea h3::before {
@@ -924,8 +960,9 @@ const wide = [640, 960, 1280, 1920, 2560];
 		left: 0;
 	}
 	.idea p {
-		font-size: 1.25rem;
-		font-weight: 500;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+		font-weight: var(--w-medium);
 		color: var(--grey-600);
 	}
 	.idea-imgs {
@@ -947,7 +984,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 	}
 	.ongoing p {
 		width: 60%;
-		font-size: 1.5rem;
+		font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 	}
 	.ongoing :global(.rich-link) {
 		color: inherit;
@@ -997,10 +1035,12 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.hero-name {
-			font-size: 1.4rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.hero-headline {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.hero-sub {
 			font-size: 0.6rem;
@@ -1023,7 +1063,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.ov-text {
-			font-size: 1.2rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.ov-tags {
 			width: 100%;
@@ -1046,7 +1087,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.story-body {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.facts {
 			width: 100%;
@@ -1066,11 +1108,13 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.again-lead {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.again-list {
 			padding-left: 22px;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.again-phones {
 			width: 100%;
@@ -1079,7 +1123,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 
 		.statements p {
 			width: 100%;
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.going {
 			flex-direction: column;
@@ -1090,7 +1135,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.going-text p {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 
 		.timeline {
@@ -1113,7 +1159,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.disc-text p {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.disc-tag {
 			justify-content: flex-start;
@@ -1132,7 +1179,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 			gap: 24px;
 			padding-left: 27.5px;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.heur-imgs,
 		.heur-row.second .heur-imgs {
@@ -1151,7 +1199,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 		}
 		.res-text {
 			width: 100%;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.res-side {
 			margin-left: 0;
@@ -1185,23 +1234,28 @@ const wide = [640, 960, 1280, 1920, 2560];
 		}
 		.big-title {
 			width: 100%;
-			font-size: 4rem;
+			font-size: var(--t-display);
+		line-height: var(--lh-display);
 		}
 		.problems .big-title {
-			font-size: 3rem;
+			font-size: var(--t-h1);
+		line-height: var(--lh-h1);
 		}
 		.prob-text {
 			width: 100%;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 		.core {
 			grid-template-columns: 1fr;
 		}
 		.card h3 {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.card p {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 
 		.lean-in {
@@ -1216,7 +1270,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.lean-text {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 
 		.arch-block,
@@ -1224,7 +1279,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.arch-text {
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 
 		.ideas-cont {
@@ -1251,10 +1307,12 @@ const wide = [640, 960, 1280, 1920, 2560];
 			width: 100%;
 		}
 		.idea h3 {
-			font-size: 1.5rem;
+			font-size: var(--t-h3);
+		line-height: var(--lh-h3);
 		}
 		.idea p {
-			font-size: 1rem;
+			font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		}
 		.idea-imgs {
 			gap: 32px;
@@ -1262,7 +1320,8 @@ const wide = [640, 960, 1280, 1920, 2560];
 		}
 		.ongoing p {
 			width: 90%;
-			font-size: 1.25rem;
+			font-size: var(--t-body);
+		line-height: var(--lh-body);
 		}
 	}
 </style>

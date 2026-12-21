@@ -30,10 +30,7 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 		</footer>
 	</main>
 
-	<!-- Evening Badminton (p5.brush watercolor). Self-hosted in public/sketches/; src is set only when scrolled near -->
-	<section class="sketch" aria-label="Evening Badminton, a watercolor sketch made in code">
-		<iframe id="badminton" scrolling="no" data-src="/sketches/evening-badminton/index.html" title="Evening Badminton — animated watercolor of a park badminton court, painted live with p5.brush"></iframe>
-	</section>
+	<!-- One screen (2026-12-21). The Evening Badminton sketch that sat below is removed (too heavy): saved in ../versions/about-badminton-removed-2026-12-21/ -->
 </Base>
 
 <style is:global>
@@ -66,9 +63,9 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 
 	.tagline {
 		margin: 0;
-		font-family: "Geist Pixel Triangle", "Geist Mono", monospace;
-		font-size: 0.8rem;
-		line-height: 1.3;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
 		letter-spacing: -0.01em;
 		color: var(--black-900);
 		text-wrap: balance;
@@ -76,7 +73,8 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 	.tagline a {
 		margin-left: 0.6em;
 		font-family: "Google Sans Flex", sans-serif;
-		font-size: 1rem;
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		padding-block: 4px; /* a11y: ≥24px tap height; vertical padding on an inline link doesn't move the line */
 	}
 
@@ -104,30 +102,8 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 		/* Framer had mix-blend difference, but the live site renders it unblended (cyan) — matched to live */
 	}
 
-	.sketch {
-		--sketch-gap: 50svh; /* empty space between the About first screen and the sketch — tune by eye */
-		padding: var(--sketch-gap) 50px 96px;
-	}
-	.sketch iframe {
-		display: block;
-		width: 100%;
-		max-width: 800px;
-		aspect-ratio: 7 / 5; /* sketch canvas is 1400×1000 */
-		margin-inline: auto;
-		border: 0;
-		background: var(--bg); /* sketch paper is white too, so the frame doesn't flash before it loads */
-		/* feather all four edges so the painting dissolves into the page instead of sitting in a box */
-		--feather: 9%;
-		mask-image:
-			linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
-			linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
-		mask-composite: intersect;
-	}
 
 	@media (max-width: 809.98px) {
-		.sketch {
-			padding: var(--sketch-gap) 24px 64px;
-		}
 		.page {
 			padding: 100px 24px 0;
 		}
@@ -140,28 +116,17 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 <script>
 	// "grow" = live-drawn, gesture-shaped flowers (flower-grow.ts)
 	// "stamp" = original pre-rendered deck of 35 (flower.ts)
-	const FLOWER_MODE: "grow" | "stamp" = "stamp"; // "grow" v4 is broken (brush strokes miss the layer) — see SESSIONS.md
+	// "baked" = the same deck painted ahead of time (public/flowers/, scripts/bake-flowers.cjs), drawn without p5 (flower-baked.ts):
+	//           nothing to paint on the visitor's machine (2026-12-21, "too laggy")
+	const FLOWER_MODE: "baked" | "grow" | "stamp" = "baked"; // "grow" v4 is broken (brush strokes miss the layer) — see SESSIONS.md
 
-	// Badminton sketch paints ~24 frames up front (heavy), so load it only when it's about to scroll into view
-	const badminton = document.getElementById("badminton") as HTMLIFrameElement | null;
-	if (badminton) {
-		const io = new IntersectionObserver(
-			(entries) => {
-				if (!entries.some((e) => e.isIntersecting)) return;
-				io.disconnect();
-				badminton.src = badminton.dataset.src!;
-			},
-			{ rootMargin: "300px 0px" },
-		);
-		io.observe(badminton);
-	}
 
 	const host = document.getElementById("flowers");
 	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-	// The sketch (~700 KB of p5 + p5.brush) only downloads once the visitor actually moves a pointer or touches the page,
+	// The flowers (baked: ~1.7 MB of pictures, fetched in the background; stamp: ~700 KB of p5 + p5.brush) only download once the visitor actually moves a pointer or touches the page,
 	// and never under Data Saver.
 	const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-	// Flowers live on the first screen only (Piyush, 2026-11-18: page got heavy with the badminton sketch below):
+	// Flowers live on the first screen only (Piyush, 2026-11-18):
 	// a pointer below the first viewport height plants nothing, and the canvas fades out once scrolled past it.
 	const FLOWER_ZONE_VH = 1; // how far down the page flowers may bloom, in viewport heights
 	const inZone = (e: PointerEvent) => scrollY + e.clientY < innerHeight * FLOWER_ZONE_VH;
@@ -175,9 +140,11 @@ const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, 
 			if (!inZone(e)) return; // don't download p5 for a pointer that's below the flower zone
 			removeEventListener("pointermove", boot);
 			removeEventListener("pointerdown", boot);
-			(FLOWER_MODE === "grow" ? import("../scripts/flower-grow") : import("../scripts/flower")).then((m) =>
-				FLOWER_MODE === "grow" ? m.startFlowers(host) : m.startFlowers(host, inZone),
-			);
+			if (FLOWER_MODE === "baked") void import("../scripts/flower-baked").then((m) => m.startFlowers(host, inZone));
+			else
+				(FLOWER_MODE === "grow" ? import("../scripts/flower-grow") : import("../scripts/flower")).then((m) =>
+					FLOWER_MODE === "grow" ? m.startFlowers(host) : m.startFlowers(host, inZone),
+				);
 		};
 		addEventListener("pointermove", boot, { passive: true });
 		addEventListener("pointerdown", boot, { passive: true });

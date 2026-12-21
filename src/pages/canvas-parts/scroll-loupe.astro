@@ -17,10 +17,10 @@ const sections: [string, string][] = [
 <Base title="ScrollLoupe · component" preloadFonts={["GoogleSansFlex-wght"]}>
 	<ScrollLoupe sections={sections} />
 	<aside class="note">
-		<p class="k">ScrollLoupe · ready</p>
+		<p class="k">ScrollLoupe · component</p>
 		<p class="feel">Where am I on this page, and where are its sections.</p>
-		<p>Grey lines stand for the whole page; the lens swells where you are. The name rolls when a section's top crosses mid-screen. Hover for every section, click one to go there.</p>
-		<p class="knobs">src/components/case/ScrollLoupe.astro<br />&lt;ScrollLoupe sections=&#123;[[id, label], …]&#125; /&gt;</p>
+		<p>Grey lines stand for the whole page; the lens swells where you are. The name rolls when a section's top passes 65% down the screen. Hover for every section, click one to go there.</p>
+		<p class="knobs">Used on: every case study + Home (Home: HOME_INDEX in index.astro; sleep-debt: OLD_RAIL)<br />src/components/case/ScrollLoupe.astro<br />&lt;ScrollLoupe sections=&#123;[[id, label], …]&#125; /&gt;</p>
 	</aside>
 	<main>
 		<div class="box hero"></div>
@@ -53,5 +53,5 @@ const sections: [string, string][] = [
 	.note p + p { margin-top: 8px; }
 	.k { font-weight: 500; color: #1a7f37; }
 	.feel { font-size: 16px; color: #000; }
-	.knobs { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color: #8a8a88; }
+	.knobs { font-family: "Google Sans Flex", system-ui, sans-serif; font-size: 11px; color: #8a8a88; }
 </style>

@@ -144,13 +144,13 @@ const data = JSON.stringify({ variables, links, annotations });
 	.stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
 	@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
 	svg { width: 100%; height: auto; } /* beige panel removed 2026-11-20 (was background #f3f3ef, radius 12) */
-	aside { border-top: 1px solid #111; padding-top: 12px; font-size: 15px; line-height: 1.5; }
-	aside :global(h2) { font-size: 17px; font-weight: 500; margin: 0 0 8px; }
-	aside :global(h3) { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: #6b6b6b; margin: 14px 0 4px; }
+	aside { border-top: 1px solid var(--ink); padding-top: 12px; font-size: var(--t-ui); line-height: var(--lh-body); }
+	aside :global(h2) { font-size: var(--t-body); font-weight: var(--w-medium); margin: 0 0 8px; }
+	aside :global(h3) { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); margin: 14px 0 4px; }
 	aside :global(ul) { margin: 0; padding-left: 18px; }
 	aside :global(p) { margin: 0 0 .6em; }
 	aside :global(.flag) { background: #fff4d6; padding: 8px 10px; border-radius: 6px; }
-	.stage :global(.hint) { color: #6b6b6b; margin: 0; }
+	.stage :global(.hint) { color: var(--ink-3); margin: 0; }
 
 	svg :global(.ink-red) { --c: #c2413b; } svg :global(.ink-green) { --c: #2b6cb0; } svg :global(.ink-dark) { --c: #5a5a58; }
 	svg :global(marker .head) { fill: none; stroke: var(--c); stroke-width: 1.4; }

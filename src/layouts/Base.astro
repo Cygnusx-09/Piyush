@@ -4,13 +4,13 @@ import "../styles/global.css";
 interface Props {
 	title: string;
 	description?: string;
-	/** Font files (in /public/fonts, without .woff2) to preload. Case pages swap Geist Mono for the Satoshi weights above the fold. */
+	/** Font files (in /public/fonts, without .woff2) to preload. Default: Google Sans Flex, the site's one font (Piyush 2026-12-21). */
 	preloadFonts?: string[];
 	/** Share-preview image (import from src/assets). Only emitted once `site` is set in astro.config — og:image must be an absolute URL. */
 	ogImage?: ImageMetadata;
 }
 
-const { title, description, preloadFonts = ["GeistMono-Regular"], ogImage } = Astro.props;
+const { title, description, preloadFonts = ["GoogleSansFlex-wght"], ogImage } = Astro.props;
 // canonical / og:url / og:image need the final domain: set `site` in astro.config.mjs and they appear automatically.
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = Astro.site && ogImage && new URL(ogImage.src, Astro.site).href;

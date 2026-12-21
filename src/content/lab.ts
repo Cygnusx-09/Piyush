@@ -1,0 +1,72 @@
+// Lab experiments for the Home teaser strip (LabStrip). Copy + media from the Lab site (piyush-lab.vercel.app,
+// projects.js + index.html, 2026-12-21). Stills: one frame per experiment, made with ffmpeg, in src/assets/lab/.
+// Videos stay on the Lab site and only load for the card you hover. Add more: a still in src/assets/lab/ + a row here.
+// E-120 on: his own screen recordings, not on the Lab site yet, so their videos are served from this site (public/lab/,
+// ffmpeg: 1280 wide, H.264 CRF 27, no sound, no metadata).
+import type { ImageMetadata } from "astro";
+import e101 from "../assets/lab/e-101.webp";
+import e102 from "../assets/lab/e-102.webp";
+import e103 from "../assets/lab/e-103.webp";
+import e104 from "../assets/lab/e-104.webp";
+import e105 from "../assets/lab/e-105.webp";
+import e106 from "../assets/lab/e-106.webp";
+import e107 from "../assets/lab/e-107.webp";
+import e108 from "../assets/lab/e-108.webp";
+import e109 from "../assets/lab/e-109.webp";
+import e110 from "../assets/lab/e-110.webp";
+import e111 from "../assets/lab/e-111.webp";
+import e112 from "../assets/lab/e-112.webp";
+import e113 from "../assets/lab/e-113.webp";
+import e114 from "../assets/lab/e-114.webp";
+import e115 from "../assets/lab/e-115.webp";
+import e116 from "../assets/lab/e-116.webp";
+import e117 from "../assets/lab/e-117.webp";
+import e118 from "../assets/lab/e-118.webp";
+import e119 from "../assets/lab/e-119.webp";
+import e120 from "../assets/lab/e-120.webp";
+import e121 from "../assets/lab/e-121.webp";
+import e122 from "../assets/lab/e-122.webp";
+import e122b from "../assets/lab/e-122-b.webp";
+
+export const LAB_URL = "https://piyush-lab.vercel.app/";
+const media = (file: string) => LAB_URL + "assets_optimized/" + encodeURIComponent(file);
+
+export interface Experiment {
+	id: string;
+	title: string;
+	tools: string;
+	still: ImageMetadata;
+	/** played on hover; none for still-only work */
+	video?: string;
+	/** more frames: the card cross-fades through still + these on its own (LabStrip, CYCLE_EVERY) */
+	more?: ImageMetadata[];
+}
+
+export const experiments: Experiment[] = [
+	{ id: "E-101", title: "Poster Design", tools: "TouchDesigner", still: e101, video: media("Syn Video Port 3_opt.mp4") },
+	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
+	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
+	// the newest, right after the first three (his call, 2026-12-21)
+	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
+	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
+	{ id: "E-122", title: "Webcam thermal vision", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)
+	// titles: his "keep the drafts" (2026-12-21); no tools line
+	{ id: "E-120", title: "Hatched lettering brush", tools: "", still: e120, video: "/lab/e-120.mp4" },
+	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },
+	{ id: "E-104", title: "Exploration of line and dot with movement mapped to mouse", tools: "Antigravity IDE", still: e104, video: media("screenrecordmp41-ezgif.com-gif-to-webp-converter.mp4") },
+	{ id: "E-105", title: "Cursor Brush Trail", tools: "p5.js", still: e105, video: media("P5brush1-ezgif.com-video-to-gif-converter.mp4") },
+	{ id: "E-106", title: "Generative Flowers", tools: "p5.js · p5.brush", still: e106, video: media("P5flower-ezgif.com-video-to-gif-converter.mp4") },
+	{ id: "E-107", title: "First website coded in HTML, CSS & JavaScript for a class project", tools: "HTML · CSS · JavaScript", still: e107, video: media("Coolweb1-ezgif.com-video-to-gif-converter.mp4") },
+	{ id: "E-108", title: "Magazine Design", tools: "Photoshop · InDesign", still: e108, video: media("6-ezgif.com-optimize.mp4") },
+	{ id: "E-109", title: "L-System using POPs", tools: "TouchDesigner · GLSL", still: e109, video: media("Organic-ezgif.com-optimize.mp4") },
+	{ id: "E-110", title: "ASCII on text", tools: "TouchDesigner · GLSL", still: e110, video: media("Asci11 2_opt.mp4") },
+	{ id: "E-111", title: "Donut ASCII", tools: "JavaScript · math studies", still: e111, video: media("Donut Ascii_opt.mp4") },
+	{ id: "E-112", title: "Generative Geometric Patterns", tools: "TouchDesigner", still: e112, video: media("GenerativeGeo-ezgif.com-video-to-gif-converter.mp4") },
+	{ id: "E-113", title: "Image to Particles", tools: "TouchDesigner", still: e113, video: media("Sagar_Particles_opt.mp4") },
+	{ id: "E-114", title: "Data Visualization Tool", tools: "Antigravity IDE", still: e114, video: media("DataVisulaztion-ezgif.com-video-to-gif-converter.mp4") },
+	{ id: "E-115", title: "UI Exploration Studies", tools: "Antigravity IDE", still: e115, video: media("Screen Recording 2026-02-21 204141(1)_opt.mp4") },
+	{ id: "E-116", title: "A typeface born from sound", tools: "Photoshop · Illustrator", still: e116 },
+	{ id: "E-117", title: "Vector Export Tool", tools: "p5.js · Matter.js", still: e117, video: media("Anchor-ezgif.com-optimize.mp4") },
+	{ id: "E-118", title: "Vibe coding exploration", tools: "Antigravity IDE", still: e118, video: media("Screen Recording 2026-02-27 141004_opt.mp4") },
+	{ id: "E-119", title: "Fungus Movement", tools: "PowerShell · Gemini", still: e119, video: media("Screen Recording 2025-08-02 110654 1(1)_opt.mp4") },
+];

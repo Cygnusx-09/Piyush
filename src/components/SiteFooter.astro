@@ -1,0 +1,441 @@
+---
+// Site footer, option B "Index" (Piyush, 2026-12-21): a map of the site, every project and link one click away.
+// Three columns on the 12-column content zone (4 each): Site (Work, Research, Lab), Elsewhere (socials), Contact
+// (email + Copy). Then one closing line with Back to top. Was: per-project lists + a big email row (same day). Type and colour: the scale in global.css. No phone number, no student email (privacy).
+// Explored on /canvas ("Footer · B index"). Old Framer footer: components/case/Footer.astro (/canvas "Footer (old)").
+import { LAB_URL } from "../content/lab";
+
+const EMAIL = "bhayekarpiyush@gmail.com";
+// "centred" = a quiet centred close, from his reference (2026-12-21): one line, the email, a row of links, lots of white.
+// "index" = the three columns (Site · Elsewhere · Contact) + the © line. Saved copy: ../versions/SiteFooter-index-2026-12-21.astro
+const FOOTER_STYLE: "centred" | "index" = "centred";
+// the closing line (his to rewrite; <s>word</s> strikes a word through, as in the reference)
+// The page lifts off a strip of lawn at the very end (2026-12-22, after a "hidden footer" ref; "the garden letters we have
+// made full wide"). The footer is the sheet: rounded bottom corners, the lawn under it. false = no lawn, footer as before.
+// Lawn code: src/scripts/garden-strip.ts (a display-only port of ../garden-letters).
+const FOOTER_REVEAL: "garden" | false = "garden";
+const GARDEN_WORD = "Piyush"; // what is mown into the grass
+const GRASS_TUNE = false; // true = the "Tune grass" sliders on the dev server (never on the live site). Off since his final values, 2026-12-22
+const SIGN_OFF = "That's the <s>end</s> edge of it, for now"; // his pick, 2026-12-21
+
+type Item = { label: string; href: string; external?: boolean };
+// 2026-12-21: just the three parts of the site, contact, and socials ("no need to add more details" - the per-project lists are gone)
+const columns: { head: string; items: Item[] }[] = [
+	{
+		head: "Site",
+		items: [
+			{ label: "Work", href: "/#work" },
+			{ label: "Research", href: "/#research" },
+			{ label: "Lab", href: LAB_URL, external: true },
+		],
+	},
+	{
+		head: "Elsewhere",
+		items: [
+			{ label: "CV", href: "https://drive.google.com/file/d/1KDOmXTpC73Uf4tyW02-u0Xtp9o_119vK/view?usp=sharing", external: true },
+			{ label: "Are.na", href: "https://www.are.na/piyush-bhayekar-n4fdcbjxue0/channels", external: true },
+			{ label: "Instagram", href: "https://www.instagram.com/piyushbhayekar/", external: true },
+			{ label: "Art", href: "https://www.instagram.com/cygnus_x9.2/", external: true },
+			{ label: "GitHub", href: "https://github.com/Cygnusx-09", external: true },
+		],
+	},
+];
+const year = new Date().getFullYear();
+---
+
+{FOOTER_STYLE === "centred" ? (
+<>
+<footer class:list={["site-footer centred", { sheet: FOOTER_REVEAL }]} id="site-footer" data-site-footer aria-labelledby="footer-h">
+	<h2 class="sr-only" id="footer-h">Contact</h2>
+	<p class="sign" set:html={SIGN_OFF} />
+	<p class="mail-line">
+		<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+		<button class="copy" type="button" data-copy={EMAIL} aria-label="Copy email" title="Copy email">
+			<svg class="i-copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M4 16V5a2 2 0 0 1 2-2h11" /></svg>
+			<svg class="i-ok" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+		</button>
+		<span class="sr-only" aria-live="polite" data-said></span>
+	</p>
+	<ul class="links end">
+		{columns[1].items.map((it) => (
+			<li><a href={it.href} target="_blank" rel="noopener">{it.label}<span class="sr-only"> (opens in new tab)</span></a></li>
+		))}
+	</ul>
+</footer>
+{FOOTER_REVEAL === "garden" && (
+	<div class="garden" data-garden data-word={GARDEN_WORD} data-tune={GRASS_TUNE ? "" : undefined}>
+		<div class="garden-layer">
+			<canvas role="img" aria-label={`A lawn under moving leaf shadows, with ${GARDEN_WORD} mown into the grass`}></canvas>
+		</div>
+	</div>
+)}
+</>
+) : (
+<footer class="site-footer" id="site-footer" data-site-footer aria-labelledby="footer-h">
+	<h2 class="sr-only" id="footer-h">Site index</h2>
+	<nav class="cols" aria-label="Site index">
+		{columns.map((c) => (
+			<div class="col">
+				<p class="head">{c.head}</p>
+				<ul>
+					{c.items.map((it) => (
+						<li>
+							<a href={it.href} {...(it.external ? { target: "_blank", rel: "noopener" } : {})}>
+								<span>{it.label}</span>
+								{it.external && (
+									<>
+										<svg class="out" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
+										<span class="sr-only"> (opens in new tab)</span>
+									</>
+								)}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+		<div class="col contact">
+			<p class="head">Contact</p>
+			<ul>
+				<li class="mail-line">
+					<a href={`mailto:${EMAIL}`}><span>{EMAIL}</span></a>
+					<button class="copy" type="button" data-copy={EMAIL} aria-label="Copy email" title="Copy email">
+						<svg class="i-copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M4 16V5a2 2 0 0 1 2-2h11" /></svg>
+						<svg class="i-ok" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+					</button>
+					<span class="sr-only" aria-live="polite" data-said></span>
+				</li>
+			</ul>
+		</div>
+	</nav>
+
+	<div class="end">
+		<p>© {year} Piyush Bhayekar · Jodhpur &amp; Aurangabad, India</p>
+		<a class="top" href="#" data-back-top>
+			Back to top
+			<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
+		</a>
+	</div>
+</footer>
+)}
+
+<script>
+	// The lawn under the footer: its code loads when the footer is about a screen away, and it only animates while seen.
+	for (const host of document.querySelectorAll<HTMLElement>("[data-garden]")) {
+		const word = host.dataset.word || "";
+		let garden: { run(on: boolean): void; retune(key: string): void; aspect: number; destroy(): void } | null = null;
+		let seen = false, booting = false, later = 0;
+		const boot = async () => {
+			booting = true;
+			const m = await import("../scripts/garden-strip");
+			await m.loadFont(); // the word's script face
+			if (!m.webgl2()) return void (host.hidden = true); // no lawn: the footer just ends
+			const fresh = document.createElement("canvas"), old = host.querySelector("canvas")!;
+			for (const a of old.attributes) fresh.setAttribute(a.name, a.value); // incl. Astro's scoped-style attribute
+			old.replaceWith(fresh); // a new canvas each build (the old one's WebGL context is given back)
+			garden = m.startGarden(fresh, word);
+			if (!garden) return void (host.hidden = true);
+			garden.run(seen);
+			// dev server only: sliders for the grass (bottom left, "Tune grass")
+			if (import.meta.env.DEV && host.hasAttribute("data-tune") && !document.querySelector("[data-garden-tuned]")) {
+				host.setAttribute("data-garden-tuned", "");
+				(await import("../scripts/garden-tune")).mountTune(() => (key) => garden?.retune(key));
+			}
+		};
+		new IntersectionObserver(([e]) => e.isIntersecting && !booting && boot().catch((err) => (console.error("garden", err), (host.hidden = true))), { rootMargin: "100% 0px" }).observe(host);
+		new IntersectionObserver(([e]) => {
+			seen = e.isIntersecting;
+			garden?.run(seen);
+			document.documentElement.classList.toggle("garden-in", seen); // the section index steps aside (ScrollLoupe)
+		}).observe(host);
+		// the lawn is laid out for its shape (width ÷ height); a big change in shape builds it again
+		addEventListener("resize", () => {
+			clearTimeout(later);
+			later = window.setTimeout(() => {
+				const r = host.querySelector("canvas")!.getBoundingClientRect();
+				if (garden && Math.abs(r.width / r.height / garden.aspect - 1) > 0.08) (garden.destroy(), (garden = null), boot());
+			}, 250);
+		});
+	}
+
+	for (const f of document.querySelectorAll<HTMLElement>("[data-site-footer]")) {
+		// Copy the email: mailto does nothing for people without a mail app
+		const btn = f.querySelector<HTMLButtonElement>("[data-copy]")!;
+		const said = f.querySelector<HTMLElement>("[data-said]")!; // tells screen readers it worked
+		let t = 0;
+		btn.addEventListener("click", async () => {
+			try {
+				await navigator.clipboard.writeText(btn.dataset.copy!);
+				said.textContent = "Email copied";
+				btn.classList.add("done"); // the copy icon turns into a tick
+			} catch {
+				said.textContent = "Press Ctrl+C to copy";
+				getSelection()?.selectAllChildren(f.querySelector(".mail-line a")!);
+			}
+			clearTimeout(t);
+			t = window.setTimeout(() => ((said.textContent = ""), btn.classList.remove("done")), 1600);
+		});
+		// Back to top: through Lenis where the page has it, so it glides like every other scroll here
+		f.querySelector("[data-back-top]")?.addEventListener("click", (e) => {
+			e.preventDefault();
+			const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number) => void } }).__lenis;
+			const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+			if (lenis && !still) lenis.scrollTo(0);
+			else scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+			document.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+		});
+	}
+</script>
+
+<style>
+	.site-footer {
+		/* the content zone of Home's editorial grid (1112 at x 164 at 1440), on any page */
+		--f-content: min(1112px, 100% - 2 * clamp(24px, 8.33vw, 120px));
+		--f-gutter: 16px;
+		width: var(--f-content);
+		margin: 0 auto;
+		padding: 96px 0 48px; /* 96 = 2 × 48, the 8px scale */
+		border-top: 1px solid #e6e6e6;
+		color: var(--ink);
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+	}
+	.cols {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--f-gutter);
+		row-gap: 48px;
+	}
+	.col {
+		grid-column: span 4; /* three columns: Site · Elsewhere · Contact */
+	}
+	.head {
+		margin: 0 0 16px;
+		color: var(--ink-3);
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+	}
+	ul {
+		display: grid;
+		gap: 8px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cols a {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--ink-2);
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
+		font-weight: var(--w-medium);
+		text-decoration: none;
+		transition: color 160ms ease-out;
+	}
+	.out {
+		flex: none;
+		color: var(--ink-3);
+		transition: translate 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms ease-out;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.cols a:hover {
+			color: var(--ink);
+		}
+		.cols a:hover .out {
+			color: var(--ink);
+			translate: 2px -2px; /* the arrow leans the way it goes */
+		}
+		.copy:hover {
+			color: var(--ink);
+			background: #f1f1f1;
+		}
+		.top:hover svg {
+			translate: 0 -2px;
+		}
+	}
+	a:focus-visible,
+	button:focus-visible {
+		outline: 2px solid var(--ink);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	/* the email, with a small copy icon on its right (2026-12-21: "just a copy icon") */
+	.mail-line {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.copy {
+		position: relative;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		margin: -6px 0; /* a 32 target without making the line taller */
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: transparent;
+		color: var(--ink-3);
+		cursor: pointer;
+		transition: background-color 160ms ease-out, color 160ms ease-out, scale 160ms cubic-bezier(0.23, 1, 0.32, 1);
+		-webkit-tap-highlight-color: transparent;
+	}
+	.copy:active {
+		scale: 0.9;
+	}
+	.copy svg {
+		grid-area: 1 / 1;
+		transition: opacity 180ms ease-out, scale 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	/* copy → tick: one cross-fades into the other, the tick pops in a little past full size */
+	.i-ok {
+		opacity: 0;
+		scale: 0.5;
+	}
+	.copy.done {
+		color: var(--ink);
+	}
+	.copy.done .i-copy {
+		opacity: 0;
+		scale: 0.5;
+	}
+	.copy.done .i-ok {
+		opacity: 1;
+		scale: 1;
+	}
+
+	.end {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 8px 24px;
+		margin-top: 48px;
+		color: var(--ink-3);
+		font-size: var(--t-small);
+		line-height: var(--lh-small);
+	}
+	.end p {
+		margin: 0;
+	}
+	.top {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--ink-2);
+		text-decoration: none;
+	}
+	.top svg {
+		transition: translate 160ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* FOOTER_STYLE "centred": three short lines in the middle of a tall white space, all one size and one ink */
+	.site-footer.centred {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3, 24px); /* line → line (reference: ~48 baseline to baseline at 18) */
+		min-height: 100svh; /* one full screen ("make sure the footer is screen height", 2026-12-22) */
+		box-sizing: border-box; /* the 96 padding counts inside that screen */
+		padding: 96px 0;
+		border-top: 0;
+		text-align: center;
+		font-size: var(--t-body);
+		line-height: var(--lh-body);
+	}
+	/* FOOTER_REVEAL "garden": the footer is a sheet lying on a strip of lawn. The lawn is fixed to the bottom of the
+	   window, but only shows through its own box (clip-path clips fixed children too), so it is uncovered in the
+	   last stretch of scroll, as the sheet's rounded edge lifts off it. No script moves anything. */
+	:global(html) {
+		--sheet-r: 32px; /* Tune by eye: the lifted corners */
+		--garden-h: calc(30svh + var(--sheet-r)); /* Tune by eye: 30% of the screen is grass ("let the grass cover 30% of the screen", 2026-12-22); + the part under the corners */
+	}
+	.site-footer.sheet {
+		/* at the very end the lawn takes the bottom of the screen; the sheet is the rest of it, so its lines sit in the
+		   middle of the white you can see ("footer text in the center of the screen height", 2026-12-22) */
+		min-height: calc(100svh - var(--garden-h) + var(--sheet-r));
+		position: relative;
+		z-index: 1;
+		width: 100%; /* the sheet spans the window; its lines stay centred */
+		background: #fff;
+		border-radius: 0 0 var(--sheet-r) var(--sheet-r);
+	}
+	.garden {
+		position: relative;
+		z-index: 0;
+		height: var(--garden-h);
+		margin-top: calc(-1 * var(--sheet-r)); /* the lawn runs under the corners */
+		clip-path: inset(0);
+		background: #3b6e2a; /* until the lawn draws */
+	}
+	.garden-layer {
+		position: fixed;
+		inset: auto 0 0 0;
+		height: var(--garden-h);
+	}
+	.garden canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.centred p {
+		margin: 0;
+	}
+	.centred a {
+		color: var(--ink);
+		text-decoration: none;
+		transition: color 160ms ease-out;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.centred a:hover {
+			color: var(--ink-3);
+		}
+	}
+	/* the copy icon hangs off the email's right end, so the email itself stays centred */
+	.centred .mail-line {
+		position: relative;
+	}
+	.centred .copy {
+		position: absolute;
+		top: 50%;
+		left: calc(100% + 4px);
+		margin: -16px 0 0;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 4px 12px;
+	}
+
+	@media (max-width: 809.98px) {
+		.site-footer {
+			padding-top: 64px;
+		}
+		.col {
+			grid-column: span 6; /* two a row; Contact below, full width */
+		}
+		.contact {
+			grid-column: span 12;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.out,
+		.top svg,
+		.copy,
+		.copy svg {
+			transition: none;
+		}
+	}
+</style>

@@ -1,5 +1,5 @@
 ---
-// ScrollLoupe: section index for long case-study pages (≥1024px), fixed on the right edge.
+// ScrollLoupe (component): section index, fixed on the right edge (≥1024px). Used on every case study and Home.
 // Picked from the 5 SectionIndex feels (it was "1 · Magnify"); SectionIndex.astro stays as the playground.
 //
 // - The lines stand for the whole page, top → bottom. One line per screen of scrolling (≥10), more if two sections
@@ -14,18 +14,25 @@
 // - Reduced motion or no scroll timeline: lens rests on the current section; names cross-fade.
 //
 // Usage: <ScrollLoupe sections={[["context", "Context"], ["problem", "The Problem"]]} />  (ids of elements on the page)
+//        names={false} = lines only (used on /branding).
 
 interface Props {
 	/** [element id, label] for each section, top to bottom. */
 	sections: [string, string][];
 	/** Accessible name of the nav. */
 	label?: string;
+	/** false = lines only: no name beside the lens, no list on hover (keyboard focus still shows each name). */
+	names?: boolean;
+	/** The site footer (SiteFooter, id "site-footer") as the last section, under this name; false = left out.
+	    Added 2026-12-22: at the footer the index still said the last section. Pages without the footer skip it. */
+	footer?: string | false;
 }
-const { sections, label = "Sections" } = Astro.props;
+const { sections: own, label = "Sections", names = true, footer = "Contact" } = Astro.props;
+const sections: [string, string][] = footer && !own.some(([id]) => id === "site-footer") ? [...own, ["site-footer", footer]] : own;
 const LINES = 12; // starting count; the script recounts for the page
 ---
 
-<nav class="loupe" aria-label={label} style={`--n:${LINES - 1}`}>
+<nav class:list={["loupe", { "lines-only": !names }]} aria-label={label} style={`--n:${LINES - 1}`}>
 	<ol class="labels">
 		{sections.map(([id, text]) => <li><a href={`#${id}`} data-spy={id}>{text}</a></li>)}
 	</ol>
@@ -46,12 +53,15 @@ const LINES = 12; // starting count; the script recounts for the page
 	const ROLL_OUT = 0.34, ROLL_IN = 0.62, STAGGER = 0.02, SLIDE = 0.45, IN_AT = 0.08, TRAVEL = 110;
 	const FAR = { scale: 0.72, blur: 4 }; // a letter at the end of its travel (opacity 0)
 	const REST_REDUCED = 0.2; // s, cross-fade under reduced motion
+	const AVOID_MARGIN = 24; // px of air: the lines step aside this far before something reaches them
 
 	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 	const timeline = CSS.supports("animation-timeline: scroll()");
 
 	for (const rail of document.querySelectorAll<HTMLElement>(".loupe")) {
 		const links = new Map([...rail.querySelectorAll<HTMLAnchorElement>("[data-spy]")].map((a) => [a.dataset.spy!, a]));
+		// only sections this page has (the footer entry is added on every page; some pages have no footer)
+		for (const [id, a] of links) if (!document.getElementById(id)) (a.closest("li")?.remove(), links.delete(id));
 		const ids = [...links.keys()];
 		const strip = rail.querySelector<HTMLElement>(".strip")!;
 		const name = rail.querySelector<HTMLElement>("[data-name]")!;
@@ -120,6 +130,7 @@ const LINES = 12; // starting count; the script recounts for the page
 		const words = (text: string) => {
 			const r = Object.assign(document.createElement("span"), { className: "row" });
 			for (const w of text.split(/( )/).filter(Boolean)) {
+				if (w === " ") { r.append(" "); continue; } // a plain space: where a long name may wrap (NAME_WRAP)
 				const ws = Object.assign(document.createElement("span"), { className: "w" });
 				for (const c of w) ws.append(Object.assign(document.createElement("span"), { className: "ch", textContent: c }));
 				r.append(ws);
@@ -210,6 +221,28 @@ const LINES = 12; // starting count; the script recounts for the page
 			const i = ticks.indexOf(e.target as HTMLElement);
 			if (i >= 0) go((i / n) * maxScroll());
 		});
+
+		// Step aside (2026-12-21): while anything marked [data-loupe-avoid] (e.g. Home's full-bleed Lab strip) passes
+		// behind the lines, they slide off to the right and come back after. One observer whose box is the loupe's own band.
+		const avoid = [...document.querySelectorAll<HTMLElement>("[data-loupe-avoid]")];
+		if (avoid.length) {
+			const inBand = new Set<Element>();
+			let io: IntersectionObserver | undefined;
+			const watch = () => {
+				io?.disconnect();
+				const r = rail.getBoundingClientRect();
+				if (!r.height) return; // hidden (phones)
+				const top = Math.max(0, r.top - AVOID_MARGIN), bottom = Math.max(0, innerHeight - r.bottom - AVOID_MARGIN);
+				io = new IntersectionObserver((entries) => {
+					for (const e of entries) e.isIntersecting ? inBand.add(e.target) : inBand.delete(e.target);
+					rail.classList.toggle("away", inBand.size > 0);
+				}, { rootMargin: `-${top}px 0px -${bottom}px 0px` });
+				inBand.clear();
+				avoid.forEach((el) => io!.observe(el));
+			};
+			watch();
+			addEventListener("resize", watch);
+		}
 	}
 </script>
 
@@ -237,6 +270,7 @@ const LINES = 12; // starting count; the script recounts for the page
 			--hover: 220ms cubic-bezier(0.22, 1, 0.36, 1); /* quick, soft landing */
 			--travel: 360ms cubic-bezier(0.2, 0.8, 0.2, 1); /* name to its line on hover */
 			--names-out: 360ms ease-out;
+			--aside: 420ms cubic-bezier(0.2, 0.8, 0.2, 1); /* sliding out of the way and back */
 			--names: 0;
 			--p: calc(var(--t) * var(--n));
 			will-change: transform; /* drawn the same at rest and mid-scroll */
@@ -245,6 +279,11 @@ const LINES = 12; // starting count; the script recounts for the page
 			font-family: "Google Sans Flex", system-ui, sans-serif;
 		}
 		.loupe:is(:hover, :focus-within) { --names: 1; }
+		/* stepping aside for a full-bleed section ([data-loupe-avoid]): out to the right and faded, back the same way */
+		.loupe { transition: translate var(--aside), opacity var(--aside); }
+		.loupe.away { translate: calc(100% + 48px) 0; opacity: 0; pointer-events: none; }
+		/* the footer lawn is showing (SiteFooter sets html.garden-in): step aside the same way, 2026-12-22 */
+		:global(html.garden-in) .loupe { translate: calc(100% + 48px) 0; opacity: 0; pointer-events: none; }
 		/* while open, the hover area reaches over the names so moving to one doesn't close it */
 		.loupe:is(:hover, :focus-within)::before { content: ""; position: absolute; top: -16px; bottom: -16px; right: 0; width: 200px; }
 		@supports (animation-timeline: scroll()) {
@@ -270,18 +309,20 @@ const LINES = 12; // starting count; the script recounts for the page
 		}
 
 		/* the name rides beside your line; on hover it glides to its section's line (offset on .name, so .you stays 1:1) */
-		.you { position: absolute; right: 0; top: 0; height: var(--line-h); display: flex; justify-content: end; align-items: center; pointer-events: none; translate: 0 calc(var(--p) * var(--gap)); }
+		.you { position: absolute; right: 0; top: 0; height: var(--line-h); display: flex; justify-content: end; align-items: start; pointer-events: none; translate: 0 calc(var(--p) * var(--gap)); }
 		/* taller box with soft top and bottom: rolling letters fade out through it instead of being sliced */
 		.name {
 			--edge: 1.6em;
-			display: grid; justify-items: end; width: 96px; margin-right: calc(var(--you-w) + 8px);
-			padding-block: var(--edge); margin-block: calc(var(--edge) * -1);
+			--name-w: 96px; /* NAME_WRAP: a longer name goes on to a second line below; the first stays level with your line */
+			display: grid; justify-items: end; width: var(--name-w); margin-right: calc(var(--you-w) + 8px);
+			padding-block: var(--edge); margin-block: calc(var(--edge) * -1 - 0.65em + var(--line-h) / 2) calc(var(--edge) * -1);
 			overflow: clip;
 			mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--edge) * 0.45), rgb(0 0 0 / 0.8) calc(var(--edge) * 0.8), #000 var(--edge), #000 calc(100% - var(--edge)), rgb(0 0 0 / 0.8) calc(100% - var(--edge) * 0.8), rgb(0 0 0 / 0.35) calc(100% - var(--edge) * 0.45), transparent);
-			color: var(--muted); font-size: 14px; line-height: 1.3; white-space: nowrap;
+			color: var(--muted); font-size: var(--t-small);
+		line-height: var(--lh-small); text-align: right;
 			transition: translate var(--travel), color var(--travel), font-weight var(--travel);
 		}
-		.loupe:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: var(--ink); font-weight: 500; }
+		.loupe:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: var(--ink); font-weight: var(--w-medium); }
 		.name :global(.row) { grid-area: 1 / 1; display: block; }
 		.name :global(.w), .name :global(.ch) { display: inline-block; white-space: pre; }
 
@@ -289,7 +330,8 @@ const LINES = 12; // starting count; the script recounts for the page
 		.labels { position: absolute; top: 0; right: calc(var(--you-w) + 8px); margin: 0; padding: 0; list-style: none; }
 		.labels li { position: absolute; right: 0; top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; }
 		.labels a {
-			display: block; font-size: 14px; line-height: 1.3; color: var(--quiet); text-decoration: none; white-space: nowrap;
+			display: block; font-size: var(--t-small);
+		line-height: var(--lh-small); color: var(--quiet); text-decoration: none; white-space: nowrap;
 			transform-origin: right center; scale: var(--other);
 			opacity: var(--names); translate: calc((1 - var(--names)) * 6px) 0; pointer-events: none;
 			transition: opacity var(--names-out), translate var(--names-out), scale var(--grow), font-weight var(--grow), color var(--grow);
@@ -298,16 +340,22 @@ const LINES = 12; // starting count; the script recounts for the page
 			pointer-events: auto;
 			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--grow), font-weight var(--grow), color var(--grow);
 		}
-		.labels a[aria-current] { scale: 1; font-weight: 500; color: var(--ink); visibility: hidden; }
+		.labels a[aria-current] { scale: 1; font-weight: var(--w-medium); color: var(--ink); visibility: hidden; }
 		/* pointing: a small, fast grow + darker; leaving it shrinks back just as fast */
 		.loupe:is(:hover, :focus-within) .labels a:not([aria-current]) {
 			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--hover), color var(--hover);
 		}
-		.labels a:not([aria-current]):hover { scale: var(--hover-scale); color: #000; }
+		.labels a:not([aria-current]):hover { scale: var(--hover-scale); color: var(--ink); }
 		.labels a:focus-visible { outline: 1.5px solid #000; outline-offset: 2px; border-radius: 2px; visibility: visible; }
+		/* names={false}: lines only. The keyboard-focused name still shows, so Tab stays usable. */
+		.loupe.lines-only .name { display: none; }
+		.loupe.lines-only .labels a, .loupe.lines-only:is(:hover, :focus-within) .labels a { opacity: 0; pointer-events: none; }
+		.loupe.lines-only:is(:hover, :focus-within) .labels a:focus-visible { opacity: 1; translate: 0 0; pointer-events: auto; }
 
 		@media (prefers-reduced-motion: reduce) {
 			.loupe { animation: none; }
+			.loupe { transition: opacity 200ms ease-out; } /* reduced motion: fade only */
+			.loupe.away, :global(html.garden-in) .loupe { translate: none; }
 			.strip i, .labels a, .name { transition: none !important; }
 			.labels a { translate: none; }
 		}

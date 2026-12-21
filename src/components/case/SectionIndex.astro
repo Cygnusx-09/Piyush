@@ -353,7 +353,8 @@ const TICKS = variant === "tape" ? 41 : 12;
 			padding-block: var(--edge); margin-block: calc(var(--edge) * -1);
 			overflow: clip;
 			mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--edge) * 0.45), rgb(0 0 0 / 0.8) calc(var(--edge) * 0.8), #000 var(--edge), #000 calc(100% - var(--edge)), rgb(0 0 0 / 0.8) calc(100% - var(--edge) * 0.8), rgb(0 0 0 / 0.35) calc(100% - var(--edge) * 0.45), transparent);
-			color: var(--muted); font-size: 14px; line-height: 1.3; white-space: nowrap;
+			color: var(--muted); font-size: var(--t-small);
+		line-height: var(--lh-small); white-space: nowrap;
 		}
 		.name :global(.row) { grid-area: 1 / 1; display: block; }
 		.name :global(.w), .name :global(.ch) { display: inline-block; white-space: pre; }
@@ -377,7 +378,7 @@ const TICKS = variant === "tape" ? 41 : 12;
 		.si[data-v="magnify"] { --names-out: 360ms ease-out; --travel: 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 		/* the offset sits on .name (0 at rest), so .you keeps tracking the scroll 1:1 with no transition */
 		.si[data-v="magnify"] .name { transition: translate var(--travel), color var(--travel), font-weight var(--travel); }
-		.si[data-v="magnify"]:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: #222; font-weight: 500; }
+		.si[data-v="magnify"]:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: var(--ink); font-weight: var(--w-medium); }
 		.si[data-v="magnify"] .labels a[aria-current] { visibility: hidden; }
 
 		/* 2 · Tape: the needle stays put, the ruler slides under it. Long tape (41 lines), short window, faded ends. */
@@ -395,8 +396,8 @@ const TICKS = variant === "tape" ? 41 : 12;
 		.si[data-v="tape"] .strip i:nth-child(5n + 1) { --base: var(--five-w); }
 		.si[data-v="tape"] .strip i.mark { --base: var(--sec-w); background: var(--sec); }
 		.si[data-v="tape"] .needle { position: absolute; right: 0; top: calc(var(--win) / 2); width: var(--you-w); height: var(--line-h); background: #e5483c; pointer-events: none; }
-		.tag { position: absolute; right: calc(var(--sec-w) + 8px); top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; font-size: 12px; font-weight: 400; line-height: 1; color: #a3a3a0; white-space: nowrap; transition: color 200ms ease-out; pointer-events: none; }
-		.tag.on { color: #222; font-weight: 500; }
+		.tag { position: absolute; right: calc(var(--sec-w) + 8px); top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; font-size: 12px; font-weight: var(--w-regular); line-height: 1; color: var(--ink-3); white-space: nowrap; transition: color 200ms ease-out; pointer-events: none; }
+		.tag.on { color: var(--ink); font-weight: var(--w-medium); }
 
 		/* 3 · Thread: read lines turn dark, a thread fills down the edge, your line is a small sharp bump */
 		.si[data-v="thread"] { --thread-w: 1.5px; }
@@ -465,21 +466,22 @@ const TICKS = variant === "tape" ? 41 : 12;
 			/* the section you're on reads at 14px; the others are scaled down (--other), from their right end so they stay on their line */
 			--other: 0.68;
 			--grow: 750ms cubic-bezier(0.4, 0, 0.2, 1); /* size change: eases in and out, no jump at the start */
-			display: block; font-size: 14px; line-height: 1.3; color: #9a9a97; text-decoration: none; white-space: nowrap;
+			display: block; font-size: var(--t-small);
+		line-height: var(--lh-small); color: var(--ink-3); text-decoration: none; white-space: nowrap;
 			transform-origin: right center; scale: var(--other);
 			--show: var(--names, var(--on, 0)); /* quiet: shown whenever awake; magnify: only while you hover the rail */
 			opacity: var(--show); translate: calc((1 - var(--show)) * 6px) 0; pointer-events: none;
 			transition: opacity var(--names-out), translate var(--names-out), scale var(--grow), font-weight var(--grow), color var(--grow);
 		}
-		.labels a[aria-current] { scale: 1; font-weight: 500; }
+		.labels a[aria-current] { scale: 1; font-weight: var(--w-medium); }
 		.si[data-v="quiet"]:is([data-awake], :hover, :focus-within) .labels a, .si[data-v="magnify"]:is(:hover, :focus-within) .labels a {
 			pointer-events: auto;
 			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--grow), font-weight var(--grow), color var(--grow);
 		}
 		/* hovering a name grows it to full size too, so you see which one you'd go to */
 		.labels a:hover { scale: 1; }
-		.labels a[aria-current] { color: #222; }
-		.labels a:hover { color: #000; }
+		.labels a[aria-current] { color: var(--ink); }
+		.labels a:hover { color: var(--ink); }
 		.labels a:focus-visible { outline: 1.5px solid #000; outline-offset: 2px; border-radius: 2px; opacity: 1; }
 
 		@media (prefers-reduced-motion: reduce) {

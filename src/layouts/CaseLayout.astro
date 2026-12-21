@@ -1,5 +1,6 @@
 ---
 // Shared frame for case-study pages: Satoshi + nav + page content + footer, Lenis smooth scroll.
+import SiteFooter from "../components/SiteFooter.astro";
 import Base from "./Base.astro";
 import OldNav from "../components/case/Nav.astro"; // Framer-era nav, kept for USE_OLD_NAV
 import SiteNav from "../components/HomeNav.astro";
@@ -14,16 +15,18 @@ interface Props {
 	stackGap?: number;
 	/** true shows the old shared footer. Off everywhere since 2026-12-19 while a new footer is designed; the old one is kept on /canvas ("Footer (old) · component"). */
 	footer?: boolean;
+	/** The site footer, option B "Index" (2026-12-21). false hides it on a page. */
+	siteFooter?: boolean;
 	/** false hides the shared nav, so a page can render its own (Home). */
 	nav?: boolean;
-	/** Fonts to preload (files in /public/fonts, no extension). Default: Satoshi, the Framer case studies' font. */
+	/** Fonts to preload (files in /public/fonts, no extension). Default: Google Sans Flex (was Satoshi until 2026-12-21). */
 	preloadFonts?: string[];
 	/** Lenis wheel distance per notch (1 = the browser's own). Lower = slower scroll. */
 	scrollSpeed?: number;
 	/** Lenis lerp: how quickly the page catches up with the wheel (Lenis default 0.1). Lower = floatier. */
 	scrollCatch?: number;
 }
-const { title, description, stackGap, footer = false, nav = true, preloadFonts = ["Satoshi-Regular", "Satoshi-Medium", "Satoshi-Bold"], scrollSpeed, scrollCatch } = Astro.props;
+const { title, description, stackGap, footer = false, siteFooter = true, nav = true, preloadFonts = ["GoogleSansFlex-wght"], scrollSpeed, scrollCatch } = Astro.props;
 const USE_OLD_NAV = false; // true = back to the Framer logo nav on every case study
 const Nav = USE_OLD_NAV ? OldNav : SiteNav;
 ---
@@ -33,6 +36,7 @@ const Nav = USE_OLD_NAV ? OldNav : SiteNav;
 		{nav && <Nav />}
 		<slot />
 		{footer && <Footer />}
+		{siteFooter && <SiteFooter />}
 	</div>
 </Base>
 

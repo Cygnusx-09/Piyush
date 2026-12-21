@@ -1,6 +1,12 @@
 ---
 // Contact, right end of the nav: a glass pill that opens a small box (Piyush, 2026-12-16).
 // Same email and profiles as the case-study footer. Behaviour: src/scripts/nav-contact.ts. Glass: nav-glass.tsx.
+// How the box comes out (the kit's GlassPopup; 2026-12-21):
+//   "unfold"  = its Popover: the button lets go of its label and its glass grows, right where it is, into the box; closing folds it back (his pick)
+//   "stretch" = its Select: the box swells out below, held by a neck that stretches and snaps
+//   false     = the plain white box that scales in
+const CONTACT_GLASS: "unfold" | "stretch" | false = "unfold";
+const CONTACT_STRETCH = CONTACT_GLASS !== false;
 const MAIL_OPENS = true; // on hover and while the box is open the envelope opens and a letter comes out; false = still icon
 const email = "bhayekarpiyush@gmail.com";
 const profiles = [
@@ -12,7 +18,7 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 // icons: Lucide (ISC), like the rest of the nav
 ---
 
-<div class="contact" data-contact data-mail={MAIL_OPENS ? "" : undefined}>
+<div class="contact" data-contact data-mail={MAIL_OPENS ? "" : undefined} data-stretch={CONTACT_GLASS || undefined}>
 	<button class="trigger" type="button" aria-expanded="false" aria-controls="contact-box" data-glass-host data-contact-trigger>
 		<span class="pill" data-glass-host data-contact-pill aria-hidden="true"></span>
 		<span class="face">
@@ -30,8 +36,9 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 			<span class="text">Contact</span>
 		</span>
 	</button>
-	<div class="box" id="contact-box" role="group" aria-label="Contact" data-contact-box>
-		<div class="email">
+	<div class="box" id="contact-box" role="group" aria-label="Contact" data-contact-box data-glass-popup={CONTACT_STRETCH ? "" : undefined} data-glass-skip={CONTACT_STRETCH ? "" : undefined}>
+		<div class="list" data-glass-list>
+		<div class="email" data-glass-item style="--glass-i:0">
 			<a class="row" href={`mailto:${email}`}>{email}</a>
 			<button class="copy" type="button" data-copy={email} aria-label="Copy email">
 				<svg class="idle" {...line}><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
@@ -40,8 +47,8 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 			<span class="sr-only" role="status" data-copy-status></span>
 		</div>
 		<ul>
-			{profiles.map((p) => (
-				<li>
+			{profiles.map((p, i) => (
+				<li data-glass-item style={`--glass-i:${i + 1}`}>
 					<a class="row" href={p.href} target="_blank" rel="noopener">
 						{p.label}<span class="sr-only"> (opens in new tab)</span>
 						<svg {...line}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
@@ -49,6 +56,7 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 				</li>
 			))}
 		</ul>
+		</div>
 	</div>
 </div>
 
@@ -90,7 +98,7 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 		padding: 0 24px 0 22px; /* icon side 2px less, so both look equal */
 		border-radius: 999px;
 		background: #fff;
-		color: #111;
+		color: var(--ink);
 		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
 		transition: transform 160ms var(--curve);
 	}
@@ -207,6 +215,33 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 	.contact[data-instant] .box {
 		transition: none; /* opened or closed from the keyboard */
 	}
+	/* CONTACT_STRETCH: once the glass has drawn, it is the box. The box only shows and hides (the glass does the motion), and
+	   stays while it closes (data-ending-style) until the glass is back in the pill. Without WebGL the kit marks it
+	   data-glass-off and the white box above stays. */
+	.contact[data-stretch]:has([data-glass-ready]) .box:not([data-glass-off]) {
+		top: calc(100% + 12px); /* room for the neck */
+		background: none;
+		box-shadow: none;
+		opacity: 1;
+		transform: none;
+		transition: visibility 0s;
+	}
+	.contact[data-stretch]:has([data-glass-ready]) .box:not([data-glass-off]):is([data-open], [data-ending-style]) {
+		visibility: inherit;
+	}
+	/* "unfold": the box lies over the button (top edge on its top edge, right on its right) and grows out of it */
+	.contact[data-stretch="unfold"]:has([data-glass-ready]) .box:not([data-glass-off]) {
+		top: 0;
+		z-index: 1;
+	}
+	/* At rest Contact has no glass of its own, like the bar's icons; hover shows the nav's own pill ("until I hover",
+	   2026-12-21). The kit's button glass (the canvas right inside the trigger) shows only while the box is out or going back in. */
+	.contact[data-stretch] .trigger > :global(canvas) {
+		opacity: 0;
+	}
+	.contact[data-stretch]:has(.box:is([data-open], [data-ending-style])) .trigger > :global(canvas) {
+		opacity: 1;
+	}
 	.row {
 		display: flex;
 		align-items: center;
@@ -215,15 +250,16 @@ const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stro
 		height: var(--row-h);
 		padding-inline: 14px 12px;
 		border-radius: var(--row-r);
-		color: #111;
-		font-size: 0.9375rem;
+		color: var(--ink);
+		font-size: var(--t-ui);
+		line-height: var(--lh-ui);
 		text-decoration: none;
 		-webkit-tap-highlight-color: transparent;
 	}
 	.row svg {
 		width: 16px;
 		height: 16px;
-		color: #737373;
+		color: var(--ink-3);
 	}
 	.email {
 		display: flex;

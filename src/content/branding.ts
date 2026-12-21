@@ -28,7 +28,7 @@ import dirOldCity from "../assets/case/branding/direction-old-city-modern.png";
 export const branding = {
 	title: "Surabhi Bakery — Piyush Bhayekar",
 	description: "Brand identity for Surabhi Bakery, a 55+ year-old neighbourhood bakery in the old city of Jodhpur.",
-	next: "/okcupid",
+	next: "/morii",
 	hero: {
 		name: "Surabhi Bakery",
 		intro:
