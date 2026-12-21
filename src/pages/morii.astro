@@ -1,0 +1,244 @@
+---
+// /morii — Tangaliya design tool (Morii Design internship).
+// Built from Figma 4r4C06bpAapQb5qX3mkIUw frame 830:31 "Desktop - 38": one centred 668px column,
+// full-width photo row under Context, section index (ScrollLoupe) fixed on the right (wide screens only).
+import { Image } from "astro:assets";
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import HeroReel from "../components/case/HeroReel.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
+import { morii as m } from "../content/morii";
+
+const sections: [string, string][] = [
+	["context", "Context"],
+	["problem", "The Problem"],
+	["outcome", "The Outcome"],
+	["learnings", "Learnings"],
+];
+// Tune by eye (panel top-left on localhost): page-load intro, GSAP timeline in src/scripts/morii-intro.ts
+// "rise" | "unveil" | "iris" | "blinds" | "curtain" | "focus" | "none"
+const INTRO = "rise"; // comes up from below with a fade and an unblur (Piyush's pick)
+const SCROLL_SPEED = 0.8; // distance per wheel notch (1 = the browser's own; was 1)
+const SCROLL_CATCH = 0.08; // how quickly the page catches up with the wheel (Lenis default 0.1; lower = floatier)
+---
+
+<CaseLayout title={`${m.title} · Morii Design`} description={m.description} preloadFonts={["GoogleSansFlex-wght"]} scrollSpeed={SCROLL_SPEED} scrollCatch={SCROLL_CATCH}>
+	<main class:list={["mo", "mo-reveal-pending", { "mo-pending": INTRO !== "none" }]} data-intro={INTRO} data-page-intro>
+		<ScrollLoupe sections={sections} />
+
+		<div class="reel-wrap" id="morii_hero"><HeroReel images={m.hero} /></div>
+
+		<header class="col hero">
+			<h1>{m.title}</h1>
+			<p class="dek">{m.dek}</p>
+			<dl class="details">
+				{m.details.map((d) => <div><dt>{d.label}</dt><dd>{d.value}</dd></div>)}
+			</dl>
+		</header>
+
+		<section class="sec" id="context">
+			<div class="col">
+				<h2>Context</h2>
+				<p class="lead">{m.context.lead}</p>
+				<p class="body">{m.context.body}</p>
+			</div>
+			<div class="photos wide-row">
+				{m.context.images.map((i) => (
+					<div class="ph" style={`--w:${i.w}`}><Image src={i.img} alt={i.alt} widths={[480, 900, 1340]} sizes="(min-width: 900px) 30vw, calc(100vw - 48px)" /></div>
+				))}
+			</div>
+		</section>
+
+		<section class="sec col" id="problem">
+			<h2>The Problem</h2>
+			<p class="lead">{m.problem.lead}</p>
+			{m.problem.body.map((p) => <p class="body">{p}</p>)}
+		</section>
+
+		<section class="sec col" id="outcome">
+			<h2>The Outcome</h2>
+			<p class="lead">{m.outcome.lead}</p>
+			<figure class="video">
+				<video src={m.outcome.video.src} poster={m.outcome.video.poster} muted loop playsinline preload="none" controls aria-label={m.outcome.video.label}></video>
+			</figure>
+			{m.outcome.body.map((p) => <p class="body">{p}</p>)}
+		</section>
+
+		<section class="sec" id="learnings">
+			<div class="col">
+				<h2>Learnings</h2>
+				<p class="lead">{m.learnings.lead}</p>
+				<p class="body">{m.learnings.body}</p>
+			</div>
+			<div class="photos pair">
+				{m.learnings.images.map((i) => (
+					<div class="ph" style={`--w:${i.w}`}><Image src={i.img} alt={i.alt} widths={[480, 900, 1340]} sizes="(min-width: 900px) 440px, calc(100vw - 48px)" /></div>
+				))}
+			</div>
+		</section>
+	</main>
+	<NextProject top="#morii_hero" next={m.next} />
+</CaseLayout>
+
+<script>
+	import { playIntro, revealOnScroll, type Intro } from "../scripts/morii-intro";
+	import { MORII_PANEL } from "../scripts/dev-panels";
+
+	revealOnScroll(); // photos + video: rise, fade and unblur as they scroll in
+
+	// Page-load intro (GSAP). The localhost panel can swap the style and replay it.
+	const intro = (document.querySelector<HTMLElement>(".mo")?.dataset.intro ?? "none") as Intro;
+	// Panel on/off: MORII_PANEL in src/scripts/dev-panels.ts
+	if (MORII_PANEL) void import("../scripts/morii-panel").then(({ moriiPanel }) => moriiPanel(intro));
+	else void playIntro(intro);
+
+	// Demo video: plays only while on screen; never autoplays under reduced motion.
+	const video = document.querySelector<HTMLVideoElement>(".video video");
+	if (video && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()), { threshold: 0.4 }).observe(video);
+	}
+</script>
+
+<style>
+	/* Spacing scale (refactoring-ui): 2 4 8 16 24 32 48 64 96 128. Every gap on this page is one of these.
+	   Font sizes, hairlines and content widths are not spacing and keep their own values. */
+	.mo {
+		--sp-1: 4px; --sp-2: 8px; --sp-3: 16px; --sp-4: 24px; --sp-5: 32px; --sp-6: 48px; --sp-7: 64px; --sp-8: 96px; --sp-9: 128px;
+
+		/* ── Text column + type scale ────────────────────────────────────────────────
+		   WIDE (current): a more generous column. The type grows with it, so the measure
+		   (characters per line) stays inside the 75-character readability limit — a wider
+		   column at the old font size read at 78ch, which was already too long.
+		   TO GO BACK to the Figma column: comment this block out and uncomment NARROW below. */
+		--col: 720px;
+		--t-dek: 18px;
+		--t-lead: 26px;
+		--t-body: 20px;
+		--t-h2: 26px;
+		--m-dek: 30em; /* caps are in em, so they hold the character count, not the pixel width */
+		--m-lead: 26em;
+		--m-body: 32em; /* 640px at 20px ≈ 72 characters. Measured, not guessed: Google Sans Flex averages 8.83px/char here. */
+
+		/* ── NARROW (the Figma column, what the page shipped with until 2026-12-19) ──
+		--col: 668px;
+		--t-dek: 16px;
+		--t-lead: 24px;
+		--t-body: 18px;
+		--t-h2: 24px;
+		--m-dek: 34em;
+		--m-lead: 26em;
+		--m-body: none;
+		*/
+
+		--pad: var(--sp-4);
+		--s-section: var(--sp-9); /* between sections (was 120) */
+		--s-head: var(--sp-5); /* heading → lead (was 28) */
+		--s-para: var(--sp-4); /* between paragraphs (was 20) */
+		--s-figure: var(--sp-7); /* around photos / video */
+		/* Three steps, each clearly apart from the next (contrast vs white, then against each other).
+		   --quiet used to be #737370: only 1.10:1 from --muted, so it was a second grey doing the same job
+		   while carrying the *smallest* text at the *lowest* contrast (4.76:1). It is now a real third step. */
+		--ink: #333332; /* 12.65:1 — titles, leads, labels */
+		--muted: #6c6c6c; /* 5.25:1 — body copy */
+		--quiet: #4f4f4e; /* 8.79:1 — small print: smaller text, so more contrast, not less */
+		/* One font on this page. (Figma's ABC Areal labels were dropped 2026-12-19: licensed, only on Piyush's PC, so visitors never saw it.) */
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		color: var(--ink);
+		padding: var(--sp-9) var(--pad) var(--s-section);
+	}
+	.mo :where(h1, h2, p, dl, dd, figure) { margin: 0; }
+
+	/* Intro (GSAP, src/scripts/morii-intro.ts): the hero waits hidden until the timeline has set its start state.
+	   Failsafe: if the script never runs, it shows anyway after 2.5s. Never hidden with JS off or under reduced motion. */
+	/* `:global(.reel)`: the reel is HeroReel's markup, so a scoped `.reel` here never matched it (it painted, then GSAP hid it: the reload flash).
+	   Photos + video likewise wait hidden (.mo-reveal-pending) until revealOnScroll() has set their start state. */
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.mo-pending :global(.reel),
+		.mo-pending :is(.hero h1, .hero .dek, .hero .details > div),
+		.mo-reveal-pending .ph { animation: mo-failsafe 0s 2.5s both; }
+		@keyframes mo-failsafe { from { visibility: hidden; } to { visibility: visible; } }
+	}
+	/* Photo reveal, photos only (revealOnScroll in morii-intro.ts): the picture is there from the start, fully blurred; a
+	   progressive blur edge sweeps top to bottom and leaves it sharp. GSAP runs --r 0 → 1 on the wrapper.
+	   --e = the edge: above it sharp, then a 30% band ramping into full blur below. It travels from -30% (all blurred)
+	   to 130% (all sharp). Two layers make the ramp progressive: light blur first, the strong one deeper in. */
+	.pb { --band: 30%; --e: calc(var(--r, 0) * (100% + 2 * var(--band)) - var(--band)); position: relative; overflow: clip; border-radius: var(--sp-1); }
+	.pb::before, .pb::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+	.pb::before {
+		backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+		mask: linear-gradient(transparent var(--e), #000 calc(var(--e) + var(--band) * 0.45));
+		-webkit-mask: linear-gradient(transparent var(--e), #000 calc(var(--e) + var(--band) * 0.45));
+	}
+	.pb::after {
+		backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+		mask: linear-gradient(transparent calc(var(--e) + var(--band) * 0.3), #000 calc(var(--e) + var(--band)));
+		-webkit-mask: linear-gradient(transparent calc(var(--e) + var(--band) * 0.3), #000 calc(var(--e) + var(--band)));
+	}
+	/* "blinds" intro: white slats laid over the reel, lifted away by GSAP */
+	.reel-wrap :global(.mo-blinds) { position: absolute; inset: -1px; z-index: 4; display: flex; pointer-events: none; }
+	.reel-wrap :global(.mo-blinds i) { flex: 1; background: #fff; transform-origin: 50% 0%; }
+	/* SplitText line masks: room for descenders so "g"/"y" aren't clipped while words rise */
+	.hero :global(.mo-line) { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+	/* The shared Next Project bar (and anything else CaseLayout adds) uses Satoshi; on this page it's Google Sans Flex too. */
+	:global(.case:has(.mo)) { font-family: "Google Sans Flex", system-ui, sans-serif; }
+	.col { max-width: var(--col); margin-inline: auto; }
+	/* Undoes case.css's `.case main p { max-width: 720px }` so paragraphs fill the 668px column —
+	   but not for a paragraph that sets its own measure (.dek, .lead). Without the :not() this
+	   silently cancelled their caps: same specificity, declared later, so it won. */
+	.mo .col p:not(.dek, .lead, .body) { max-width: none; }
+
+	/* Hero reel (Figma 841:6: 1062px frame above the title) */
+	/* Sits higher on the page and closer to the title than Figma: less air above it (--sp-6, was the page's --sp-9 top pad)
+	   and a shorter drop to the title below (--sp-6, was --sp-9). */
+	.reel-wrap { max-width: 1274px; margin: calc(var(--sp-9) * -1 + var(--sp-6)) auto var(--sp-6); scroll-margin-top: var(--sp-9); } /* Figma's 1062 + 20% */
+	@media (max-width: 809.98px) { .reel-wrap { margin-bottom: var(--sp-5); margin-inline: calc(var(--pad) * -1); } }
+
+	/* Hero */
+	/* Grouped by proximity: title + dek read as one unit, the image stands apart, details sit close under it.
+	   `.mo` prefix: the shared `.case p { margin: 0 }` would otherwise win over these. */
+	.mo .hero { --h-dek: var(--sp-3); --h-media: var(--sp-6); --h-details: var(--sp-5); --h-item: var(--sp-4); --h-label: var(--sp-2); }
+	/* Natural wrap (`pretty`, not `balance`): the first line fills, the rest spills — an editorial,
+	   asymmetric break, with `pretty` still preventing a one-word last line. */
+	h1 { font-size: clamp(32px, 4vw, 42px); font-weight: 500; line-height: 1.15; letter-spacing: -0.04em; max-width: 15em; text-wrap: pretty; }
+	.mo .dek { margin-top: var(--h-dek); max-width: var(--m-dek); font-size: var(--t-dek); line-height: 1.45; color: var(--muted); }
+	/* 14 → 16px: the value (dd) is read content, not a label, so it meets the 16px floor. */
+	.mo .details { margin-top: var(--h-media); display: flex; flex-wrap: wrap; gap: var(--h-item) var(--sp-7); font-size: 16px; font-weight: 500; line-height: 1.4; }
+	.details dt { color: var(--ink); }
+	.mo .details dd { margin-top: var(--h-label); color: var(--quiet); }
+
+	/* Sections */
+	.sec { margin-top: var(--s-section); scroll-margin-top: var(--sp-8); }
+	h2 { font-size: var(--t-h2); font-weight: 300; line-height: 1; }
+	/* Reads as a paragraph, not a headline: 1.4 line-height and a measure cap, so the eye finds the
+	   next line on the return sweep (was 1.25 over the full 668px column = 74 characters). */
+	.lead { font-size: var(--t-lead); font-weight: 500; line-height: 1.4; letter-spacing: -0.02em; max-width: var(--m-lead); }
+	h2 + .lead { margin-top: var(--s-head); }
+	.lead + .lead { margin-top: var(--sp-5); }
+	/* The measure cap matters more now the column is wider: without it the body ran 78 characters a line. */
+	.body { font-size: var(--t-body); line-height: 1.5; color: var(--muted); max-width: var(--m-body); } /* canvas note: +2px; 1.35 → 1.5, the comfortable floor for body copy */
+	* + .body { margin-top: var(--s-para); }
+
+	/* Photos */
+	.photos { margin-top: var(--s-figure); display: grid; gap: var(--sp-4); }
+	.ph { position: relative; display: block; overflow: clip; border-radius: var(--sp-1); }
+	.ph img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+	@media (min-width: 900px) {
+		.photos { display: flex; justify-content: center; gap: var(--sp-7); }
+		.ph { flex: var(--w) 1 0; min-width: 0; height: clamp(200px, 18.5vw, 295px); }
+		.ph img { height: 100%; aspect-ratio: auto; }
+		.wide-row { max-width: 1416px; margin-inline: auto; }
+		.pair { max-width: 860px; margin-inline: auto; }
+	}
+
+	/* Video */
+	/* Figma: 946px, wider than the text column, centred on the page. `.mo` prefix: `.mo :where(figure) { margin: 0 }` would otherwise reset the side margin. */
+	.mo .video { margin: var(--s-figure) 0; margin-left: 50%; width: min(946px, 100vw - 2 * var(--pad)); translate: -50%; }
+	.video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #f2f2f0; border-radius: var(--sp-1); }
+
+	@media (max-width: 809.98px) {
+		/* Phone: the column is the viewport, so the em caps already hold the measure. Type steps back down. */
+		.mo { padding-top: var(--sp-9); --s-section: var(--sp-8); --s-figure: var(--sp-6); --t-lead: 20px; --t-body: 18px; --t-dek: 16px; --t-h2: 24px; }
+	}
+
+
+</style>

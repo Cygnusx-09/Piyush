@@ -1,0 +1,173 @@
+---
+// Interactive causal loop map (slide 11 CLD). Data: src/content/sleep-map.ts.
+// One per page (fixed element ids).
+import { variables, links, annotations } from "../../content/sleep-map";
+const data = JSON.stringify({ variables, links, annotations });
+---
+
+<div class="sleep-map">
+	<div class="stage">
+		<svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Causal loop diagram of student sleep"></svg>
+		<aside id="panel" aria-live="polite"><p class="hint">Click a variable or a link.</p></aside>
+	</div>
+	<script type="application/json" id="map-data" set:html={data} />
+</div>
+
+<script>
+	import type { Variable, Link } from "../../content/sleep-map";
+	const { variables, links, annotations } = JSON.parse(document.getElementById("map-data")!.textContent!) as {
+		variables: Variable[];
+		links: Link[];
+		annotations: { text: string; x: number; y: number }[];
+	};
+	const NS = "http://www.w3.org/2000/svg";
+	const svg = document.getElementById("map") as unknown as SVGSVGElement;
+	const panel = document.getElementById("panel")!;
+	const byId = new Map(variables.map((v) => [v.id, v]));
+	const el = (tag: string, attrs: Record<string, string | number> = {}, parent: Element = svg) => {
+		const n = document.createElementNS(NS, tag);
+		for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+		parent.appendChild(n);
+		return n;
+	};
+
+	// Arrowheads, one per ink.
+	const defs = el("defs");
+	for (const ink of ["red", "green", "dark"]) {
+		const m = el("marker", { id: `head-${ink}`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, defs);
+		el("path", { d: "M1,1 L9,5 L1,9", class: `ink-${ink} head` }, m);
+	}
+
+	// Variables are circles; arrows stop just outside the target circle.
+	const RAD = (v: Variable) => (v.goal ? 64 : 54);
+	const edge = (from: Variable, to: Variable, pad: number) => {
+		const dx = to.x - from.x, dy = to.y - from.y, d = Math.hypot(dx, dy) || 1, r = RAD(to) + pad;
+		return [to.x - (dx / d) * r, to.y - (dy / d) * r];
+	};
+
+	// Pairs drawn in both directions get bent apart so they don't overlap.
+	const pairKey = (a: string, b: string) => [a, b].sort().join("|");
+	const pairCount = new Map<string, number>();
+	links.forEach((l) => pairCount.set(pairKey(l.from, l.to), (pairCount.get(pairKey(l.from, l.to)) ?? 0) + 1));
+
+	const linkEls: { l: Link; g: SVGGElement }[] = [];
+	const gLinks = el("g", { class: "links" });
+	links.forEach((l) => {
+		const a = byId.get(l.from)!, b = byId.get(l.to)!;
+		const [sx, sy] = edge(b, a, 6);
+		const [ex, ey] = edge(a, b, 8);
+		const bend = pairCount.get(pairKey(l.from, l.to))! > 1 ? 34 : 20;
+		const mx = (sx + ex) / 2, my = (sy + ey) / 2;
+		const len = Math.hypot(ex - sx, ey - sy) || 1;
+		const cx = mx + (-(ey - sy) / len) * bend, cy = my + ((ex - sx) / len) * bend;
+		const g = el("g", { class: `link ink-${l.ink}${l.unsure ? " unsure" : ""}`, tabindex: 0, role: "button" }, gLinks) as SVGGElement;
+		el("path", { d: `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`, class: "hit" }, g);
+		el("path", {
+			d: `M${sx},${sy} Q${cx},${cy} ${ex},${ey}`,
+			class: "line",
+			"marker-end": `url(#head-${l.ink})`,
+			...(l.both ? { "marker-start": `url(#head-${l.ink})` } : {}),
+		}, g);
+		// Sign beside the arrowhead, offset to the outside of the curve (as in Figma v4).
+		const t = 0.8, it = 1 - t;
+		const px = it * it * sx + 2 * it * t * cx + t * t * ex, py = it * it * sy + 2 * it * t * cy + t * t * ey;
+		const nx = -(ey - sy) / len, ny = (ex - sx) / len;
+		const glyph = l.mark === "-" ? "−" : l.mark === "x" ? "×" : l.mark ?? "";
+		const sign = l.unsure ? `${glyph}?` : glyph;
+		if (sign) {
+			const tx = el("text", { x: px + nx * 14, y: py + ny * 14 + 5, class: "sign" }, g);
+			tx.textContent = sign;
+		}
+		g.addEventListener("click", () => showLink(l));
+		g.addEventListener("keydown", (e) => (e as KeyboardEvent).key === "Enter" && showLink(l));
+		linkEls.push({ l, g });
+	});
+
+	for (const n of annotations) {
+		const t = el("text", { x: n.x, y: n.y, class: "note" });
+		t.textContent = n.text;
+	}
+
+	const nodeEls = new Map<string, SVGGElement>();
+	for (const v of variables) {
+		const g = el("g", { class: `node${v.goal ? " goal" : ""}${v.stock ? " stock" : ""}`, tabindex: 0, role: "button", transform: `translate(${v.x},${v.y})` }) as SVGGElement;
+		const words = v.label.split(" ");
+		const half = Math.ceil(words.length / 2);
+		const lines = words.length >= 3 ? [words.slice(0, half).join(" "), words.slice(half).join(" ")] : words.length === 2 ? words : [v.label];
+		const r = RAD(v);
+		if (v.stock) el("circle", { r: r + 5, class: "stock-ring" }, g);
+		el("circle", { r, class: "bg" }, g);
+		lines.forEach((line, i) => {
+			const t = el("text", { x: 0, y: (i - (lines.length - 1) / 2) * 15 + 4 }, g);
+			t.textContent = line;
+		});
+		g.addEventListener("mouseenter", () => focus(v.id));
+		g.addEventListener("mouseleave", () => focus(null));
+		g.addEventListener("focus", () => focus(v.id));
+		g.addEventListener("blur", () => focus(null));
+		g.addEventListener("click", () => showVar(v));
+		g.addEventListener("keydown", (e) => (e as KeyboardEvent).key === "Enter" && showVar(v));
+		nodeEls.set(v.id, g);
+	}
+
+	function focus(id: string | null) {
+		svg.classList.toggle("focusing", !!id);
+		const near = new Set<string>(id ? [id] : []);
+		for (const { l, g } of linkEls) {
+			const on = !!id && (l.from === id || l.to === id);
+			g.classList.toggle("on", on);
+			if (on) near.add(l.from), near.add(l.to);
+		}
+		nodeEls.forEach((g, nid) => g.classList.toggle("on", near.has(nid)));
+	}
+
+	const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+	function showVar(v: Variable) {
+		const ins = links.filter((l) => l.to === v.id || (l.both && l.from === v.id)).map((l) => byId.get(l.to === v.id ? l.from : l.to)!.label);
+		const outs = links.filter((l) => l.from === v.id || (l.both && l.to === v.id)).map((l) => byId.get(l.from === v.id ? l.to : l.from)!.label);
+		panel.innerHTML = `<h2>${esc(v.label)}</h2>
+			${v.notes?.map((n) => `<h3>${esc(n.heading)}</h3><ul>${n.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>`).join("") ?? ""}
+			<h3>Pushed by</h3><p>${ins.map(esc).join(", ") || "—"}</p>
+			<h3>Pushes</h3><p>${outs.map(esc).join(", ") || "—"}</p>`;
+	}
+	function showLink(l: Link) {
+		const a = byId.get(l.from)!.label, b = byId.get(l.to)!.label;
+		panel.innerHTML = `<h2>${esc(a)} ${l.both ? "↔" : "→"} ${esc(b)}</h2>
+			${l.label ? `<p>Written on the arrow: “${esc(l.label)}”</p>` : ""}
+			<p>${l.ink === "red" ? "Makes it worse (red)" : l.ink === "green" ? "Helps (blue; green in our drawing)" : "Mixed (grey)"}${l.mark ? `, marked ${l.mark === "x" ? "×" : l.mark === "-" ? "−" : l.mark}` : ", no sign"}.</p>
+			${l.unsure ? `<p class="flag">To confirm: ${esc(l.unsure)}</p>` : ""}`;
+	}
+</script>
+
+<style>
+	.sleep-map { font-family: "Google Sans Flex", system-ui, sans-serif; color: #111; }
+	.stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+	@media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
+	svg { width: 100%; height: auto; } /* beige panel removed 2026-11-20 (was background #f3f3ef, radius 12) */
+	aside { border-top: 1px solid #111; padding-top: 12px; font-size: 15px; line-height: 1.5; }
+	aside :global(h2) { font-size: 17px; font-weight: 500; margin: 0 0 8px; }
+	aside :global(h3) { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: #6b6b6b; margin: 14px 0 4px; }
+	aside :global(ul) { margin: 0; padding-left: 18px; }
+	aside :global(p) { margin: 0 0 .6em; }
+	aside :global(.flag) { background: #fff4d6; padding: 8px 10px; border-radius: 6px; }
+	.stage :global(.hint) { color: #6b6b6b; margin: 0; }
+
+	svg :global(.ink-red) { --c: #c2413b; } svg :global(.ink-green) { --c: #2b6cb0; } svg :global(.ink-dark) { --c: #5a5a58; }
+	svg :global(marker .head) { fill: none; stroke: var(--c); stroke-width: 1.4; }
+	svg :global(.link) { cursor: pointer; transition: opacity .2s; outline: none; }
+	svg :global(.link .line) { fill: none; stroke: var(--c); stroke-width: 1.5; }
+	svg :global(.link .hit) { fill: none; stroke: transparent; stroke-width: 16; }
+	svg :global(.link.unsure .line) { stroke-dasharray: 5 4; }
+	svg :global(.link:hover .line), svg :global(.link:focus-visible .line) { stroke-width: 2.5; }
+	svg :global(.sign) { font: 500 15px "Google Sans Flex", sans-serif; text-anchor: middle; fill: var(--c); }
+	svg :global(.note) { font: 500 10px "Google Sans Flex", sans-serif; letter-spacing: .14em; text-transform: uppercase; fill: #787874; text-anchor: middle; }
+	svg :global(.node) { cursor: pointer; transition: opacity .2s; outline: none; }
+	svg :global(.node .bg) { fill: #fff; stroke: #111; stroke-width: 1.5; }
+	svg :global(.node .stock-ring) { fill: none; stroke: #111; stroke-width: 1; }
+	svg :global(.node.goal .bg) { fill: #111; stroke: none; }
+	svg :global(.node.goal text) { fill: #fff; font-weight: 600; font-size: 14px; }
+	svg :global(.node text) { font: 500 12px "Google Sans Flex", sans-serif; text-anchor: middle; fill: #111; pointer-events: none; }
+	svg :global(.node:focus-visible .bg) { stroke: #2b6cb0; stroke-width: 2.5; }
+	svg.focusing :global(.link:not(.on)), svg.focusing :global(.node:not(.on)), svg.focusing :global(.note) { opacity: .12; }
+	@media (prefers-reduced-motion: reduce) { svg :global(.link), svg :global(.node) { transition: none; } }
+</style>

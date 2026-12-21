@@ -1,0 +1,60 @@
+---
+// "When the cost arrives": cause → arrow → effect on an ordinal time axis. Mirrors Figma chart 157:2.
+const bands = ["Tonight", "Next day", "Days", "Weeks", "Months to years"];
+const rows: [string, string, number][] = [
+	["Screens before bed", "Sleep pushed later, groggier morning", 0.6],
+	["Caffeine late in the day", "Shorter sleep", 0.7],
+	["Sleep debt", "Fatigue", 1.35],
+	["Too little deep sleep", "Weaker memory, brain fog", 1.5],
+	["Irregular sleep times", "Body clock drifts later", 2.4],
+	["Clustered deadlines", "Debt piles up", 2.7],
+	["Mental pressure", "Anxiety, insomnia", 3.3],
+	["FOMO, loneliness", "Low mood, more scrolling", 3.5],
+	["Poor sleep across a term", "Lower grades", 3.7],
+	["Habitually short sleep", "Long-term health risks", 4.75],
+];
+const W = 1000, L = 260, R = 1000, bw = (R - L) / 5, top = 0, rowH = 40, r0 = 48;
+const H = r0 + rows.length * rowH;
+---
+
+<figure class="delay">
+	<h3 class="title">When the cost arrives</h3>
+	<p class="sub">The later the effect, the less anyone connects it to the night that caused it.</p>
+	<div class="scroll">
+		<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Ten delays between a cause and its effect, from tonight to months or years later.">
+			<defs><marker id="dah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" /></marker></defs>
+			{bands.map((b, i) => <text x={L + i * bw} y={top + 12} class="band">{b}</text>)}
+			<line x1="0" x2={R} y1={top + 24} y2={top + 24} class="hair" />
+			{rows.map(([c, e, end], k) => {
+				const cy = r0 + k * rowH + rowH / 2 - 8, x1 = L + 6, x2 = L + bw * end;
+				const over = x2 + 10 + e.length * 7.6 > R;
+				return (
+					<g>
+						<title>{`${c} → ${e}`}</title>
+						<text x="0" y={cy + 5} class="cause">{c}</text>
+						<circle cx={x1} cy={cy} r="3.5" class="dot" />
+						<line x1={x1} y1={cy} x2={x2 - 2} y2={cy} class="arrow" marker-end="url(#dah)" />
+						<text x={over ? R : x2 + 10} y={over ? cy - 10 : cy + 5} class={over ? "eff end" : "eff"}>{e}</text>
+					</g>
+				);
+			})}
+		</svg>
+	</div>
+	<figcaption>The deadlines, pressure and FOMO rows come from our own maps. Time bands are indicative.</figcaption>
+</figure>
+
+<style>
+	.delay { margin: 0; color: var(--ink, #111); }
+	.title { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+	.sub { margin: 0 0 28px; color: var(--muted, #6b6b6b); font-size: 15px; line-height: 1.5; max-width: var(--text-max, 720px); }
+	.scroll { overflow-x: auto; }
+	svg { display: block; width: 100%; min-width: 720px; height: auto; overflow: visible; font-family: "Google Sans Flex", sans-serif; }
+	.band { font-size: 12px; fill: var(--muted, #6b6b6b); }
+	.hair { stroke: var(--hair, #dedeD9); stroke-width: 1; }
+	.cause { font-size: 14px; fill: currentColor; }
+	.eff { font-size: 14px; font-weight: 500; fill: currentColor; }
+	.end { text-anchor: end; }
+	.dot { fill: currentColor; }
+	.arrow { stroke: currentColor; stroke-width: 1.25; }
+	figcaption { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+</style>

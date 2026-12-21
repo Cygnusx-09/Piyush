@@ -1,0 +1,533 @@
+use "public/fonts/GoogleSansFlex-wght.woff2"
+
+import "elyx/tokens/colors.elyx" as colorTokens
+import "elyx/tokens/lengths.elyx" as lengthTokens
+import "src/assets/case/morii/hero-a.webp" as heroLight
+import "src/assets/case/morii/hero-b.webp" as heroDark
+import "src/assets/case/morii/dscf6710.jpg" as weavers
+import "src/assets/case/morii/img-0245.jpg" as loom
+import "src/assets/case/morii/dscf8063.jpg" as gallery
+import "src/assets/case/morii/img-0232.jpg" as testing
+import "src/assets/case/morii/img-0228.jpg" as testing2
+import "public/video/tangaliya-demo-poster.jpg" as videoPoster
+
+export moriiDesktop = frame {
+  doc: "Morii case study at 1440, main content only (site nav and footer are left out). Copy from src/content/morii.ts.",
+  meta: {code: "src/pages/morii.astro"},
+  left: 0px,
+  top: 0px,
+  width: 1440px,
+  layout: {stack: {direction: .column, align-items: .center}},
+  fill: colorTokens.colors.page,
+  padding: [120px, 24px],
+  children: [heroReel, hero, context, problem, outcome, learnings, rail],
+
+  heroReel = frame {
+    doc: "Screens take turns in the centre (HeroReel.astro). Shown at rest: light tool in the centre, dark tool waiting either side. Edges fade to white over a soft blur.",
+    meta: {code: "src/components/case/HeroReel.astro"},
+    width: 1062px,
+    height: 494px,
+    fill: colorTokens.colors.page,
+    corner-radius: lengthTokens.lengths.radius,
+    overflow: .clip,
+    children: [
+      sideLeft,
+      sideRight,
+      centreScreen,
+      edgeBlurLeft,
+      edgeBlurRight,
+      edgeFade
+    ],
+
+    sideLeft = frame {
+      left: -349px,
+      top: 112px,
+      width: 501px,
+      height: 270px,
+      fill: {image: {ref: heroDark}},
+      corner-radius: 8px
+    }
+
+    sideRight = frame {
+      left: 910px,
+      top: 112px,
+      width: 501px,
+      height: 270px,
+      fill: {image: {ref: heroDark}},
+      corner-radius: 8px
+    }
+
+    centreScreen = frame {
+      left: 188px,
+      top: 61px,
+      width: 685px,
+      height: 371px,
+      fill: {image: {ref: heroLight}},
+      corner-radius: 8px
+    }
+
+    edgeBlurLeft = frame {
+      left: 0px,
+      top: 0px,
+      width: 160px,
+      height: 494px,
+      filter: {type: .background-blur, radius: 16px}
+    }
+
+    edgeBlurRight = frame {
+      top: 0px,
+      right: 0px,
+      width: 160px,
+      height: 494px,
+      filter: {type: .background-blur, radius: 16px}
+    }
+
+    edgeFade = frame {
+      left: 0px,
+      top: 0px,
+      width: 1062px,
+      height: 494px,
+      fill: [
+        {
+          linear-gradient: {
+            angle: 90deg,
+            stops: [
+              stop(0%, .white),
+              stop(24%, rgb(100%, 100%, 100%, 0%)),
+              stop(76%, rgb(100%, 100%, 100%, 0%)),
+              stop(100%, .white)
+            ]
+          }
+        },
+        {
+          linear-gradient: {
+            angle: 180deg,
+            stops: [
+              stop(0%, .white),
+              stop(12%, rgb(100%, 100%, 100%, 0%)),
+              stop(88%, rgb(100%, 100%, 100%, 0%)),
+              stop(100%, .white)
+            ]
+          }
+        }
+      ]
+    }
+  }
+
+  hero = frame {
+    width: lengthTokens.lengths.column,
+    layout: {stack: {direction: .column}},
+    padding: [112px, 0px, 0px],
+    children: [titleGroup, details],
+
+    titleGroup = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.dek}},
+      children: [title, dek],
+
+      title = text {
+        doc: "Balanced over two lines on the site (text-wrap: balance); this width gives the same break.",
+        width: 520px,
+        fill: colorTokens.colors.ink,
+        contents: "Making Traditional Craft Easier to Design For",
+        font-size: 42,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Medium",
+        line-height: 1.15,
+        letter-spacing: -4%
+      }
+
+      dek = text {
+        width: 100%,
+        fill: colorTokens.colors.muted,
+        contents: "Building an interactive design tool that translates Tangaliya’s visual and structural rules into a space for creative exploration and production-ready pattern making.",
+        font-size: 16,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Regular",
+        line-height: 1.45
+      }
+    }
+
+    details = frame {
+      width: 100%,
+      layout: {stack: {item-gap: 64px}},
+      padding: [lengthTokens.lengths.details, 0px, 0px],
+      children: [role, skills],
+
+      role = frame {
+        layout: {stack: {direction: .column, item-gap: 6px}},
+        children: [roleLabel, roleValue],
+
+        roleLabel = text {
+          fill: colorTokens.colors.ink,
+          contents: "Role",
+          font-size: 14,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.3
+        }
+
+        roleValue = text {
+          fill: colorTokens.colors.quiet,
+          contents: "Creative tech intern",
+          font-size: 14,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.3
+        }
+      }
+
+      skills = frame {
+        layout: {stack: {direction: .column, item-gap: 6px}},
+        children: [skillsLabel, skillsValue],
+
+        skillsLabel = text {
+          fill: colorTokens.colors.ink,
+          contents: "Skills",
+          font-size: 14,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.3
+        }
+
+        skillsValue = text {
+          fill: colorTokens.colors.quiet,
+          contents: "Research · Interaction design · Prototyping · AI coding workflow",
+          font-size: 14,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.3
+        }
+      }
+    }
+  }
+
+  context = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: lengthTokens.lengths.figure
+      }
+    },
+    padding: [lengthTokens.lengths.section, 0px, 0px],
+    children: [contextText, contextPhotos],
+
+    contextText = frame {
+      width: lengthTokens.lengths.column,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.head}},
+      children: [contextHeading, contextCopy],
+
+      contextHeading = text {
+        fill: colorTokens.colors.ink,
+        contents: "Context",
+        font-size: 24,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Light",
+        line-height: 1
+      }
+
+      contextCopy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, item-gap: lengthTokens.lengths.para}
+        },
+        children: [contextLead, contextBody],
+
+        contextLead = text {
+          width: 100%,
+          fill: colorTokens.colors.ink,
+          contents: "Morii Design creates contemporary textile work rooted in traditional craft. As the team explored more Crafts and techniques, translating visual ideas into production-ready instructions became slow and difficult to verify.",
+          font-size: 24,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.25,
+          letter-spacing: -2%
+        }
+
+        contextBody = text {
+          width: 100%,
+          fill: colorTokens.colors.muted,
+          contents: "The team develops new textile designs by bringing contemporary ideas into traditional craft processes. As its work expanded across crafts, each design required a careful translation from visual concept to the specific rules and instructions used to make it. That process took time and resources, making it harder to experiment and iterate.",
+          font-size: 16,
+          font-family: "Google Sans Flex 18pt",
+          line-height: 1.3
+        }
+      }
+    }
+
+    contextPhotos = frame {
+      layout: {stack: {item-gap: 58px}},
+      children: [photoWeavers, photoLoom, photoGallery],
+
+      photoWeavers = frame {
+        width: 452px,
+        height: 266px,
+        fill: {image: {ref: weavers}},
+        corner-radius: lengthTokens.lengths.radius
+      }
+
+      photoLoom = frame {
+        width: 409px,
+        height: 266px,
+        fill: {image: {ref: loom}},
+        corner-radius: lengthTokens.lengths.radius
+      }
+
+      photoGallery = frame {
+        width: 440px,
+        height: 266px,
+        fill: {image: {ref: gallery}},
+        corner-radius: lengthTokens.lengths.radius
+      }
+    }
+  }
+
+  problem = frame {
+    width: lengthTokens.lengths.column,
+    layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.head}},
+    padding: [lengthTokens.lengths.section, 0px, 0px],
+    children: [problemHeading, problemCopy],
+
+    problemHeading = text {
+      fill: colorTokens.colors.ink,
+      contents: "The Problem",
+      font-size: 24,
+      font-family: "Google Sans Flex 18pt",
+      font-style: "Light",
+      line-height: 1
+    }
+
+    problemCopy = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.para}},
+      children: [problemLeads, problemBody],
+
+      problemLeads = frame {
+        width: 100%,
+        layout: {stack: {direction: .column, item-gap: 30px}},
+        children: [problemLead1, problemLead2],
+
+        problemLead1 = text {
+          width: 100%,
+          fill: colorTokens.colors.ink,
+          contents: "Designing for this craft was a slow, time-consuming process. Artists and designers couldn’t work directly in the craft’s language; they had to translate their ideas into technical instructions. This interrupted creative flow and limited artistic expression.",
+          font-size: 24,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.25,
+          letter-spacing: -2%
+        }
+
+        problemLead2 = text {
+          width: 100%,
+          fill: colorTokens.colors.ink,
+          contents: "The translation was also resource-intensive and difficult for artisans to interpret, yet still didn’t guarantee an accurate result.",
+          font-size: 24,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.25,
+          letter-spacing: -2%
+        }
+      }
+
+      problemBody = text {
+        width: 100%,
+        fill: colorTokens.colors.muted,
+        contents: "Designers needed room to explore. Practitioners needed precise, readable instructions. The existing workflow struggled to support both: paper charts were slow to prepare, while general-purpose design tools could not represent the craft’s grid accurately.",
+        font-size: 16,
+        font-family: "Google Sans Flex 18pt",
+        line-height: 1.3
+      }
+    }
+  }
+
+  outcome = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: lengthTokens.lengths.figure
+      }
+    },
+    padding: [lengthTokens.lengths.section, 0px, 0px],
+    children: [outcomeHead, demoVideo, outcomeBody],
+
+    outcomeHead = frame {
+      width: lengthTokens.lengths.column,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.head}},
+      children: [outcomeHeading, outcomeLead],
+
+      outcomeHeading = text {
+        fill: colorTokens.colors.ink,
+        contents: "The Outcome",
+        font-size: 24,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Light",
+        line-height: 1
+      }
+
+      outcomeLead = text {
+        width: 100%,
+        fill: colorTokens.colors.ink,
+        contents: "I built a web-based design tool around the craft’s grid and construction rules, enabling designers and artists to create and explore patterns digitally and export charts for production.",
+        font-size: 24,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Medium",
+        line-height: 1.25,
+        letter-spacing: -2%
+      }
+    }
+
+    demoVideo = frame {
+      doc: "Demo video (public/video/tangaliya-demo.mp4), shown by its poster. On the site it plays muted on loop while on screen.",
+      width: 946px,
+      height: 532px,
+      fill: [colorTokens.colors.video-bg, {image: {ref: videoPoster}}],
+      corner-radius: lengthTokens.lengths.radius
+    }
+
+    outcomeBody = frame {
+      width: lengthTokens.lengths.column,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.para}},
+      children: [outcomeBody1, outcomeBody2],
+
+      outcomeBody1 = text {
+        width: 100%,
+        fill: colorTokens.colors.muted,
+        contents: "I studied how the production process was constructed, observed where translation errors appeared, and spoke with the people who would use the output.",
+        font-size: 16,
+        font-family: "Google Sans Flex 18pt",
+        line-height: 1.3
+      }
+
+      outcomeBody2 = text {
+        width: 100%,
+        fill: colorTokens.colors.muted,
+        contents: "Using a prototype-first approach, I designed the tool’s experience and interactions, then built it as a cross-device web app. Designers could create directly within the craft’s grid and export patterns in a format artisans could use.",
+        font-size: 16,
+        font-family: "Google Sans Flex 18pt",
+        line-height: 1.3
+      }
+    }
+  }
+
+  learnings = frame {
+    width: 100%,
+    layout: {
+      stack: {
+        direction: .column,
+        align-items: .center,
+        item-gap: lengthTokens.lengths.figure
+      }
+    },
+    padding: [lengthTokens.lengths.section, 0px, 0px],
+    children: [learningsText, learningsPhotos],
+
+    learningsText = frame {
+      width: lengthTokens.lengths.column,
+      layout: {stack: {direction: .column, item-gap: lengthTokens.lengths.head}},
+      children: [learningsHeading, learningsCopy],
+
+      learningsHeading = text {
+        fill: colorTokens.colors.ink,
+        contents: "Learnings",
+        font-size: 24,
+        font-family: "Google Sans Flex 18pt",
+        font-style: "Light",
+        line-height: 1
+      }
+
+      learningsCopy = frame {
+        width: 100%,
+        layout: {
+          stack: {direction: .column, item-gap: lengthTokens.lengths.para}
+        },
+        children: [learningsLead, learningsBody],
+
+        learningsLead = text {
+          width: 100%,
+          fill: colorTokens.colors.ink,
+          contents: "I brought the tool into the working context and gathered feedback on whether its output was clear and usable. That helped me evaluate the handoff beyond the screen.",
+          font-size: 24,
+          font-family: "Google Sans Flex 18pt",
+          font-style: "Medium",
+          line-height: 1.25,
+          letter-spacing: -2%
+        }
+
+        learningsBody = text {
+          width: 100%,
+          fill: colorTokens.colors.muted,
+          contents: "The craft’s grid and rules were the design language. The main delay came from translating ideas into that language, while the final instructions still needed to make sense to artisans working outside the digital tool.",
+          font-size: 16,
+          font-family: "Google Sans Flex 18pt",
+          line-height: 1.3
+        }
+      }
+    }
+
+    learningsPhotos = frame {
+      layout: {stack: {item-gap: 58px}},
+      children: [photoTesting, photoTesting2],
+
+      photoTesting = frame {
+        width: 438px,
+        height: 266px,
+        fill: {image: {ref: testing}},
+        corner-radius: lengthTokens.lengths.radius
+      }
+
+      photoTesting2 = frame {
+        width: 364px,
+        height: 266px,
+        fill: {image: {ref: testing2}},
+        corner-radius: lengthTokens.lengths.radius
+      }
+    }
+  }
+
+  rail = frame {
+    doc: "Section list, fixed on the left on screens 1200px and wider. Starts level with the title, hides while a picture passes behind it. The current section is a step bigger.",
+    left: 24px,
+    top: 726px,
+    ignore-stack: .true,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    children: [railContext, railProblem, railOutcome, railLearnings],
+
+    railContext = text {
+      fill: colorTokens.colors.ink,
+      contents: "Context",
+      font-size: 16,
+      font-family: "Google Sans Flex 18pt",
+      font-style: "Medium",
+      line-height: 1.3
+    }
+
+    railProblem = text {
+      fill: colorTokens.colors.muted,
+      contents: "The Problem",
+      font-size: 14,
+      font-family: "Google Sans Flex 18pt",
+      line-height: 1.3
+    }
+
+    railOutcome = text {
+      fill: colorTokens.colors.muted,
+      contents: "The Outcome",
+      font-size: 14,
+      font-family: "Google Sans Flex 18pt",
+      line-height: 1.3
+    }
+
+    railLearnings = text {
+      fill: colorTokens.colors.muted,
+      contents: "Learnings",
+      font-size: 14,
+      font-family: "Google Sans Flex 18pt",
+      line-height: 1.3
+    }
+  }
+}

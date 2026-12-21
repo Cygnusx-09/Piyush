@@ -1,0 +1,9 @@
+{
+	"name": "Piyush portfolio",
+	"files": { "include": ["elyx", "src/assets", "public/fonts", "public/video"] },
+	"assets": { "include": ["src/assets", "public/video"] },
+	"fonts": { "include": ["public/fonts"] },
+	"defaults": { "text": { "font": { "family": "Google Sans Flex 18pt", "style": "Regular" }, "fontSize": 16 } }
+}
+
+

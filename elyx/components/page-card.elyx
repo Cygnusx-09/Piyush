@@ -1,0 +1,45 @@
+use "public/fonts/GoogleSansFlex-wght.woff2"
+
+import "elyx/tokens/colors.elyx" as colorTokens
+
+export pageCard = frame {
+  doc: "Stand-in for a page that isn't drawn in Elyx yet: its Home card picture, title and line.",
+  width: 1440px,
+  height: 900px,
+  layout: {
+    stack: {
+      direction: .column,
+      justify-content: .center,
+      align-items: .center,
+      item-gap: 32px
+    }
+  },
+  fill: colorTokens.colors.page,
+  padding: 80px,
+  children: [cardPicture, cardTitle, cardLine],
+
+  cardPicture = frame {
+    width: 960px,
+    height: 520px,
+    fill: colorTokens.colors.video-bg,
+    corner-radius: 8px
+  }
+
+  cardTitle = text {
+    fill: colorTokens.colors.ink,
+    contents: "Page",
+    font-size: 42,
+    font-family: "Google Sans Flex 18pt",
+    font-style: "Medium",
+    line-height: 1.15,
+    letter-spacing: -4%
+  }
+
+  cardLine = text {
+    fill: colorTokens.colors.muted,
+    contents: "One line about it",
+    font-size: 20,
+    font-family: "Google Sans Flex 18pt",
+    line-height: 1.3
+  }
+}

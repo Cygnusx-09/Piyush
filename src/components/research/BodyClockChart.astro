@@ -1,0 +1,49 @@
+---
+// "When we naturally sleep, by age" — illustrative shape (Roenneberg et al. 2004), not plotted values. Figma 181:2.
+const W = 800, X0 = 64, X1 = W, Y0 = 30, PH = 200, Y1 = Y0 + PH;
+const ax = (a: number) => X0 + ((a - 5) / (70 - 5)) * (X1 - X0);
+const ay = (v: number) => Y1 - v * PH;
+const raw: [number, number][] = [[5,.18],[10,.28],[15,.62],[20,.95],[25,.82],[30,.68],[40,.5],[50,.38],[60,.3],[70,.24]];
+const p = raw.map(([a, v]) => [ax(a), ay(v)]);
+let d = `M${p[0][0]} ${p[0][1]}`;
+for (let i = 0; i < p.length - 1; i++) {
+	const p0 = p[Math.max(0, i - 1)], p1 = p[i], p2 = p[i + 1], p3 = p[Math.min(p.length - 1, i + 2)];
+	d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+}
+const H = Y1 + 44;
+---
+
+<figure class="bc">
+	<h3 class="title">When we naturally sleep, by age</h3>
+	<p class="sub">Natural sleep timing drifts later through the teenage years, peaks around twenty, then slowly moves earlier again.</p>
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Natural sleep timing rises through the teens, is latest around age twenty, then gets earlier with age. College years, 18 to 22, sit at the peak.">
+		<rect x={ax(18)} y={Y0} width={ax(22) - ax(18)} height={PH} class="band" />
+		<text x={ax(20)} y={Y0 - 10} class="lbl mid">College years</text>
+		<line x1={X0} x2={X1} y1={Y1} y2={Y1} class="hair" />
+		{[10, 20, 30, 40, 50, 60, 70].map((a) => <text x={Math.min(ax(a), X1 - 6)} y={Y1 + 20} class="tick">{a}</text>)}
+		<text x={X1} y={Y1 + 40} class="tick end">Age</text>
+		<text x="0" y={Y0 + 8} class="tick start">Later</text>
+		<text x="0" y={Y1 - 6} class="tick start">Earlier</text>
+		<path d={d} class="curve" />
+		<circle cx={ax(20)} cy={ay(0.95)} r="4.5" class="dot" />
+		<text x={ax(20) + 14} y={ay(0.95) + 22} class="lbl">Latest around 20</text>
+	</svg>
+	<figcaption>Peak at about 19.5 for women and 21 for men. The curve shows the pattern, not plotted values.</figcaption>
+</figure>
+
+<style>
+	.bc { margin: 0; color: var(--ink, #111); }
+	.title { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+	.sub { margin: 0 0 24px; color: var(--muted, #6b6b6b); font-size: 15px; line-height: 1.5; }
+	svg { display: block; width: 100%; height: auto; overflow: visible; font-family: "Google Sans Flex", sans-serif; }
+	.band { fill: var(--band, #f0f0ec); }
+	.hair { stroke: var(--hair, #dededa); }
+	.tick { font-size: 12px; fill: var(--muted, #6b6b6b); text-anchor: middle; }
+	.start { text-anchor: start; }
+	.end { text-anchor: end; }
+	.lbl { font-size: 13px; font-weight: 500; fill: currentColor; }
+	.mid { text-anchor: middle; }
+	.curve { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+	.dot { fill: currentColor; }
+	figcaption { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+</style>

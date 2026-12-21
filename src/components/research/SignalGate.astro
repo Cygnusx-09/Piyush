@@ -1,0 +1,197 @@
+---
+// "Signal gate" — Flow A of /sleep-debt as an extruded-print diagram (review draft, not on the case page yet).
+// Messy signals (left) wire into one gate (the sleep-debt view) and come out as three plain cards (right).
+// Every number is from src/content/sleep.ts (Flow A copy + the simulated week behind the screens).
+// Style: oblique boxes (front face + darker side faces), one SVG grain filter, black wires with dot joints, mono labels.
+
+const W = 1240, H = 820;
+const INK = "#1b1b1b";
+const D = { x: 10, y: 9 }; // box thickness, drawn to the right and below
+
+// Gate (the sleep-debt view): an oblique slab. Front face is a parallelogram with vertical sides.
+const G = { x0: 590, x1: 742, top0: 196, top1: 330, h: 470, t: 18 };
+const gateFront = [[G.x0, G.top0], [G.x1, G.top1], [G.x1, G.top1 + G.h], [G.x0, G.top0 + G.h]];
+const gateSide = [[G.x1, G.top1], [G.x1 + G.t, G.top1 + 10], [G.x1 + G.t, G.top1 + G.h + 10], [G.x1, G.top1 + G.h]];
+const inset = 22;
+const slope = (G.top1 - G.top0) / (G.x1 - G.x0);
+const winL = G.x0 + inset, winR = G.x1 - inset;
+const gateWindow = [[winL, G.top0 + inset + slope * inset], [winR, G.top0 + inset + slope * (winR - G.x0)], [winR, G.top0 + G.h - inset + slope * (winR - G.x0)], [winL, G.top0 + G.h - inset + slope * inset]];
+const C = { x: 690, y: 470 }; // where every wire meets, inside the gate window
+
+const pts = (p: number[][]) => p.map((q) => q.join(",")).join(" ");
+
+type Box = { x: number; y: number; w: number; h: number; fill: string; side: string; text: string; label: string; value: string; sub: string };
+const boxes: Box[] = [
+	{ x: 150, y: 292, w: 196, h: 120, fill: "#f6f3ec", side: "#d9d4c8", text: INK, label: "Ring / band", value: "Sleep, last 7 nights", sub: "4 h 25 m added · 36 m back" },
+	{ x: 330, y: 182, w: 178, h: 112, fill: "#6e8f5c", side: "#4f6b40", text: "#f6f3ec", label: "Body clock", value: "Window", sub: "12:30 – 8:30 am" },
+	{ x: 30, y: 452, w: 186, h: 104, fill: "#f6f3ec", side: "#d9d4c8", text: INK, label: "Caffeine", value: "Hides the debt", sub: "doesn’t pay it back" },
+	{ x: 388, y: 404, w: 168, h: 104, fill: "#f6f3ec", side: "#d9d4c8", text: INK, label: "Heart rate", value: "Above normal", sub: "this evening" },
+	{ x: 120, y: 604, w: 190, h: 116, fill: "#e27a4a", side: "#b35a33", text: INK, label: "Phone", value: "1 h 40 m on screens", sub: "since 8 pm" },
+	{ x: 380, y: 590, w: 182, h: 116, fill: "#f2c063", side: "#c99a3f", text: INK, label: "Timetable", value: "9 am class", sub: "alarm at 7:30 am" },
+];
+// cropped outline boxes at the left edge = "more signals than we can show"
+const ghosts = [{ x: -70, y: 250, w: 120, h: 150 }, { x: -60, y: 600, w: 110, h: 120 }];
+
+// wire from a box's right-middle port to C; one dot joint along it
+const wire = (b: Box) => {
+	const p0 = [b.x + b.w + D.x / 2, b.y + b.h / 2 + D.y / 2];
+	const p1 = [p0[0] + 110, p0[1]], p2 = [C.x - 150, C.y], p3 = [C.x, C.y];
+	const t = 0.32, u = 1 - t; // dot joint position along the wire
+	const at = (i: number) => u ** 3 * p0[i] + 3 * u * u * t * p1[i] + 3 * u * t * t * p2[i] + t ** 3 * p3[i];
+	return { d: `M${p0} C${p1} ${p2} ${p3}`, dot: [at(0), at(1)] };
+};
+const wires = boxes.map(wire);
+
+// output cards
+const cards = [
+	{ n: "01", label: "Debt", big: "3 h 49 m", lines: ["owed over the", "last 7 nights"] },
+	{ n: "02", label: "Cause", big: "55 m", lines: ["past your window;", "alarm cut 1 h short"] },
+	{ n: "03", label: "Tonight", big: "12:30 am", lines: ["lights out:", "7 h instead of 6"] },
+];
+const CARD = { x: 784, w: 140, h: 172, gap: 18 };
+const cardY = C.y - CARD.h / 2;
+const rails = [-12, 0, 12];
+---
+
+<figure class="signal-gate">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="sg-title sg-desc">
+		<title id="sg-title">Flow A, the sleep-debt view</title>
+		<desc id="sg-desc">Six signals students already carry (sleep from a ring or band, body clock window 12:30 to 8:30 am, caffeine, heart rate above normal, 1 h 40 m on screens since 8 pm, a 9 am class with a 7:30 alarm) wire into one gate, the sleep-debt view, which returns three plain cards: 3 h 49 m owed over the last 7 nights; 55 m past your window and an alarm that cut sleep 1 h short; lights out at 12:30 am for 7 hours instead of 6.</desc>
+		<defs>
+			<!-- grain: sparse dark specks, masked to each shape it's applied to -->
+			<filter id="sg-grain" x="0" y="0" width="100%" height="100%">
+				<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" stitchTiles="stitch" result="n" />
+				<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3.2 0 0 0 -1.75" result="speck" />
+				<feComposite in="speck" in2="SourceGraphic" operator="in" result="s" />
+				<feComponentTransfer in="s" result="soft"><feFuncA type="linear" slope="0.38" /></feComponentTransfer>
+				<feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="soft" /></feMerge>
+			</filter>
+			<linearGradient id="sg-blue" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0" stop-color="#3b74c4" />
+				<stop offset="1" stop-color="#6ba7ec" />
+			</linearGradient>
+			<linearGradient id="sg-shade" x1="0" y1="0" x2="1" y2="1">
+				<stop offset="0" stop-color="#7a3a22" />
+				<stop offset="1" stop-color="#a24f2d" />
+			</linearGradient>
+		</defs>
+
+		<rect width={W} height={H} fill="#f3f0e8" />
+
+		<!-- headline + footer label -->
+		<text class="head" x="40" y="84">Make the debt visible,</text>
+		<text class="head" x="40" y="132">then explain it.</text>
+		<text class="mono foot" x="40" y={H - 40}>FLOW A{"   >   "}THE SLEEP-DEBT VIEW</text>
+
+		<!-- gate -->
+		<g filter="url(#sg-grain)">
+			<polygon points={pts(gateSide)} fill="#b35a33" />
+			<polygon points={pts(gateFront)} fill="#e27a4a" />
+			<polygon points={pts(gateWindow)} fill="url(#sg-shade)" />
+		</g>
+
+		<!-- wires (under the boxes, over the gate) -->
+		<g fill="none" stroke={INK} stroke-width="1.4">
+			{wires.map((w) => <path d={w.d} />)}
+		</g>
+		<g fill={INK}>
+			{wires.map((w) => <circle cx={w.dot[0]} cy={w.dot[1]} r="6.5" />)}
+			<circle cx={C.x} cy={C.y} r="7.5" />
+		</g>
+
+		<!-- ghost boxes -->
+		<g fill="#f6f3ec" stroke={INK} stroke-width="1.2">
+			{ghosts.map((g) => <rect x={g.x} y={g.y} width={g.w} height={g.h} />)}
+		</g>
+
+		<!-- input boxes -->
+		{boxes.map((b) => (
+			<g>
+				<g filter="url(#sg-grain)">
+					<polygon points={pts([[b.x + b.w, b.y], [b.x + b.w + D.x, b.y + D.y], [b.x + b.w + D.x, b.y + b.h + D.y], [b.x + b.w, b.y + b.h]])} fill={b.side} />
+					<polygon points={pts([[b.x, b.y + b.h], [b.x + b.w, b.y + b.h], [b.x + b.w + D.x, b.y + b.h + D.y], [b.x + D.x, b.y + b.h + D.y]])} fill={b.side} />
+					<rect x={b.x} y={b.y} width={b.w} height={b.h} fill={b.fill} stroke={INK} stroke-width="1" />
+				</g>
+				<g fill={b.text}>
+					<circle cx={b.x + 18} cy={b.y + 22} r="4" fill="none" stroke={b.text} stroke-width="1.2" />
+					<text class="mono label" x={b.x + 30} y={b.y + 26}>{b.label.toUpperCase()}</text>
+					{[0, 1, 2, 3].map((i) => [0, 1].map((j) => <circle cx={b.x + b.w - 44 + i * 9} cy={b.y + 18 + j * 9} r="2.6" />))}
+					<text class="value" x={b.x + 14} y={b.y + 66}>{b.value}</text>
+					<text class="sub" x={b.x + 14} y={b.y + 88}>{b.sub}</text>
+					<circle cx={b.x + b.w - 14} cy={b.y + b.h - 14} r="3" />
+				</g>
+			</g>
+		))}
+
+		<!-- rails out of the gate and between cards -->
+		<g stroke={INK} stroke-width="1.2">
+			{rails.map((r) => <line x1={G.x1 + G.t} y1={C.y + r} x2={CARD.x} y2={C.y + r} />)}
+			{cards.slice(1).map((_, i) => rails.map((r) => <line x1={CARD.x + (i + 1) * (CARD.w + CARD.gap) - CARD.gap} y1={C.y + r} x2={CARD.x + (i + 1) * (CARD.w + CARD.gap)} y2={C.y + r} />))}
+		</g>
+
+		<!-- output cards -->
+		{cards.map((c, i) => {
+			const x = CARD.x + i * (CARD.w + CARD.gap);
+			return (
+				<g>
+					<rect x={x} y={cardY} width={CARD.w} height={CARD.h} fill="url(#sg-blue)" filter="url(#sg-grain)" />
+					<g fill="#f6f3ec">
+						<circle cx={x + 10} cy={cardY + 10} r="2" />
+						<circle cx={x + CARD.w - 10} cy={cardY + 10} r="2" />
+						<circle cx={x + 10} cy={cardY + CARD.h - 10} r="2" />
+						<circle cx={x + CARD.w - 10} cy={cardY + CARD.h - 10} r="2" />
+						<text class="mono label" x={x + 16} y={cardY + 34}>{c.n} {c.label.toUpperCase()}</text>
+						<line x1={x + 16} y1={cardY + 46} x2={x + CARD.w - 16} y2={cardY + 46} stroke="#f6f3ec" stroke-width="1" opacity="0.6" />
+						<text class="big" x={x + 16} y={cardY + 88}>{c.big}</text>
+						{c.lines.map((l, k) => <text class="sub" x={x + 16} y={cardY + 118 + k * 19}>{l}</text>)}
+					</g>
+				</g>
+			);
+		})}
+	</svg>
+</figure>
+
+<style>
+	.signal-gate {
+		margin: 0;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.head {
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: 44px;
+		font-weight: 400;
+		letter-spacing: -0.02em;
+		fill: #1b1b1b;
+	}
+	.mono {
+		font-family: "Geist Mono", ui-monospace, monospace;
+	}
+	.foot {
+		font-size: 20px;
+		letter-spacing: 0.02em;
+		fill: #1b1b1b;
+	}
+	.label {
+		font-size: 11px;
+		letter-spacing: 0.08em;
+	}
+	.value {
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: 17px;
+		font-weight: 500;
+	}
+	.sub {
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: 13.5px;
+	}
+	.big {
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: 30px;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+	}
+</style>

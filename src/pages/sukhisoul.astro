@@ -1,0 +1,1268 @@
+---
+// /sukhisoul — SukhiSoul habit-app redesign case study, ported from Framer (page goGM9_0NH).
+// Framer breakpoints for this page: Desktop 1400–1599 (primary), Desktop 2 ≥1600, Tablet 810–1399, Phone <810.
+import { Image } from "astro:assets";
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import Rich from "../components/case/Rich.astro";
+import { sukhisoul as s } from "../content/sukhisoul";
+
+const phone = "(max-width: 809.98px) 30vw, 14vw";
+const wide = [640, 960, 1280, 1920, 2560];
+---
+
+<CaseLayout title={s.title} description={s.description} stackGap={10}>
+	<main class="main">
+		<!-- 1 · cover -->
+		<section class="hero" id="sukhihero">
+			<div class="hero-text">
+				<h1 class="hero-name">{s.hero.name}</h1>
+				<p class="hero-headline">{s.hero.headline}</p>
+				<p class="hero-sub">{s.hero.sub}</p>
+			</div>
+			<div class="hero-phones">
+				{s.hero.images.map((i) => <Image src={i.src} alt={i.alt} widths={[240, 480, 720]} sizes="(max-width: 809.98px) 29vw, 14vw" loading="eager" />)}
+			</div>
+		</section>
+
+		<!-- 2 · overview -->
+		<section class="overview">
+			<div class="ov-left">
+				<p class="ov-label">{s.overview.label}</p>
+				<div class="ov-body">
+					<p class="ov-name">{s.overview.name}</p>
+					<p class="ov-text"><Rich segs={s.overview.body} /></p>
+				</div>
+			</div>
+			<ul class="ov-tags">{s.overview.tags.map((t) => <li style={`width:${t.w}px`}>{t.t}</li>)}</ul>
+		</section>
+
+		<!-- 3 · how we started -->
+		<section class="team">
+			<div class="team-left">
+				<p class="label team-label">{s.started.label}</p>
+				<div class="team-story">
+					<p class="date">{s.started.date}</p>
+					<div class="story">
+						<p class="story-body"><Rich segs={s.started.body} /></p>
+						<p class="story-note">{s.started.note}</p>
+					</div>
+				</div>
+			</div>
+			<div class="facts">
+				<div class="facts-pair">
+					{s.started.team.slice(0, 2).map((f) => <dl class="fact"><dt>{f.k}</dt><dd>{f.v.map((v) => <span>{v}</span>)}</dd></dl>)}
+				</div>
+				<dl class="fact equal">
+					{s.started.team.slice(2, 4).map((f) => <div><dt>{f.k}</dt><dd>{f.v.map((v) => <span>{v}</span>)}</dd></div>)}
+				</dl>
+				{s.started.team.slice(4).map((f) => <dl class="fact role"><dt>{f.k}</dt><dd>{f.v.map((v) => <span>{v}</span>)}</dd></dl>)}
+			</div>
+		</section>
+
+		<!-- 4 · why again -->
+		<section class="context">
+			<div class="context-in">
+				<div class="again">
+					<p class="label again-label">{s.again.label}</p>
+					<div class="again-body">
+						<p class="again-lead">{s.again.lead}</p>
+						<ol class="again-list">{s.again.points.map((p) => <li><Rich segs={p} /></li>)}</ol>
+					</div>
+				</div>
+				<div class="again-phones">
+					{s.again.phones.map((i) => <Image src={i.src} alt={i.alt} widths={[240, 480, 720]} sizes={phone} />)}
+				</div>
+			</div>
+		</section>
+
+		<!-- 5 · reflection + how is it going -->
+		<section class="reflect">
+			<div class="reflect-in">
+				<div class="statements">
+					{s.reflection.map((r) => <p><Rich segs={r} /></p>)}
+				</div>
+				<div class="going">
+					<p class="label going-label">{s.going.label}</p>
+					<div class="going-text"><p><Rich segs={s.going.body} /></p></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 6 · timeline -->
+		<section class="timeline">
+			<div class="tl-in">
+				<div class="tl-tags">{s.timeline.tags.map((t) => <span class="chip">{t}</span>)}</div>
+				<Image src={s.timeline.img.src} alt={s.timeline.img.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 80vw" />
+			</div>
+		</section>
+
+		<!-- 7 · discovery -->
+		<section class="discovery">
+			<div class="disc-in">
+				<p class="disc-label">{s.discovery.label}</p>
+				<div class="disc-row">
+					<div class="disc-text"><p><Rich segs={s.discovery.body} /></p></div>
+					<div class="disc-tag"><span class="chip">{s.discovery.tag}</span></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 8 · heuristic evaluation -->
+		<section class="heuristic">
+			<div class="heur-in">
+				<div class="heur-row">
+					<ol class="heur-list">{s.heuristics.first.map((p) => <li class:list={[{ "bold-marker": typeof p[0] === "object" && p[0].b }]}><Rich segs={p} /></li>)}</ol>
+					<div class="heur-imgs">{s.heuristics.firstImgs.map((i) => <Image src={i.src} alt={i.alt} widths={[240, 480, 720]} sizes={phone} />)}</div>
+				</div>
+				<div class="heur-row second">
+					<div class="heur-imgs">{s.heuristics.secondImgs.map((i) => <Image src={i.src} alt={i.alt} widths={[240, 480, 720]} sizes={phone} />)}</div>
+					<ol class="heur-list" start="4">{s.heuristics.second.map((p) => <li class:list={[{ "bold-marker": typeof p[0] === "object" && p[0].b }]}><Rich segs={p} /></li>)}</ol>
+				</div>
+			</div>
+		</section>
+
+		<!-- 9 · user research -->
+		<section class="research">
+			<div class="res-in">
+				<div class="res-row">
+					<p class="res-text"><Rich segs={s.research.body} /></p>
+					<div class="res-side">
+						<span class="chip">{s.research.tag}</span>
+						<ul class="stats">{s.research.stats.map((st) => <li><span class="stat-n">{st.n}</span> <span class="stat-l">{st.label}</span></li>)}</ul>
+					</div>
+				</div>
+				<div class="photos">{s.research.photos.map((i) => <Image src={i.src} alt={i.alt} widths={[400, 800, 1200]} sizes="(max-width: 809.98px) 100vw, 22vw" />)}</div>
+			</div>
+		</section>
+
+		<!-- 10 · insights (verbatim quotes) -->
+		<section class="insights">
+			<div class="ins-in">
+				<span class="chip small">{s.insights.tag}</span>
+				<ul class="quotes">{s.insights.quotes.map((q) => <li>{q}</li>)}</ul>
+			</div>
+		</section>
+
+		<!-- 11 · core problems -->
+		<section class="problems">
+			<div class="prob-in">
+				<h2 class="big-title">{s.problems.title}</h2>
+				<p class="prob-text"><Rich segs={s.problems.body} /></p>
+			</div>
+		</section>
+
+		<!-- 12 · problem cards -->
+		<div class="core-wrap">
+			<ul class="core">
+				{s.problems.cards.map((c) => (
+					<li class="card">
+						<h3>{c.t}</h3>
+						<p>{c.d}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+
+		<!-- 13 · ideation / lean UX -->
+		<section class="lean">
+			<div class="lean-in">
+				<h2 class="big-title">{s.ideation.title}</h2>
+				<div class="lean-row">
+					<p class="lean-text"><Rich segs={s.ideation.body} /></p>
+					<figure class="fig">
+						<Image src={s.ideation.img.src} alt={s.ideation.img.alt} widths={[480, 960, 1440]} sizes="(max-width: 809.98px) 100vw, 45vw" />
+						<figcaption>{s.ideation.caption}</figcaption>
+					</figure>
+				</div>
+			</div>
+		</section>
+
+		<!-- 14 · information architecture + flow -->
+		<section class="arch">
+			<div class="arch-block">
+				<figure class="fig">
+					<Image src={s.architecture.ia.src} alt={s.architecture.ia.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" />
+					<figcaption>{s.architecture.caption}</figcaption>
+				</figure>
+				<p class="arch-text"><Rich segs={s.architecture.body} /></p>
+			</div>
+			<div class="arch-block">
+				<figure class="fig">
+					<Image src={s.architecture.flow.src} alt={s.architecture.flow.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" />
+					<figcaption>{s.architecture.flowCaption}</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<!-- 15 · wireframes -->
+		<section class="ideas">
+			<div class="ideas-head"><h2 class="big-title">{s.wireframes.title}</h2></div>
+			<div class="ideas-cont">
+				<div class="idea-row">
+					<ol class="idea-texts">
+						{s.wireframes.first.map((w) => <li class="idea"><h3>{w.t}</h3><p>{w.d}</p></li>)}
+					</ol>
+					<div class="idea-imgs bordered">{s.wireframes.firstImgs.map((i) => <Image src={i.src} alt={i.alt} widths={[320, 640, 960]} sizes="(max-width: 809.98px) 40vw, 20vw" />)}</div>
+				</div>
+				<div class="idea-row second">
+					<ol class="idea-texts" start="3" style="counter-reset: idea 2">
+						{s.wireframes.second.map((w) => <li class="idea"><h3>{w.t}</h3><p>{w.d}</p></li>)}
+					</ol>
+					<div class="idea-imgs">{s.wireframes.secondImgs.map((i) => <Image src={i.src} alt={i.alt} widths={[320, 640, 960]} sizes="(max-width: 809.98px) 40vw, 20vw" />)}</div>
+				</div>
+				<div class="ongoing"><p><Rich segs={s.wireframes.ongoing} /></p></div>
+			</div>
+		</section>
+
+		<NextProject top="#sukhihero" next={s.next} />
+	</main>
+</CaseLayout>
+
+<style>
+	.main {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		overflow: hidden;
+		background: #fff;
+	}
+	.main :global(img) {
+		width: 100%;
+		height: auto;
+	}
+	.main h1,
+	.main h2,
+	.main h3 {
+		margin: 0;
+	}
+	.main ol,
+	.main ul {
+		margin: 0;
+	}
+	/* Framer's list-number gutter (≈1.375em, whole px) */
+	.again-list {
+		padding-left: 26px;
+	}
+	.heur-list {
+		padding-left: 33px;
+	}
+	.main :global(strong) {
+		font-weight: 700;
+	}
+	.label {
+		font-weight: 700;
+		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+	}
+	.chip {
+		align-self: flex-start;
+		padding: 4px 12px;
+		border-radius: 5px;
+		background: rgb(239, 239, 239);
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--grey-600);
+		white-space: nowrap;
+	}
+	.chip.small {
+		font-size: 14px;
+		color: rgb(102, 102, 102); /* a11y: was rgb(124) on #efefef, 3.6:1 → 5:1 */
+	}
+	.big-title {
+		width: 50%;
+		padding: 10px;
+		font-size: 94px;
+		font-weight: 300;
+		color: rgb(146, 146, 146); /* a11y: was rgb(164), 2.5:1 → 3.1:1 (large text) */
+		line-height: 1.2;
+	}
+	.fig {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+	}
+	.fig figcaption {
+		font-style: italic;
+		font-weight: 300;
+		text-align: center;
+	}
+
+	/* 1 · cover */
+	.hero {
+		height: 60vh;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 149px;
+		padding: 120px;
+		background: linear-gradient(180deg, rgb(255, 255, 255) 4%, rgb(230, 244, 245) 50.19%, rgb(255, 255, 255) 100%);
+	}
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.hero-name {
+		font-size: 42px;
+		font-weight: 700;
+	}
+	.hero-headline {
+		width: 383px;
+		font-size: 1.9rem;
+		font-weight: 500;
+		color: var(--black-900);
+	}
+	.hero-sub {
+		width: 383px;
+		font-size: 1.1rem;
+		font-weight: 500;
+		color: var(--grey-600);
+	}
+	.hero-phones {
+		width: 41%;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* 2 · overview */
+	.overview {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		padding: 80px 32px;
+	}
+	.ov-left {
+		width: 60%;
+		display: flex;
+		justify-content: space-between;
+	}
+	/* The label gives way when space runs out (Framer clips it to "Project Overv" at ~1000px; we let it wrap instead) */
+	.ov-label {
+		flex: 0 1 auto;
+		min-width: 0;
+		font-weight: 500;
+	}
+	.ov-body {
+		flex: none;
+		width: 80%;
+	}
+	.ov-name {
+		font-size: 42px;
+		font-weight: 700;
+		font-style: italic;
+	}
+	.ov-text {
+		font-size: 1.5rem;
+		color: var(--black-900);
+		white-space: pre-wrap;
+	}
+	.ov-tags {
+		width: 35%;
+		display: flex;
+		justify-content: space-between; /* gap ignored on space-between, so tags overflow tight at tablet like Framer */
+		padding: 0;
+		list-style: none;
+	}
+	.ov-tags li {
+		flex: none;
+		padding: 4px 12px;
+		border-radius: 5px;
+		background: rgb(225, 225, 225);
+		font-size: 14px;
+		font-weight: 500;
+		color: rgb(94, 94, 94); /* a11y: was rgb(116), 3.6:1 → 5:1 */
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	/* 3 · how we started */
+	.team {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		padding: 80px 32px;
+	}
+	.team-left {
+		width: 60%;
+		display: flex;
+		gap: 12px;
+	}
+	.team-label {
+		width: 20%;
+		flex: none;
+	}
+	.team-story {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.date {
+		font-weight: 700;
+		font-style: italic;
+		color: var(--grey-600);
+	}
+	.story {
+		display: flex;
+		flex-direction: column;
+		gap: 42px;
+	}
+	.story-body {
+		font-size: 1.75rem;
+		color: var(--black-900);
+	}
+	.story-note {
+		font-style: italic;
+		color: var(--grey-600);
+	}
+	.facts {
+		width: 35.03%;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		margin: 0;
+	}
+	.facts-pair {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.fact {
+		margin: 0; /* each fact row is its own <dl> (valid dt/dd grouping for screen readers) */
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr)); /* columns stay equal; fixed-width cells overflow like Framer */
+		column-gap: 60px;
+		padding: 0 12px 8px;
+		box-shadow: inset 0 -1px 0 rgb(225, 225, 225); /* Framer draws strokes inside the box */
+		font-weight: 500;
+	}
+	/* Framer's "Design Team / Development team" grid: equal-height rows, 12px apart */
+	.fact.equal {
+		grid-auto-rows: 1fr;
+		row-gap: 12px;
+		align-items: start;
+	}
+	.fact.equal > div {
+		display: contents;
+	}
+	/* Framer fixes both "My Role" cells at 183px (they overflow the column at tablet) */
+	.fact.role dt,
+	.fact.role dd {
+		width: 183px;
+	}
+	.fact dt {
+		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+	}
+	.fact dd {
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	/* 4 · why again */
+	.context {
+		padding: 64px 0 32px;
+	}
+	.context-in {
+		margin-inline: auto;
+		width: 95%;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 24px;
+		padding: 0 12px 10px;
+	}
+	.again {
+		width: 40%;
+		display: flex;
+	}
+	.again-label {
+		width: 25%;
+		flex: none;
+	}
+	.again-body {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.again-lead {
+		font-size: 1.5rem;
+		font-weight: 700;
+		font-style: italic;
+	}
+	.again-list {
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+		font-size: 1.2rem;
+		color: var(--grey-600);
+	}
+	.again-phones {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		gap: 32px;
+		padding: 64px;
+	}
+	.again-phones > :global(img) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* 5 · reflection */
+	.reflect {
+		padding: 24px 12px 80px;
+	}
+	.reflect-in {
+		margin-inline: auto;
+		width: 95%;
+		display: flex;
+		flex-direction: column;
+		gap: 74px;
+	}
+	.statements {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 20px;
+	}
+	.statements p {
+		width: 40%;
+		font-size: 1.2rem;
+		font-weight: 300;
+		font-style: italic;
+	}
+	.going {
+		display: flex;
+		gap: 52px;
+	}
+	.going-label {
+		width: 10%;
+		flex: none;
+		white-space: nowrap; /* Framer lets the label overflow its 10% box instead of wrapping */
+	}
+	.going-text {
+		flex: 1;
+	}
+	.going-text p {
+		width: 60%;
+		font-size: 1.75rem;
+	}
+
+	/* 6 · timeline */
+	.timeline {
+		display: flex;
+		justify-content: center;
+		padding: 80px 12px;
+	}
+	.tl-in {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		flex-direction: column;
+		gap: 80px;
+		padding: 24px 0;
+	}
+	.tl-tags {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between; /* Framer ignores the 24/250px gap on space-between stacks */
+	}
+
+	/* 7 · discovery */
+	.discovery {
+		padding: 80px 0;
+	}
+	.disc-in {
+		margin-inline: auto;
+		width: 95%;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.disc-label {
+		width: 10%;
+		padding: 10px;
+		font-weight: 700;
+		color: var(--grey-600);
+	}
+	.disc-row {
+		display: flex;
+		align-items: flex-end;
+		gap: 24px;
+	}
+	.disc-text {
+		flex: 1;
+		display: flex;
+		justify-content: center;
+		padding: 10px;
+	}
+	.disc-text p {
+		width: 80%;
+		font-size: 2.2rem;
+		font-weight: 500;
+		color: var(--black-900);
+	}
+	.disc-tag {
+		width: 20%;
+		display: flex;
+		justify-content: center;
+	}
+
+	/* 8 · heuristic evaluation */
+	.heuristic {
+		padding: 80px 0;
+	}
+	.heur-in {
+		margin-inline: auto;
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 80px;
+		padding: 64px 24px;
+	}
+	.heur-row {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+	}
+	.heur-list {
+		width: 40%;
+		flex: none;
+		display: flex;
+		flex-direction: column;
+		gap: 49px;
+		font-size: 1.5rem;
+	}
+	/* Framer's list marker takes the weight of the item's first run (item 3 starts bold) */
+	.heur-list li.bold-marker::marker {
+		font-weight: 700;
+	}
+	.heur-imgs {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: 33px;
+	}
+	.heur-row.second .heur-imgs {
+		gap: 35px;
+	}
+	.heur-imgs > :global(img) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* 9 · user research */
+	.research {
+		display: flex;
+		justify-content: center;
+		padding: 80px 0;
+	}
+	.res-in {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 72px;
+		padding: 0 12px;
+	}
+	.res-row {
+		width: 100%;
+		display: flex;
+		justify-content: space-between; /* Framer ignores the 24px gap on space-between stacks */
+		align-items: flex-end;
+		/* Deliberate deviation: at tablet widths Framer's stats overlap the paragraph; here they wrap under it instead */
+		flex-wrap: wrap;
+		row-gap: 24px;
+	}
+	.res-text {
+		width: 60%;
+		font-size: 1.5rem;
+		color: var(--black-900);
+	}
+	.res-side {
+		flex: none;
+		margin-left: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 63px;
+	}
+	.res-side .chip {
+		align-self: flex-end;
+	}
+	.stats {
+		display: flex;
+		gap: 16px;
+		padding: 0;
+		list-style: none;
+	}
+	.stats li {
+		padding: 4px 12px;
+		border-radius: 5px;
+		box-shadow: inset 0 0 0 1px rgb(70, 70, 70); /* Framer strokes don't take layout space */
+		color: var(--grey-600);
+		white-space: nowrap;
+	}
+	.stat-n {
+		font-size: 56px;
+		font-weight: 300;
+		line-height: 1.2;
+	}
+	.stat-l {
+		font-size: 14px;
+		font-weight: 500;
+	}
+	.photos {
+		width: 100%;
+		display: flex;
+		align-items: flex-start;
+		gap: 14px;
+	}
+	.photos > :global(img) {
+		flex: 1;
+		min-width: 0;
+		border-radius: 5px;
+	}
+
+	/* 10 · insights */
+	.insights {
+		display: flex;
+		justify-content: center;
+		padding: 80px 32px;
+	}
+	.ins-in {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 42px;
+	}
+	.quotes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 42px 120px;
+		padding: 0;
+		list-style: none;
+	}
+	.quotes li {
+		font-size: 20px;
+		font-style: italic;
+		white-space: pre-wrap;
+	}
+
+	/* 11 · core problems */
+	.problems {
+		display: flex;
+		justify-content: center;
+		padding: 80px 0 42px;
+	}
+	.prob-in {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.prob-text {
+		align-self: flex-end;
+		width: 60%;
+		padding: 10px;
+		font-size: 1.5rem;
+	}
+
+	/* 12 · problem cards */
+	.core-wrap {
+		display: flex;
+		justify-content: center;
+		padding-bottom: 120px;
+	}
+	.core {
+		width: 100%;
+		max-width: 90%;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 20px;
+		padding: 0;
+		list-style: none;
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between; /* Framer ignores the 42px gap on space-between stacks */
+		padding: 32px 24px;
+		border-radius: 35px;
+		box-shadow: inset 0 0 0 1px rgb(159, 159, 159); /* Framer strokes don't take layout space */
+	}
+	.card h3 {
+		padding-bottom: 32px;
+		font-size: 34px;
+		font-weight: 500;
+		color: var(--black-900);
+	}
+	.card p {
+		font-size: 24px;
+		font-style: italic;
+		line-height: 134.91%;
+		letter-spacing: -0.02em;
+		color: rgb(55, 123, 151); /* a11y: was rgb(61,136,167), 4:1 → 4.7:1 at phone size */
+	}
+
+	/* 13 · ideation */
+	.lean {
+		display: flex;
+		justify-content: center;
+		padding: 80px 12px;
+	}
+	.lean-in {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 40px;
+	}
+	.lean .big-title,
+	.ideas .big-title {
+		padding: 0; /* only "Core Problems" sits in a padded box */
+	}
+	.lean-row {
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 32px;
+	}
+	.lean-text {
+		width: 50%;
+		flex: none;
+		font-size: 1.5rem;
+	}
+	.lean-row .fig {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* 14 · information architecture */
+	.arch {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 80px 12px;
+	}
+	.arch-block {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 62px;
+	}
+	.arch .fig {
+		gap: 16px;
+	}
+	.arch-text {
+		width: 60%;
+		margin-bottom: 1.2em; /* Framer's text box carries one empty trailing line */
+		font-size: 1.5rem;
+	}
+
+	/* 15 · wireframes */
+	.ideas {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 80px 12px;
+	}
+	.ideas-head {
+		width: 90%;
+	}
+	.ideas-cont {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 61px;
+		background: #fff;
+	}
+	.idea-row {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+	}
+	/* Both columns are 1fr in Framer; the image column's 42px padding comes off the top first (661 / 745 at 1440) */
+	.idea-texts {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 100px;
+		padding: 0;
+		list-style: none;
+		counter-reset: idea;
+	}
+	.idea {
+		width: 70%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		counter-increment: idea;
+	}
+	/* Framer's <ol> title: marker sits in a 45px gutter, body text is not indented */
+	.idea h3 {
+		position: relative;
+		padding-left: 1.40625em; /* 45px at 32px */
+		font-size: 2rem;
+		font-weight: 700;
+		color: var(--black-900);
+	}
+	.idea h3::before {
+		content: counter(idea) ".";
+		position: absolute;
+		left: 0;
+	}
+	.idea p {
+		font-size: 1.25rem;
+		font-weight: 500;
+		color: var(--grey-600);
+	}
+	.idea-imgs {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		gap: 75px;
+		padding: 42px;
+	}
+	.idea-imgs > :global(img) {
+		flex: 1;
+		min-width: 0;
+	}
+	.idea-imgs.bordered > :global(img) {
+		border: 1px solid var(--grey-600);
+	}
+	.ongoing {
+		padding: 42px;
+	}
+	.ongoing p {
+		width: 60%;
+		font-size: 1.5rem;
+	}
+	.ongoing :global(.rich-link) {
+		color: inherit;
+	}
+
+	/* Desktop 2 (≥1600) */
+	@media (min-width: 1600px) {
+		.context {
+			padding: 64px 24px 24px;
+		}
+		.reflect {
+			padding: 40px 24px 80px;
+		}
+		.statements p,
+		.going-text p {
+			width: 35%;
+		}
+		.discovery {
+			padding: 80px 24px;
+		}
+	}
+
+	/* Tablet (810–1399) */
+	@media (max-width: 1399.98px) {
+		.hero {
+			gap: 18px;
+			padding: 56px;
+		}
+		.hero-text {
+			flex: 1;
+		}
+		.hero-headline,
+		.hero-sub {
+			width: auto;
+		}
+	}
+
+	/* Phone (<810) — every value from Framer's Phone-breakpoint overrides */
+	@media (max-width: 809.98px) {
+		.hero {
+			height: auto;
+			flex-direction: column;
+			gap: 24px;
+			padding: 24px;
+		}
+		.hero-text {
+			width: 100%;
+		}
+		.hero-name {
+			font-size: 1.4rem;
+		}
+		.hero-headline {
+			font-size: 1rem;
+		}
+		.hero-sub {
+			font-size: 0.6rem;
+		}
+		.hero-phones {
+			width: 86%;
+		}
+
+		.overview {
+			flex-direction: column;
+			gap: 24px;
+			padding: 64px 12px;
+		}
+		.ov-left {
+			width: 100%;
+			flex-direction: column;
+			gap: 12px;
+		}
+		.ov-body {
+			width: 100%;
+		}
+		.ov-text {
+			font-size: 1.2rem;
+		}
+		.ov-tags {
+			width: 100%;
+			flex-wrap: wrap;
+			justify-content: flex-start;
+			gap: 24px;
+		}
+
+		.team {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 42px;
+			padding: 80px 12px;
+		}
+		.team-left {
+			width: 100%;
+			flex-direction: column;
+		}
+		.team-label {
+			width: 100%;
+		}
+		.story-body {
+			font-size: 1.25rem;
+		}
+		.facts {
+			width: 100%;
+		}
+
+		.context-in {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.again {
+			width: 100%;
+			flex-direction: column;
+			gap: 24px;
+			padding: 12px;
+		}
+		.again-label {
+			width: 100%;
+		}
+		.again-lead {
+			font-size: 1.25rem;
+		}
+		.again-list {
+			padding-left: 22px;
+			font-size: 1rem;
+		}
+		.again-phones {
+			width: 100%;
+			padding: 12px;
+		}
+
+		.statements p {
+			width: 100%;
+			font-size: 1rem;
+		}
+		.going {
+			flex-direction: column;
+		}
+		.going-label,
+		.going-text,
+		.going-text p {
+			width: 100%;
+		}
+		.going-text p {
+			font-size: 1.25rem;
+		}
+
+		.timeline {
+			padding: 12px;
+		}
+		.tl-in {
+			max-width: none;
+		}
+
+		.discovery {
+			padding: 12px;
+		}
+		.disc-row {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.disc-text,
+		.disc-text p,
+		.disc-tag {
+			width: 100%;
+		}
+		.disc-text p {
+			font-size: 1.5rem;
+		}
+		.disc-tag {
+			justify-content: flex-start;
+		}
+
+		.heur-in {
+			width: 100%;
+			gap: 64px;
+			padding: 64px 12px;
+		}
+		.heur-row {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.heur-list {
+			width: 100%;
+			gap: 24px;
+			padding-left: 27.5px;
+			font-size: 1.25rem;
+		}
+		.heur-imgs,
+		.heur-row.second .heur-imgs {
+			width: 100%;
+			flex: none;
+			gap: 12px;
+		}
+
+		.res-in {
+			width: 100%;
+		}
+		.res-row {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 24px;
+		}
+		.res-text {
+			width: 100%;
+			font-size: 1.25rem;
+		}
+		.res-side {
+			margin-left: 0;
+			align-items: flex-start;
+		}
+		.res-side .chip {
+			align-self: flex-start;
+		}
+		.stats {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.photos {
+			flex-direction: column;
+			gap: 12px;
+		}
+
+		.quotes {
+			flex-direction: column;
+			gap: 42px;
+		}
+		.quotes li {
+			width: 100%;
+		}
+
+		.problems {
+			padding: 80px 12px 42px;
+		}
+		.prob-in {
+			width: 100%;
+		}
+		.big-title {
+			width: 100%;
+			font-size: 4rem;
+		}
+		.problems .big-title {
+			font-size: 3rem;
+		}
+		.prob-text {
+			width: 100%;
+			font-size: 1.25rem;
+		}
+		.core {
+			grid-template-columns: 1fr;
+		}
+		.card h3 {
+			font-size: 1.5rem;
+		}
+		.card p {
+			font-size: 1rem;
+		}
+
+		.lean-in {
+			width: 100%;
+		}
+		.lean-row {
+			flex-direction: column;
+			gap: 24px;
+		}
+		.lean-text,
+		.lean-row .fig {
+			width: 100%;
+		}
+		.lean-text {
+			font-size: 1.25rem;
+		}
+
+		.arch-block,
+		.arch-text {
+			width: 100%;
+		}
+		.arch-text {
+			font-size: 1.25rem;
+		}
+
+		.ideas-cont {
+			gap: 32px;
+		}
+		.idea-row {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		/* Framer's phone layout shows the second pair of wireframes above its text */
+		.idea-row.second .idea-imgs {
+			order: -1;
+		}
+		.idea-texts,
+		.idea-imgs {
+			flex: none;
+			width: 100%;
+		}
+		.idea-texts {
+			gap: 64px;
+			padding: 12px;
+		}
+		.idea {
+			width: 100%;
+		}
+		.idea h3 {
+			font-size: 1.5rem;
+		}
+		.idea p {
+			font-size: 1rem;
+		}
+		.idea-imgs {
+			gap: 32px;
+			padding: 12px;
+		}
+		.ongoing p {
+			width: 90%;
+			font-size: 1.25rem;
+		}
+	}
+</style>

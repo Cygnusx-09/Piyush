@@ -1,0 +1,36 @@
+---
+// Review page for new-style diagrams (not linked anywhere, not on /sleep-debt yet).
+import Base from "../layouts/Base.astro";
+import SiteNav from "../components/HomeNav.astro";
+import SignalGate from "../components/research/SignalGate.astro";
+---
+
+<Base title="Diagram review — Piyush Bhayekar" description="Draft diagrams for the sleep-debt case study." preloadFonts={["GeistMono-Regular", "GoogleSansFlex-wght"]}>
+	<SiteNav />
+	<main class="review">
+		<p class="note">Draft · Flow A from <a href="/sleep-debt">/sleep-debt</a> in the extruded-print style. Not on the case page.</p>
+		<div class="scroll">
+			<SignalGate />
+		</div>
+	</main>
+</Base>
+
+<style>
+	.review {
+		max-width: 1240px;
+		margin: 0 auto;
+		padding: 32px max(16px, 3vw) 96px;
+	}
+	.note {
+		margin: 0 0 24px;
+		font-size: 14px;
+		color: var(--grey-600, #6b6b6b);
+	}
+	/* on phones the diagram keeps a readable size and scrolls sideways inside its own box */
+	.scroll {
+		overflow-x: auto;
+	}
+	.scroll :global(.signal-gate) {
+		min-width: 760px;
+	}
+</style>

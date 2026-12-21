@@ -1,0 +1,8 @@
+// Colours of the Morii case study (`.mo` in src/pages/morii.astro).
+export colors = tokens {
+  page: .white,
+  ink: rgb(20%, 20%, 19.6078%),
+  muted: rgb(42.3529%, 42.3529%, 42.3529%),
+  quiet: rgb(45.098%, 45.098%, 43.9216%),
+  video-bg: rgb(94.902%, 94.902%, 94.1176%)
+}

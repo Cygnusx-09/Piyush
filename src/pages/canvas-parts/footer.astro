@@ -1,0 +1,10 @@
+---
+// Canvas preview of the old case-study footer (removed from the pages 2026-12-19, new footer to come). Localhost only.
+import CaseLayout from "../../layouts/CaseLayout.astro";
+
+if (import.meta.env.PROD) return Astro.redirect("/404");
+---
+
+<CaseLayout title="Footer (old) · canvas" nav={false} footer={true}>
+	<span></span>
+</CaseLayout>

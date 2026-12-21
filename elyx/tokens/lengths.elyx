@@ -1,0 +1,11 @@
+// Spacing of the Morii case study (the --s-* and --h-* custom properties on `.mo`).
+export lengths = tokens {
+  column: 668,
+  section: 120,
+  head: 28,
+  para: 20,
+  figure: 64,
+  dek: 16,
+  details: 56,
+  radius: 4
+}

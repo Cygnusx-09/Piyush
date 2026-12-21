@@ -1,0 +1,122 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="404 — Piyush Bhayekar" description="This page wandered off.">
+	<canvas class="meadow" id="meadow" aria-hidden="true"></canvas>
+
+	<main class="lost">
+		<h1 class="digits" id="digits">404</h1>
+
+		<footer class="bottom">
+			<p class="hint">move to grow a path · tap to scatter seeds</p>
+			<div class="way">
+				<p class="note">This page wandered off. So can you.</p>
+				<a class="home" id="home" href="/">← back home</a>
+			</div>
+		</footer>
+	</main>
+</Base>
+
+<style>
+	.meadow {
+		position: fixed;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+		pointer-events: none;
+		display: none;
+	}
+	:global(body.halftone) .meadow {
+		display: block;
+	}
+
+	.lost {
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 100px 50px 40px;
+		user-select: none;
+	}
+
+	.digits {
+		margin: 0;
+		align-self: flex-start;
+		font-family: "Geist Mono", ui-monospace, monospace;
+		font-size: clamp(120px, 28vw, 380px);
+		font-weight: 400;
+		line-height: 0.9;
+		letter-spacing: -0.04em;
+	}
+	/* once the meadow runs, the 404 is printed in dots; the heading stays for screen readers */
+	:global(body.halftone) .digits {
+		color: transparent;
+	}
+
+	.bottom {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 24px;
+	}
+	.hint {
+		margin: 0;
+		font-family: "Geist Pixel Triangle", "Geist Mono", monospace;
+		font-size: 0.8rem;
+		color: var(--grey-600);
+		transition: opacity 1.2s;
+	}
+	:global(body.wandering) .hint {
+		opacity: 0;
+	}
+	.way {
+		text-align: right;
+	}
+	.note {
+		margin: 0 0 6px;
+		font-size: 0.9rem;
+		color: var(--grey-600);
+	}
+	.home {
+		font-family: "Geist Mono", ui-monospace, monospace;
+		font-size: 1.5rem;
+		text-decoration: none;
+		background: #fff;
+		padding: 2px 6px;
+		margin-right: -6px;
+	}
+	.home:hover,
+	.home:focus-visible,
+	.home:global(.beckon) {
+		text-decoration: underline;
+		text-underline-offset: 6px;
+	}
+
+	@media (max-width: 809.98px) {
+		.lost {
+			padding: 80px 24px 32px;
+		}
+		.bottom {
+			flex-direction: column;
+			align-items: flex-end;
+		}
+		.hint {
+			align-self: flex-start;
+		}
+	}
+</style>
+
+<script>
+	const canvas = document.getElementById("meadow") as HTMLCanvasElement | null;
+	const digits = document.getElementById("digits");
+	const home = document.getElementById("home");
+	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	if (canvas && digits && home) {
+		import("../scripts/halftone-path")
+			.then((m) => m.startHalftonePath(canvas, digits, home, reduceMotion))
+			.then((ok) => ok && document.body.classList.add("halftone"))
+			.catch((err) => console.error(err)); // no WebGL2 → the plain-text 404 stays
+	}
+</script>

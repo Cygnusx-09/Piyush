@@ -1,0 +1,579 @@
+---
+// / — Home, from Piyush's Kite edit "Home — Desktop 1440" (2026-12-17): centred intro, projects 1200 wide, a project index on the right.
+// Before it: ../versions/home-before-kite-redesign-2026-12-17/ (left-aligned, About zoom at the end). Older: home-before-intro-2026-12-16/.
+// Fonts: Google Sans Flex (nav, hero, body — the global default), Geist (section labels).
+import Base from "../layouts/Base.astro";
+import HomeNav from "../components/HomeNav.astro";
+import SoftImage from "../components/SoftImage.astro";
+import "../styles/home.css";
+import "lenis/dist/lenis.css";
+import okDiscovery from "../assets/case/okcupid/hero-discovery.png";
+import crdHero from "../assets/case/crd/hero-charkha-artisan.png";
+import sukhiHome from "../assets/case/sukhisoul/mvp-momentum-home.png";
+import brandSign from "../assets/case/branding/shop-sign.png";
+import sleepCover from "../assets/sleep/cover-illustration.webp";
+import moriiTool from "../assets/case/morii/hero-a.webp";
+
+const work = [
+	{ href: "/okcupid", title: "OkCupid", line: "Rebuilding trust in compatibility matching", tags: "UX research · Mobile", img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" },
+	{ href: "/sukhisoul", title: "SukhiSoul", line: "This one mistake changed our design process", tags: "Product design · Mobile", img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" },
+	{ href: "/branding", title: "Surabhi Bakery", line: "Brand identity for a 55-year-old bakery", tags: "Brand identity", img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" },
+	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Creative tech · Web tool", img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain" },
+];
+const research = [
+	{ href: "/sleep-debt", title: "Sleep debt", line: "A systems map of student sleep", tags: "Systems thinking", img: sleepCover, alt: "Illustration of two children asleep under red and green quilts", fit: "cover" },
+	{ href: "/crd", title: "Khadi Wool, Bikaner", line: "A short-term ethnographic study", tags: "Field research", img: crdHero, alt: "An artisan spinning yarn at a charkha", fit: "cover" },
+];
+// one card for both: one a row in Work, two a row in Research, all on the 1200px column
+const sections = { work: { items: work, sizes: "(max-width: 809.98px) 100vw, min(1200px, 84vw)" }, research: { items: research, sizes: "(max-width: 809.98px) 100vw, min(600px, 42vw)" } };
+const TICKS = 12; // lines in the project index; the bulge travels down them as you scroll the projects
+---
+
+<Base title="Piyush Bhayekar — Product designer & HCI researcher" description="Piyush designs mobile and web experiences through research, design and code." preloadFonts={["GoogleSansFlex-wght", "Geist-Variable"]}>
+	<HomeNav />
+	<main class="home">
+		<!-- Color Reveal: keep the text back until its paint arrives (5s at most), so it never flashes first.
+		     Plays every time Home opens; not for reduced motion. -->
+		<script is:inline>
+			(() => {
+				if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+				document.documentElement.classList.add("reveal-wait");
+				setTimeout(() => document.documentElement.classList.remove("reveal-wait"), 5000);
+			})();
+		</script>
+		<!-- a soft white mist at the bottom of the screen: the page fades and blurs into it (2026-12-17) -->
+		<div class="mist" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+		<section class="intro" aria-labelledby="name" data-nav-section="piyush" data-color-reveal>
+			<h1 class="bio" id="name" data-reveal="hover">Piyush Bhayekar designs mobile and web experiences with research and ship them with code <br class="wide-only" />which people won't notice but always feel</h1>
+			<p class="before" data-reveal="hover">Previously creative tech intern @moriidesign</p>
+		</section>
+
+		<section class="work" id="work" data-nav-section="work" aria-labelledby="work-h">
+			<!-- the project index: pinned on the right while the projects pass; the name rolls like an odometer -->
+			<div class="index-rail" aria-hidden="true">
+				<div class="index" data-index>
+					<span class="index-name" data-index-name><span>{work[0].title}</span></span>
+					{Array.from({ length: TICKS }, () => <i />)}
+				</div>
+			</div>
+			<h2 class="work-label" id="work-h">Selected work</h2>
+			<ul class="cards wide" data-index-cards>
+				{sections.work.items.map((w) => (
+					<li data-index-title={w.title}>
+						<a class="card" href={w.href} data-snap>
+							<SoftImage src={w.img} alt={w.alt} fit={w.fit} sizes={sections.work.sizes} />
+							<div class="meta">
+								<h3>{w.title}</h3>
+								<p>{w.line}</p>
+								<p class="muted">{w.tags}</p>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<!-- lab -->
+		<section class="block" id="lab" data-nav-section="lab" aria-labelledby="lab-h">
+			<h2 class="label" id="lab-h">Check out my experiments at Lab</h2>
+			<a class="panel wide" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener">
+				<span class="panel-label">Open Lab<span class="sr-only"> (opens in new tab)</span></span>
+			</a>
+		</section>
+
+
+		<section class="block" id="research" data-nav-section="research" aria-labelledby="res-h">
+			<h2 class="label" id="res-h">Research work I have done</h2>
+			<ul class="cards wide two">
+				{sections.research.items.map((w) => (
+					<li>
+						<a class="card" href={w.href}>
+							<SoftImage src={w.img} alt={w.alt} fit={w.fit} sizes={sections.research.sizes} />
+							<div class="meta">
+								<h3>{w.title}</h3>
+								<p>{w.line}</p>
+								<p class="muted">{w.tags}</p>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
+		</section>
+		<!-- About is off Home for now; a footer comes next. The zoom-into-/about section: ../versions/home-before-kite-redesign-2026-12-17/index.astro -->
+	</main>
+</Base>
+
+<style>
+	/* Spacing tokens: src/styles/home.css. Layout from his Kite frame "Home — Desktop 1440" (2026-12-17). */
+	.intro {
+		margin-inline: var(--gutter);
+	}
+	/* everything below the intro shares one centred column: 1200 wide at 1440 (x=120), as in Kite */
+	.column,
+	.block,
+	.cards.wide {
+		width: min(var(--column-max), 100% - 2 * var(--column-gutter));
+		margin-inline: auto;
+	}
+	.block .cards.wide {
+		width: 100%; /* already inside the column */
+	}
+	/* section labels: Geist SemiBold 21 / 1.2 */
+	.label {
+		margin: 0 0 var(--space-head);
+		font-family: "Geist", system-ui, sans-serif;
+		font-size: 1.3125rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+	.muted {
+		color: var(--grey-600);
+	}
+
+	/* who he is: one centred sentence, Kite: Medium 24 / 1.2, 604 wide, #232323; then Medium 20, #404040 */
+	/* the bottom mist: a progressive blur (6 layers, each twice the last, each in its own band, strongest at the
+	   bottom edge) under a white that fades to transparent going up, on an eased curve so it has no visible start */
+	.mist {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 5;
+		height: var(--mist-h);
+		pointer-events: none;
+	}
+	.mist > i,
+	.mist::after {
+		position: absolute;
+		inset: 0;
+	}
+	.mist > i {
+		--band: 16.667%; /* 100% / 6 layers */
+		-webkit-backdrop-filter: blur(calc(var(--mist-blur) * var(--k)));
+		backdrop-filter: blur(calc(var(--mist-blur) * var(--k)));
+		-webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--band) * var(--n)), #000 calc(var(--band) * (var(--n) + 1)), #000 calc(var(--band) * (var(--n) + 2)), transparent calc(var(--band) * (var(--n) + 3)));
+		mask-image: linear-gradient(to bottom, transparent calc(var(--band) * var(--n)), #000 calc(var(--band) * (var(--n) + 1)), #000 calc(var(--band) * (var(--n) + 2)), transparent calc(var(--band) * (var(--n) + 3)));
+	}
+	.mist > i:nth-child(1) { --n: -1; --k: 0.03125; }
+	.mist > i:nth-child(2) { --n: 0; --k: 0.0625; }
+	.mist > i:nth-child(3) { --n: 1; --k: 0.125; }
+	.mist > i:nth-child(4) { --n: 2; --k: 0.25; }
+	.mist > i:nth-child(5) { --n: 3; --k: 0.5; }
+	/* the last one holds full strength down to the edge */
+	.mist > i:nth-child(6) {
+		--k: 1;
+		-webkit-mask-image: linear-gradient(to bottom, transparent 66.667%, #000 83.333%);
+		mask-image: linear-gradient(to bottom, transparent 66.667%, #000 83.333%);
+	}
+	.mist::after {
+		content: "";
+		/* white → transparent, eased (no line where it starts) */
+		background: linear-gradient(to top, rgb(255 255 255 / var(--mist-white)) 0%, rgb(255 255 255 / calc(var(--mist-white) * 0.82)) 15%, rgb(255 255 255 / calc(var(--mist-white) * 0.6)) 32%, rgb(255 255 255 / calc(var(--mist-white) * 0.36)) 52%, rgb(255 255 255 / calc(var(--mist-white) * 0.15)) 72%, rgb(255 255 255 / calc(var(--mist-white) * 0.04)) 88%, rgb(255 255 255 / 0) 100%);
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.mist > i {
+			display: none;
+		}
+	}
+	/* the intro fills the screen down to --work-start, so "Selected work" begins there on any screen (his red line,
+	   2026-12-17); a long intro on a short screen still keeps --space-work below it */
+	.intro {
+		position: relative;
+		box-sizing: border-box;
+		min-height: calc(var(--work-start) - var(--main-top, 0px)); /* --main-top: the nav above, measured below */
+		padding-top: var(--space-intro);
+		padding-bottom: var(--space-work);
+		text-align: center;
+	}
+	.intro > * {
+		position: relative; /* above the paint */
+	}
+	:global(.reveal-wait) .intro > * {
+		opacity: 0;
+	}
+	.bio {
+		max-width: 604px;
+		margin: 0 auto;
+		color: #232323;
+		font-size: clamp(1.25rem, 1.125rem + 0.42vw, 1.5rem);
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: normal;
+		text-wrap: balance;
+	}
+	.before {
+		margin: var(--space-bio) 0 0;
+		color: #404040;
+		font-size: clamp(1rem, 0.9rem + 0.42vw, 1.25rem);
+		font-weight: 500;
+		line-height: 1.35;
+	}
+	@media (max-width: 809.98px) {
+		.wide-only {
+			display: none;
+		}
+	}
+
+	/* sections */
+	.block {
+		margin-top: var(--space-section);
+	}
+	.work {
+		position: relative;
+	}
+	/* "Selected work": Kite Medium 24, -0.02em, one line (his call 2026-12-17), at x=21 */
+	.work-label {
+		white-space: nowrap;
+		margin: 0 0 var(--space-label) var(--work-label-x);
+		color: #111;
+		font-size: 1.5rem;
+		font-weight: 500;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	/* projects */
+	.cards {
+		display: grid;
+		gap: var(--space-6) var(--space-4);
+		padding: 0;
+		list-style: none;
+	}
+	/* one project a screen (2026-12-17): each sits centred in a screen-tall slot, and scrolling snaps to it */
+	/* one project a screen (2026-12-17): the gap makes each start a screen after the last; scrolling snaps to it */
+	.work .cards {
+		gap: calc(var(--work-slot) - var(--work-h) - var(--work-meta));
+	}
+	.work .cards :global(.thumb) {
+		aspect-ratio: auto;
+		height: var(--work-h);
+	}
+	/* wide screens: pictures --work-wide × their height (was 2:1), height fixed at --work-h so one project a screen still holds; never past --work-side */
+	@media (min-width: 810px) {
+		.work .cards.wide {
+			width: min(var(--work-h) * var(--work-wide), 100% - 2 * var(--work-side));
+		}
+	}
+	.two {
+		--shape: var(--research-shape);
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.card {
+		display: block;
+		color: inherit;
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.card:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 6px;
+		border-radius: var(--radius);
+	}
+	/* the press answers at once */
+	.card:active :global(.thumb),
+	.panel:active {
+		transform: scale(0.99);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.card:hover :global(.thumb img) {
+			transform: scale(1.02);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.card:active :global(.thumb),
+		.card:hover :global(.thumb img),
+		.panel:active {
+			transform: none;
+		}
+	}
+	.meta {
+		margin-top: var(--space-2);
+	}
+	.meta h3 {
+		margin: 0 0 var(--space-1);
+		font-size: 1.25rem;
+		font-weight: 500;
+	}
+	.meta p {
+		margin: 0;
+		line-height: 1.5;
+	}
+
+	/* the project index (Kite: 12 lines at the right edge, 17px apart, 20 → 39 wide where you are; the name 12px #686868) */
+	.index-rail {
+		position: sticky;
+		top: calc(50svh - var(--index-h) / 2);
+		z-index: 5;
+		height: 0;
+	}
+	.index {
+		--index-gap: 16px; /* + the 1px line = 17px apart */
+		position: absolute;
+		top: 0;
+		right: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--index-gap);
+		cursor: pointer;
+	}
+	.index i {
+		display: block;
+		width: 20px; /* JS: the bulge */
+		height: 1px;
+		background: #000;
+	}
+	.index-name {
+		position: absolute;
+		right: 50px; /* clear of the longest line (39) by 11 */
+		top: 0; /* JS: level with the bulge */
+		display: block;
+		overflow: hidden;
+		color: #686868;
+		font-size: 0.75rem;
+		line-height: 1.2;
+		letter-spacing: -0.01em;
+		white-space: nowrap;
+	}
+	.index-name > span {
+		display: block;
+	}
+	.index-name :global(.ch) {
+		display: inline-block;
+		white-space: pre;
+	}
+	/* no room beside the 1200 column on smaller screens */
+	@media (max-width: 1023.98px) {
+		.index-rail {
+			display: none;
+		}
+	}
+
+	/* lab */
+	.panel {
+		position: relative;
+		display: block;
+		height: clamp(180px, 16vw, 230px);
+		overflow: hidden;
+		border-radius: var(--radius);
+		transition: transform 160ms var(--ease-out);
+		background: #d9d9d9;
+		color: #000;
+		text-decoration: none;
+	}
+	.panel-label {
+		position: absolute;
+		left: var(--space-3);
+		bottom: var(--space-2);
+		padding: var(--space-1) var(--space-2);
+		border-radius: 999px;
+		background: #fff;
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1;
+	}
+
+	@media (max-width: 809.98px) {
+		.cards {
+			grid-template-columns: 1fr;
+			gap: var(--space-5);
+		}
+		.two {
+			--shape: 16 / 10; /* the wide shapes are too thin on a phone */
+		}
+		.two {
+			--shape: 4 / 3;
+		}
+		.work-label {
+			margin-left: var(--column-gutter);
+		}
+	}
+</style>
+
+<script>
+	import Lenis from "lenis";
+	import { colorReveal } from "../scripts/color-reveal/reveal";
+
+	// The intro is painted, then read. Feel: scripts/color-reveal/reveal.ts. Colours: look.ts. COLOR_REVEAL = false → plain text.
+	const COLOR_REVEAL = true;
+	const root = document.documentElement;
+	const painted = document.querySelector<HTMLElement>("[data-color-reveal]");
+	if (COLOR_REVEAL && painted && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+		void document.fonts.ready.then(() => {
+			// after a very slow load the text is already there and being read: leave it
+			colorReveal(painted, root.classList.contains("reveal-wait"));
+			root.classList.remove("reveal-wait");
+		});
+	else root.classList.remove("reveal-wait");
+
+	// the nav sits above <main>, so the intro measures its line from the top of the screen
+	const mainEl = document.querySelector<HTMLElement>("main")!;
+	const mainTop = () => root.style.setProperty("--main-top", `${mainEl.offsetTop}px`);
+	mainTop();
+	addEventListener("resize", mainTop);
+
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const SCROLL_CATCH = 0.13; // how quickly the page catches up with the wheel: higher = quicker, lower = floatier (Lenis default 0.1)
+	const SCROLL_SPEED = 1.3; // distance per wheel notch / trackpad swipe (1 = the browser's own)
+	const lenis = reduce ? null : new Lenis({ autoRaf: true, anchors: true, lerp: SCROLL_CATCH, wheelMultiplier: SCROLL_SPEED, touchMultiplier: SCROLL_SPEED });
+
+	// Snap between projects: when scrolling settles inside the work list, it glides so one project sits centred.
+	// A small nudge is enough to go on to the next one (never pulled back to where you were); a long flick lands
+	// on the nearest one ahead. Outside the projects (intro, Lab, Research) nothing snaps. SNAP = false → free scroll.
+	const SNAP = false; // off: he didn't like it (2026-12-17); true brings it back as it was
+	const SNAP_NUDGE = 0.25; // of the screen's height: you scroll this far yourself, then it glides the rest to the next project
+	// (less than that and it eases you back to the one you were on, once you stop)
+	const SNAP_REACH = 0.6; // of the screen's height: how near a project must be to pull you in from outside
+	const SNAP_SLOW = 6; // px a frame: once the scroll slows below this it snaps, without waiting for it to stop (more magnetic)
+	const SNAP_WAIT = 160; // ms of quiet before it snaps if it never slowed (phones), or eases you back
+	// the glide's time grows with its distance, so a long trip moves as calmly as a short one; input is held while it glides
+	const SNAP_TIME = 0.8; // s, for a glide of no distance
+	const SNAP_TIME_PER_SCREEN = 0.5; // s more for every screen's height it travels
+	// the glide's curve: picks up from the scroll's own speed, then eases in long and soft (no sudden stop)
+	const SNAP_EASE = (t: number) => 1 - Math.pow(1 - t, 4); // ease-out quart
+	const SNAP_REST = 350; // ms after a glide when it won't snap again (a trackpad's leftover momentum)
+	if (lenis && SNAP) {
+		const cards = [...document.querySelectorAll<HTMLElement>("[data-snap]")];
+		let at = -1; // the project it last rested on
+		let gliding = false;
+		let touching = false;
+		let timer = 0;
+		let restUntil = 0;
+		let lastY = scrollY; // where it last settled: which way you have been scrolling since
+		const off = (el: HTMLElement) => {
+			const r = el.getBoundingClientRect();
+			return r.top + r.height / 2 - innerHeight / 2; // + = below the screen's middle
+		};
+		const settle = (still = true) => {
+			if (gliding || touching || performance.now() < restUntil) return;
+			const d = cards.map(off);
+			const vh = innerHeight;
+			const dir = Math.sign(scrollY - lastY); // +1 down, -1 up
+			lastY = scrollY;
+			let to = -1;
+			if (at >= 0 && Math.abs(d[at]) > SNAP_NUDGE * vh && Math.abs(d[at]) < 1.2 * vh * cards.length) {
+				const down = d[at] < 0; // the project went up: you scrolled down
+				const ahead = cards.map((_, i) => i).filter((i) => (down ? i > at : i < at));
+				// ahead and still in reach of the screen, else you are leaving the list
+				const near = ahead.filter((i) => Math.abs(d[i]) < vh);
+				if (near.length) to = near.reduce((m, i) => (Math.abs(d[i]) < Math.abs(d[m]) ? i : m));
+				else at = -1;
+			} else if (at >= 0 && Math.abs(d[at]) <= SNAP_NUDGE * vh) {
+				if (!still) return; // still on the one you were on: wait till you stop, then ease back
+				to = at;
+			} else {
+				const n = d.reduce((m, x, i) => (Math.abs(x) < Math.abs(d[m]) ? i : m), 0);
+				// pulled in only by a project ahead of you, so you can always scroll out of the list
+				if (Math.abs(d[n]) < SNAP_REACH * vh && Math.sign(d[n]) === dir) to = n;
+				else at = -1;
+			}
+			if (to < 0) return;
+			at = to;
+			if (Math.abs(d[to]) < 2) return;
+			gliding = true;
+			lastY = scrollY + d[to];
+			const done = () => {
+				if (!gliding) return;
+				gliding = false;
+				restUntil = performance.now() + SNAP_REST;
+				lastY = scrollY;
+			};
+			const time = SNAP_TIME + (SNAP_TIME_PER_SCREEN * Math.abs(d[to])) / vh;
+			lenis.scrollTo(lastY, { duration: time, easing: SNAP_EASE, lock: true, force: true, onComplete: done });
+			setTimeout(done, time * 1000 + 150);
+		};
+		const wait = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => settle(true), SNAP_WAIT);
+		};
+		lenis.on("scroll", (l: Lenis) => {
+			wait();
+			if (!gliding && l.isScrolling === "smooth" && Math.abs(l.velocity) < SNAP_SLOW) settle(false);
+		});
+		addEventListener("scroll", wait, { passive: true }); // phones scroll natively
+		addEventListener("touchstart", () => (touching = true), { passive: true });
+		for (const t of ["touchend", "touchcancel"]) addEventListener(t, () => ((touching = false), wait()), { passive: true });
+	}
+
+	const onScroll = (fn: () => void) => {
+		let raf = 0;
+		addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fn); }, { passive: true });
+	};
+
+	// ── The project index. Feel, by eye:
+	const BASE = 20; // px, a line away from you
+	const PEAK = 39; // px, the line where you are
+	const SPREAD = 1.3; // lines: how wide the bulge is
+	const PITCH = 17; // px between lines (gap + 1px line), as in Kite
+	const ROLL = 320; // ms, the name rolling over, odometer-style
+	const STAGGER = 16; // ms between its letters
+	const CURVE = "cubic-bezier(0.23, 1, 0.32, 1)";
+	const index = document.querySelector<HTMLElement>("[data-index]");
+	const nameBox = index?.querySelector<HTMLElement>("[data-index-name]");
+	const items = [...document.querySelectorAll<HTMLElement>("[data-index-cards] > li")];
+	if (index && nameBox && items.length) {
+		const ticks = [...index.querySelectorAll<HTMLElement>("i")];
+		const n = ticks.length;
+		index.closest<HTMLElement>(".index-rail")?.style.setProperty("--index-h", `${(n - 1) * PITCH}px`);
+		const lineH = () => nameBox.getBoundingClientRect().height;
+		let shown = 0;
+		const letters = (text: string) => {
+			const row = document.createElement("span");
+			for (const c of text) row.append(Object.assign(document.createElement("span"), { className: "ch", textContent: c }));
+			return row;
+		};
+		nameBox.replaceChildren(letters(items[0].dataset.indexTitle ?? ""));
+		// the old name rolls up and out, the new one up and in, letter by letter
+		const roll = (to: number) => {
+			if (to === shown) return;
+			const down = to > shown; // scrolling back rolls the other way
+			shown = to;
+			const old = nameBox.firstElementChild as HTMLElement;
+			for (const el of [...nameBox.children].slice(1)) el.remove(); // a roll still running: jump to its end
+			const next = letters(items[to].dataset.indexTitle ?? "");
+			if (reduce) {
+				nameBox.replaceChildren(next);
+				next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
+				return;
+			}
+			const h = lineH(), dir = down ? 1 : -1;
+			next.style.cssText = "position:absolute;right:0;top:0";
+			nameBox.append(next);
+			const go = (row: HTMLElement, from: number, end: number) =>
+				[...row.children].map((c, i) =>
+					(c as HTMLElement).animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${end}px)` }], { duration: ROLL, delay: i * STAGGER, easing: CURVE, fill: "both" }),
+				);
+			const leave = go(old, 0, -h * dir);
+			go(next, h * dir, 0);
+			void Promise.all(leave.map((a) => a.finished)).then(() => {
+				if (old.isConnected && nameBox.children.length > 1) {
+					old.remove();
+					next.style.cssText = "";
+				}
+			}, () => {});
+		};
+		const update = () => {
+			const mid = innerHeight / 2;
+			const c = items.map((li) => { const r = li.getBoundingClientRect(); return r.top + r.height / 2; });
+			let p = 0; // 0 at the first project's middle, 1 at the last
+			if (mid >= c[c.length - 1]) p = 1;
+			else if (mid > c[0]) {
+				const k = c.findIndex((y, i) => mid >= y && mid < c[i + 1]);
+				p = (k + (mid - c[k]) / (c[k + 1] - c[k])) / (c.length - 1);
+			}
+			const at = p * (n - 1);
+			ticks.forEach((t, i) => (t.style.width = `${BASE + (PEAK - BASE) * Math.exp(-((i - at) ** 2) / (2 * SPREAD * SPREAD))}px`));
+			nameBox.style.transform = `translateY(${at * PITCH + 0.5 - lineH() / 2}px)`;
+			roll(Math.round(p * (items.length - 1)));
+		};
+		// click a line: go to the project it stands for
+		index.addEventListener("click", (e) => {
+			const r = index.getBoundingClientRect();
+			const to = items[Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * (items.length - 1))];
+			const y = to.getBoundingClientRect().top + scrollY - (innerHeight - to.offsetHeight) / 2;
+			if (lenis) lenis.scrollTo(y);
+			else scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+		});
+		onScroll(update);
+		addEventListener("resize", update);
+		update();
+	}
+</script>

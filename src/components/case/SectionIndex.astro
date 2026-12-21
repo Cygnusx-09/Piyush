@@ -1,0 +1,491 @@
+---
+// Section index for long case-study pages: tick lines fixed on the right edge, ≥1024px only.
+// The lines stand for the whole page top → bottom; dark lines = where a section starts; click a line to go there.
+// Five motion feels (see section-index.ts for what each one says and its knobs). "magnify" = the live /morii index.
+// Compositor-friendly: lines only change `scale` + colour; position comes from a CSS scroll timeline (--t), except
+// "spring", which chases the scroll with a JS spring that runs only while it moves.
+import type { Variant } from "./section-index";
+
+interface Props {
+	/** [element id, label] for each section, top to bottom. */
+	sections: [string, string][];
+	variant?: Variant;
+}
+const { sections, variant = "magnify" } = Astro.props;
+const TICKS = variant === "tape" ? 41 : 12;
+---
+
+<nav class="si" data-v={variant} aria-label="Sections" style={`--n:${TICKS - 1}`}>
+	<ol class={variant === "quiet" || variant === "magnify" ? "labels" : "sr-only"}>
+		{sections.map(([id, label]) => <li><a href={`#${id}`} data-spy={id}>{label}</a></li>)}
+	</ol>
+	<div class="track" aria-hidden="true">
+		<div class="strip">
+			{Array.from({ length: TICKS }, (_, i) => <i style={`--i:${i}`} />)}
+			{variant === "tape" && sections.map(([id, label]) => <b class="tag" data-tag={id}>{label}</b>)}
+		</div>
+		{variant === "thread" && <span class="thread" />}
+		{variant === "tape" && <span class="needle" />}
+		{variant !== "tape" && variant !== "quiet" && <span class="you"><span class="bar" /><span class="name" data-name /></span>}
+	</div>
+</nav>
+
+<script>
+	import { animate } from "motion/mini";
+	import { spring, stagger } from "motion";
+	import { gsap } from "gsap";
+
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const timeline = CSS.supports("animation-timeline: scroll()");
+
+	for (const rail of document.querySelectorAll<HTMLElement>(".si")) {
+		const v = rail.dataset.v!;
+		const links = new Map([...rail.querySelectorAll<HTMLAnchorElement>("[data-spy]")].map((a) => [a.dataset.spy!, a]));
+		const ids = [...links.keys()];
+		const strip = rail.querySelector<HTMLElement>(".strip")!;
+		let ticks = [...strip.querySelectorAll<HTMLElement>("i")];
+		let n = ticks.length - 1;
+		const name = rail.querySelector<HTMLElement>("[data-name]");
+		const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+
+		// share of the page (0 → 1) at which a section starts: the scroll where its top reaches mid-screen
+		const shareOf = (el: HTMLElement) => Math.min(1, Math.max(0, (el.getBoundingClientRect().top + scrollY - innerHeight / 2) / maxScroll()));
+		const lineOf = (el: HTMLElement) => Math.round(shareOf(el) * n);
+
+		// How many lines: one per screen of scrolling, so a longer case study gets a taller rail.
+		// At least MIN_LINES; more if two sections would sit closer than SEC_APART lines.
+		// The rail never grows past RAIL_MAX of the screen: past that the lines move closer (down to MIN_GAP) instead.
+		// Tape keeps its fixed 41-line ruler (it only ever shows a window of it).
+		const MIN_LINES = 10, SEC_APART = 3, RAIL_MAX = 0.6, MIN_GAP = 6;
+		const count = () => {
+			rail.style.removeProperty("--gap");
+			const gap = parseFloat(getComputedStyle(rail).getPropertyValue("--gap")) || 16;
+			const tall = innerHeight * RAIL_MAX;
+			const most = Math.floor(tall / MIN_GAP) + 1;
+			let lines = Math.max(MIN_LINES, Math.round(document.documentElement.scrollHeight / innerHeight) + 1);
+			const shares = ids.map((id) => document.getElementById(id)).filter(Boolean).map((el) => shareOf(el!));
+			const apart = (k: number) => shares.every((s, j) => j === 0 || Math.round(s * (k - 1)) - Math.round(shares[j - 1] * (k - 1)) >= SEC_APART);
+			while (lines < most && !apart(lines)) lines++;
+			lines = Math.min(lines, most);
+			if ((lines - 1) * gap > tall) rail.style.setProperty("--gap", `${tall / (lines - 1)}px`);
+			return lines;
+		};
+		const build = (lines: number) => {
+			if (lines === ticks.length) return;
+			const model = ticks[0]; // cloned so new lines keep Astro's scoped-style attribute
+			ticks.forEach((t) => t.remove());
+			ticks = Array.from({ length: lines }, (_, i) => {
+				const t = model.cloneNode() as HTMLElement;
+				t.className = "";
+				t.style.setProperty("--i", String(i));
+				return t;
+			});
+			strip.prepend(...ticks);
+			n = lines - 1;
+			rail.style.setProperty("--n", String(n));
+		};
+		// Hairlines must be whole device pixels: 1.5px at 125% display scaling = 1.875 device px, which the GPU smears
+		// thicker while the page scrolls. Snap thickness and pitch to the device-pixel grid.
+		const snap = () => {
+			const d = devicePixelRatio || 1;
+			rail.style.setProperty("--line-h", `${Math.max(1, Math.round(1.5 * d)) / d}px`);
+			const gap = parseFloat(getComputedStyle(rail).getPropertyValue("--gap")) || 16;
+			const g = Math.round(gap * d) / d;
+			rail.style.setProperty("--gap", `${g}px`);
+			if (v !== "tape") rail.style.top = `${Math.round((innerHeight / 2 - (n * g) / 2) * d) / d}px`; // whole-pixel start too
+		};
+		const place = () => {
+			rail.style.removeProperty("--line-h");
+			if (v !== "tape") build(count());
+			snap();
+			ticks.forEach((t) => t.classList.remove("mark"));
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (!el) continue;
+				const at = lineOf(el);
+				ticks[at]?.classList.add("mark");
+				links.get(id)!.parentElement!.style.setProperty("--at", String(at)); // quiet: label beside its line
+				rail.querySelector<HTMLElement>(`[data-tag="${id}"]`)?.style.setProperty("--at", String(at)); // tape
+				if (links.get(id)!.hasAttribute("aria-current")) rail.style.setProperty("--cur", String(at));
+			}
+		};
+		place();
+		addEventListener("resize", place);
+		addEventListener("load", place);
+
+		// ---- the name beside your line: each feel changes it differently ----
+		let shownAt = 0, shown = "";
+		let running: { complete: () => void } | null = null;
+		const row = (text: string, split: boolean) => {
+			const r = Object.assign(document.createElement("span"), { className: "row" });
+			if (!split) r.textContent = text;
+			else for (const c of text) r.append(Object.assign(document.createElement("span"), { className: "ch", textContent: c }));
+			return r;
+		};
+		// Magnify's name change, on a GSAP timeline:
+		// - words both names share at the start ("The" in The Problem → The Outcome) don't roll; they slide sideways
+		//   to their new spot (the box is right-aligned, so a longer name pushes them left)
+		// - the other letters roll one line in the scroll direction, the ones nearest the line first (stagger from the end),
+		//   old ones accelerate out, new ones decelerate in and overlap them, so it reads as one push
+		// - depth: a letter shrinks, blurs and fades as it travels away from the line, like it's turning away on a drum
+		//   (sharp + full size only at rest). Travel is TRAVEL lines, inside the taller soft-edged box (.name --edge).
+		const ROLL_OUT = 0.34, ROLL_IN = 0.62, STAGGER = 0.02, SLIDE = 0.45, IN_AT = 0.08;
+		const TRAVEL = 110; // yPercent of a letter's height: a bit past one line, so it fades out in the soft edge
+		const FAR = { scale: 0.72, blur: 4 }; // how a letter looks at the end of its travel (opacity 0)
+		const away = (y: number) => ({ yPercent: y, scale: FAR.scale, opacity: 0, filter: `blur(${FAR.blur}px)` });
+		const home = { yPercent: 0, scale: 1, opacity: 1, filter: "blur(0px)" };
+		let tl: gsap.core.Timeline | null = null;
+		const words = (text: string) => {
+			const r = Object.assign(document.createElement("span"), { className: "row" });
+			for (const w of text.split(/( )/).filter(Boolean)) {
+				const ws = Object.assign(document.createElement("span"), { className: "w" });
+				for (const c of w) ws.append(Object.assign(document.createElement("span"), { className: "ch", textContent: c }));
+				r.append(ws);
+			}
+			return r;
+		};
+		const rollGsap = (label: string, dir: number) => {
+			if (!name) return;
+			tl?.progress(1).kill();
+			tl = null;
+			name.querySelectorAll(".row").forEach((r, i, all) => i < all.length - 1 && r.remove());
+			const old = name.querySelector<HTMLElement>(".row");
+			const next = words(label);
+			name.append(next);
+			if (!old) return;
+			if (reduce) {
+				tl = gsap.timeline({ onComplete: () => old.remove() })
+					.to(old, { opacity: 0, duration: 0.2, ease: "none" })
+					.from(next, { opacity: 0, duration: 0.2, ease: "none" }, 0);
+				return;
+			}
+			const ow = [...old.children] as HTMLElement[], nw = [...next.children] as HTMLElement[];
+			let keep = 0;
+			while (keep < ow.length && keep < nw.length && ow[keep].textContent === nw[keep].textContent) keep++;
+			if (keep === ow.length || keep === nw.length) keep = 0; // one name inside the other: roll it all
+			const outChars = ow.slice(keep).flatMap((w) => [...w.children]);
+			const inChars = nw.slice(keep).flatMap((w) => [...w.children]);
+			tl = gsap.timeline({ onComplete: () => { old.remove(); gsap.set(inChars, { clearProps: "filter,transform" }); tl = null; } });
+			for (let i = 0; i < keep; i++) {
+				const dx = ow[i].getBoundingClientRect().left - nw[i].getBoundingClientRect().left;
+				gsap.set(ow[i], { opacity: 0 });
+				// starts once the letters beside it have begun to leave, so it never runs into them
+				tl.fromTo(nw[i], { x: dx }, { x: 0, duration: SLIDE, ease: "power3.out" }, ROLL_OUT * 0.5);
+			}
+			// With a kept word, letters go from the one next to it outwards (clearing its path, new word grows from it);
+			// otherwise from the right, the end nearest the line.
+			const from = keep ? "start" : "end";
+			// opacity runs a little ahead of the move (power2), so a letter is mostly gone before it reaches the box edge
+			tl.to(outChars, { ...away(-TRAVEL * dir), duration: ROLL_OUT, ease: "power2.in", stagger: { each: STAGGER, from } }, 0)
+				.to(outChars, { opacity: 0, duration: ROLL_OUT * 0.8, ease: "power1.in", stagger: { each: STAGGER, from } }, 0)
+				.fromTo(inChars, away(TRAVEL * dir), { ...home, duration: ROLL_IN, ease: "expo.out", stagger: { each: STAGGER, from } }, IN_AT);
+		};
+		const swap = (label: string, dir: number) => {
+			if (!name) return;
+			if (v === "magnify") return rollGsap(label, dir);
+			running?.complete();
+			running = null;
+			const rows = [...name.querySelectorAll<HTMLElement>(".row")];
+			rows.slice(0, -1).forEach((r) => r.remove());
+			const old = rows.at(-1) ?? null;
+			old?.querySelectorAll<HTMLElement>("*").forEach((c) => c.removeAttribute("style"));
+			if (old) old.removeAttribute("style");
+			const next = row(label, v === "magnify" && !reduce);
+			name.append(next);
+			if (!old) return;
+			let a: ReturnType<typeof animate>, b: ReturnType<typeof animate>;
+			if (reduce) {
+				a = animate(old, { opacity: [1, 0] }, { duration: 0.2 });
+				b = animate(next, { opacity: [0, 1] }, { duration: 0.2 });
+			} else if (v === "magnify") {
+				// odometer: letters roll one line in the scroll direction, blurred in transit, 16ms apart
+				const o = { type: spring, visualDuration: 0.32, bounce: 0, delay: stagger(0.016) };
+				a = animate([...old.children], { transform: ["translateY(0%)", `translateY(${-100 * dir}%)`], filter: ["blur(0px)", "blur(3px)"], opacity: [1, 0] }, o);
+				b = animate([...next.children], { transform: [`translateY(${100 * dir}%)`, "translateY(0%)"], filter: ["blur(3px)", "blur(0px)"], opacity: [0, 1] }, o);
+			} else if (v === "spring") {
+				// pops in with a little bounce, old one just gets out of the way
+				a = animate(old, { opacity: [1, 0], transform: ["scale(1)", "scale(0.9)"] }, { duration: 0.12, ease: "easeOut" });
+				b = animate(next, { opacity: [0, 1], transform: ["scale(0.8)", "scale(1)"] }, { type: spring, visualDuration: 0.35, bounce: 0.4 });
+			} else {
+				// thread: a quiet cross-fade with a 3px drift, like a progress label updating
+				a = animate(old, { opacity: [1, 0], transform: ["translateY(0px)", `translateY(${-3 * dir}px)`] }, { duration: 0.18, ease: "easeOut" });
+				b = animate(next, { opacity: [0, 1], transform: [`translateY(${3 * dir}px)`, "translateY(0px)"] }, { duration: 0.24, ease: "easeOut", delay: 0.06 });
+			}
+			const me = { complete: () => { a.complete(); b.complete(); } };
+			running = me;
+			void Promise.all([a, b]).then(() => { old.remove(); if (running === me) running = null; }, () => {});
+		};
+		const show = (id: string) => {
+			const k = ids.indexOf(id);
+			const label = links.get(id)?.textContent ?? "";
+			if (k < 0 || shown === label) return;
+			const dir = k >= shownAt ? 1 : -1;
+			shownAt = k;
+			shown = label;
+			links.forEach((a) => a.removeAttribute("aria-current"));
+			links.get(id)?.setAttribute("aria-current", "true");
+			rail.querySelectorAll(".tag").forEach((t) => t.classList.toggle("on", (t as HTMLElement).dataset.tag === id));
+			swap(label, dir);
+			rail.style.setProperty("--cur", String(lineOf(document.getElementById(id)!))); // magnify: where the name goes on hover
+			// no scroll timeline, or reduced motion: rest on the section's own line (spring keeps its own)
+			if (v === "spring" ? reduce : !timeline || reduce) rail.style.setProperty("--p", String(lineOf(document.getElementById(id)!)));
+		};
+		// Current section = the last one whose top has reached the middle of the screen (GSAP's "top center").
+		// The observer's area is the top half of the screen, so it fires exactly when a top crosses the middle line;
+		// then the positions decide. Above the first section (hero, title) counts as the first.
+		const current = () => {
+			const mid = innerHeight / 2;
+			let at = ids[0];
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (el && el.getBoundingClientRect().top <= mid) at = id;
+			}
+			show(at);
+		};
+		// root: document = this page's own viewport. Without it, inside an iframe (the /canvas previews) the browser
+		// measures against the outer window and the margin is ignored, so the name never switched there.
+		const spy = new IntersectionObserver(current, { root: document, rootMargin: "0px 0px -50% 0px" });
+		ids.forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+		current();
+
+		// click a section name: glide to it (lands with its top just above mid-screen, so it becomes the current one)
+		links.forEach((a, id) => a.addEventListener("click", (e) => {
+			const el = document.getElementById(id);
+			if (!el) return;
+			e.preventDefault();
+			scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.2, behavior: reduce ? "auto" : "smooth" });
+			history.replaceState(null, "", `#${id}`);
+			if (e.detail > 0) a.blur(); // mouse click: let the rail rest again (keyboard focus stays, so Tab users keep it open)
+		}));
+		// click a line: go to that point of the page
+		rail.querySelector(".strip")!.addEventListener("click", (e) => {
+			const i = ticks.indexOf(e.target as HTMLElement);
+			if (i >= 0) scrollTo({ top: (i / n) * maxScroll(), behavior: reduce ? "auto" : "smooth" });
+		});
+
+		// ---- spring: the marker chases the scroll (stiffness 170, damping ratio 0.65 → one soft overshoot) ----
+		if (v === "spring" && !reduce) {
+			const STIFF = 170, DAMP = 0.65 * 2 * Math.sqrt(STIFF);
+			let p = 0, vel = 0, target = 0, raf = 0, last = 0;
+			const step = (t: number) => {
+				const dt = Math.min(0.032, (t - last) / 1000);
+				last = t;
+				vel += (STIFF * (target - p) - DAMP * vel) * dt;
+				p += vel * dt;
+				const done = Math.abs(target - p) < 0.002 && Math.abs(vel) < 0.01;
+				if (done) { p = target; vel = 0; }
+				rail.style.setProperty("--p", p.toFixed(4));
+				rail.style.setProperty("--vel", Math.min(1, Math.abs(vel) / 20).toFixed(3));
+				raf = done ? 0 : requestAnimationFrame(step);
+			};
+			const wake = () => {
+				target = (scrollY / maxScroll()) * n;
+				if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+			};
+			addEventListener("scroll", wake, { passive: true });
+			wake();
+		}
+
+		// ---- quiet: wakes while you scroll, hover or Tab; sleeps REST ms after ----
+		if (v === "quiet") {
+			const REST = 1000;
+			let timer = 0;
+			addEventListener("scroll", () => {
+				rail.dataset.awake = "";
+				clearTimeout(timer);
+				timer = window.setTimeout(() => delete rail.dataset.awake, REST);
+			}, { passive: true });
+		}
+	}
+</script>
+
+<style>
+	/* --t: 0 (top) → 1 (bottom), driven 1:1 by the page scroll. --p = the same in lines (0 → --n). */
+	@property --t { syntax: "<number>"; inherits: true; initial-value: 0; }
+	@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+	.si { display: none; }
+	@media (min-width: 1024px) {
+		.si {
+			--gap: 16px; /* line pitch */
+			--line-h: 1.5px;
+			--plain-w: 10px; --plain: #c8c8c6; /* every line */
+			--sec-w: 16px; --sec: #000; /* where a section starts */
+			--you-w: 32px; /* your line */
+			--muted: #6c6c6c;
+			--p: calc(var(--t) * var(--n));
+			/* own layer from the start, so the rail is drawn the same at rest and while scrolling (no thicker lines mid-scroll) */
+			will-change: transform;
+			display: block; position: fixed; right: 0; z-index: 5;
+			top: calc(50svh - var(--n) * var(--gap) / 2);
+			font-family: "Google Sans Flex", system-ui, sans-serif;
+		}
+		@supports (animation-timeline: scroll()) {
+			.si:not([data-v="spring"]) { animation: si-scroll linear both; animation-timeline: scroll(root); }
+			@keyframes si-scroll { from { --t: 0; } to { --t: 1; } }
+		}
+		.track { position: relative; }
+		.strip { position: relative; display: flex; flex-direction: column; align-items: end; gap: calc(var(--gap) - var(--line-h)); cursor: pointer; }
+		/* every line is --you-w long, scaled down from its right end: only `scale` ever changes */
+		.strip i {
+			--d: max(calc(var(--p) - var(--i)), calc(var(--i) - var(--p))); /* distance from you, in lines */
+			--base: var(--plain-w);
+			--len: var(--base);
+			display: block; width: var(--you-w); height: var(--line-h); transform-origin: right;
+			scale: calc(var(--len) / var(--you-w)) 1;
+			background: var(--plain);
+		}
+		.strip i.mark { --base: var(--sec-w); background: var(--sec); }
+		@media (hover: hover) and (pointer: fine) {
+			/* only while the pointer is on the lines: a transition running during scroll moves each line to the GPU,
+			   where a hairline is drawn at a sub-pixel offset and looks thicker */
+			.strip:hover i { transition: scale 120ms ease-out; }
+			.strip i:hover { scale: 1 1; background: var(--sec); }
+		}
+		/* the name sits beside your line and rides with it */
+		.you { position: absolute; right: 0; top: 0; height: var(--line-h); display: flex; justify-content: end; align-items: center; pointer-events: none; translate: 0 calc(var(--p) * var(--gap)); }
+		/* The rolling letters fade through a soft edge instead of being sliced by the box: the box reaches --edge above and
+		   below the text (negative margin keeps the layout), and a mask fades that extra band to nothing. The resting text
+		   sits fully inside the solid middle; a letter one line away is already fully faded, so the clip never shows. */
+		.name {
+			--edge: 1.6em; /* taller box: room for a letter to fade, shrink and blur as it leaves */
+			display: grid; justify-items: end; width: 96px; margin-right: calc(var(--you-w) + 8px);
+			padding-block: var(--edge); margin-block: calc(var(--edge) * -1);
+			overflow: clip;
+			mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--edge) * 0.45), rgb(0 0 0 / 0.8) calc(var(--edge) * 0.8), #000 var(--edge), #000 calc(100% - var(--edge)), rgb(0 0 0 / 0.8) calc(100% - var(--edge) * 0.8), rgb(0 0 0 / 0.35) calc(100% - var(--edge) * 0.45), transparent);
+			color: var(--muted); font-size: 14px; line-height: 1.3; white-space: nowrap;
+		}
+		.name :global(.row) { grid-area: 1 / 1; display: block; }
+		.name :global(.w), .name :global(.ch) { display: inline-block; white-space: pre; }
+		.name :global(.ch) { transform-origin: 50% 50%; }
+		.bar { display: none; }
+
+		/* 1 · Magnify: a dock lens, eased s² bulge reaching --lens lines each side.
+		   Every line is one grey: the lens, the section lines and hover show only by length, never by going dark.
+		   Hovering the lines swaps the rolling name for all the section names. */
+		.si[data-v="magnify"] { --lens: 2.5; --names: 0; }
+		.si[data-v="magnify"]:is(:hover, :focus-within) { --names: 1; }
+		.si[data-v="magnify"] .strip i {
+			--s: max(0, calc(1 - var(--d) / var(--lens)));
+			--len: calc(var(--base) + (var(--you-w) - var(--base)) * var(--s) * var(--s));
+		}
+		.si[data-v="magnify"] .strip i,
+		.si[data-v="magnify"] .strip i.mark,
+		.si[data-v="magnify"] .strip i:hover { background: var(--plain); }
+		/* Hover: the rolling name itself travels from your spot to its section's line and becomes the list's bold entry
+		   (the list's own copy stays hidden), so one name moves instead of two cross-fading 20px apart. */
+		.si[data-v="magnify"] { --names-out: 360ms ease-out; --travel: 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+		/* the offset sits on .name (0 at rest), so .you keeps tracking the scroll 1:1 with no transition */
+		.si[data-v="magnify"] .name { transition: translate var(--travel), color var(--travel), font-weight var(--travel); }
+		.si[data-v="magnify"]:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: #222; font-weight: 500; }
+		.si[data-v="magnify"] .labels a[aria-current] { visibility: hidden; }
+
+		/* 2 · Tape: the needle stays put, the ruler slides under it. Long tape (41 lines), short window, faded ends. */
+		.si[data-v="tape"] {
+			--gap: 10px; --win: 220px; --plain-w: 6px; --five-w: 12px; --sec-w: 18px; --you-w: 40px;
+			top: calc(50svh - var(--win) / 2);
+		}
+		.si[data-v="tape"] .track { width: 200px; height: var(--win); overflow: clip; mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+		.si[data-v="tape"] .strip { position: absolute; right: 0; top: calc(var(--win) / 2); width: 200px; display: block; translate: 0 calc(var(--p) * var(--gap) * -1); }
+		.si[data-v="tape"] .strip i {
+			position: absolute; right: 0; top: calc(var(--i) * var(--gap)); width: var(--sec-w);
+			scale: calc(var(--base) / var(--sec-w)) 1;
+			background: color-mix(in srgb, #8a8a88 calc(max(0, 1 - var(--d) / 8) * 100%), var(--plain));
+		}
+		.si[data-v="tape"] .strip i:nth-child(5n + 1) { --base: var(--five-w); }
+		.si[data-v="tape"] .strip i.mark { --base: var(--sec-w); background: var(--sec); }
+		.si[data-v="tape"] .needle { position: absolute; right: 0; top: calc(var(--win) / 2); width: var(--you-w); height: var(--line-h); background: #e5483c; pointer-events: none; }
+		.tag { position: absolute; right: calc(var(--sec-w) + 8px); top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; font-size: 12px; font-weight: 400; line-height: 1; color: #a3a3a0; white-space: nowrap; transition: color 200ms ease-out; pointer-events: none; }
+		.tag.on { color: #222; font-weight: 500; }
+
+		/* 3 · Thread: read lines turn dark, a thread fills down the edge, your line is a small sharp bump */
+		.si[data-v="thread"] { --thread-w: 1.5px; }
+		.si[data-v="thread"] .strip { margin-right: 8px; }
+		.si[data-v="thread"] .strip i {
+			--read: clamp(0, calc((var(--p) - var(--i)) * 4 + 1), 1);
+			--s: max(0, calc(1 - var(--d)));
+			--len: calc(var(--base) + (var(--you-w) - var(--base)) * var(--s));
+			background: color-mix(in srgb, #3a3a38 calc(var(--read) * 100%), var(--plain));
+		}
+		.si[data-v="thread"] .strip i.mark { background: color-mix(in srgb, var(--sec) calc(var(--read) * 100%), #9a9a97); }
+		.si[data-v="thread"] .thread { position: absolute; right: 0; top: 0; width: var(--thread-w); height: calc(var(--n) * var(--gap)); background: #e4e4e2; pointer-events: none; }
+		.si[data-v="thread"] .thread::after { content: ""; position: absolute; inset: 0; background: #000; transform-origin: top; scale: 1 var(--t); }
+		.si[data-v="thread"] .name { margin-right: calc(var(--you-w) + 16px); }
+
+		/* 4 · Spring: a marker on a spring, stretched by speed; nearby lines lean out as it passes */
+		.si[data-v="spring"] { --near: 1.6; --vel: 0; }
+		.si[data-v="spring"] .strip i {
+			--s: max(0, calc(1 - var(--d) / var(--near)));
+			--len: calc(var(--base) + (24px - var(--base)) * var(--s));
+		}
+		.si[data-v="spring"] .bar { display: block; position: absolute; right: 0; top: 50%; translate: 0 -50%; width: var(--you-w); height: 3px; border-radius: 2px; background: #000; scale: 1 calc(1 + var(--vel) * 4); }
+
+		/* 5 · Quiet: a faint hairline while you read; wakes on scroll / hover / Tab, lines grow out from you */
+		.si[data-v="quiet"] {
+			--gap: 20px; /* wider pitch: neighbouring section labels must not touch */
+			--rest: 4px; --rest-sec: 8px; --rest-you: 12px;
+			--w-plain: var(--rest); --w-sec: var(--rest-sec); --w-you: var(--rest-you);
+			--wake-step: 40ms; /* each line starts this much after the one nearer you */
+			/* Waking: the dark colour fills each line from its right end to its left. Resting: it drains back to the right.
+			   Slow, eased both ways (no snap); resting is slower than waking so it settles rather than switches off. */
+			--fill: 700ms cubic-bezier(0.65, 0, 0.35, 1);
+			--drain: 2800ms cubic-bezier(0.37, 0, 0.63, 1); /* sine in-out: no fast middle, it just fades down */
+			--names-out: 1600ms cubic-bezier(0.37, 0, 0.63, 1); /* section names fade away with the drain */
+		}
+		/* while it's open, the rail's hover area reaches over the names, so moving from a line to a name doesn't close it */
+		.si:is([data-v="quiet"], [data-v="magnify"]):is(:hover, :focus-within)::before { content: ""; position: absolute; top: -16px; bottom: -16px; right: 0; width: 200px; }
+		.si[data-v="quiet"][data-awake], .si[data-v="quiet"]:hover, .si[data-v="quiet"]:focus-within {
+			--w-plain: var(--plain-w); --w-sec: var(--sec-w); --w-you: var(--you-w); --on: 1;
+		}
+		.si[data-v="quiet"] .strip i {
+			--base: var(--w-plain);
+			--s: max(0, calc(1 - var(--d)));
+			--len: calc(var(--base) + (var(--w-you) - var(--base)) * var(--s));
+			--rest-c: #d6d6d4; --on-c: var(--plain);
+			position: relative;
+			background: var(--rest-c);
+			transition: scale var(--drain) calc(var(--d) * var(--wake-step));
+		}
+		.si[data-v="quiet"] .strip i.mark { --base: var(--w-sec); --rest-c: #9a9a97; --on-c: var(--sec); background: var(--rest-c); }
+		/* the fill: a layer on each line, grown from the right end (transform only) */
+		.si[data-v="quiet"] .strip i { position: relative; }
+		.si[data-v="quiet"] .strip i::after {
+			content: ""; position: absolute; inset: 0; background: var(--on-c);
+			transform-origin: right; scale: 0 1;
+			transition: scale var(--drain) calc(var(--d) * var(--wake-step));
+		}
+		.si[data-v="quiet"]:is([data-awake], :hover, :focus-within) .strip i { transition: scale var(--fill) calc(var(--d) * var(--wake-step)); }
+		.si[data-v="quiet"]:is([data-awake], :hover, :focus-within) .strip i::after { scale: 1 1; transition: scale var(--fill) calc(var(--d) * var(--wake-step)); }
+		/* Hover is a deliberate point: fill fast (scroll-wake keeps the slow --fill). Same specificity, later wins. */
+		.si[data-v="quiet"]:is(:hover, :focus-within) .strip i::after { transition: scale 240ms ease-out calc(var(--d) * 12ms); }
+		.si[data-v="quiet"] .strip i:hover::after { background: var(--sec); }
+		.labels { position: absolute; top: 0; right: calc(var(--you-w) + 8px); margin: 0; padding: 0; list-style: none; }
+		.labels li { position: absolute; right: 0; top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; }
+		.labels a {
+			/* the section you're on reads at 14px; the others are scaled down (--other), from their right end so they stay on their line */
+			--other: 0.68;
+			--grow: 750ms cubic-bezier(0.4, 0, 0.2, 1); /* size change: eases in and out, no jump at the start */
+			display: block; font-size: 14px; line-height: 1.3; color: #9a9a97; text-decoration: none; white-space: nowrap;
+			transform-origin: right center; scale: var(--other);
+			--show: var(--names, var(--on, 0)); /* quiet: shown whenever awake; magnify: only while you hover the rail */
+			opacity: var(--show); translate: calc((1 - var(--show)) * 6px) 0; pointer-events: none;
+			transition: opacity var(--names-out), translate var(--names-out), scale var(--grow), font-weight var(--grow), color var(--grow);
+		}
+		.labels a[aria-current] { scale: 1; font-weight: 500; }
+		.si[data-v="quiet"]:is([data-awake], :hover, :focus-within) .labels a, .si[data-v="magnify"]:is(:hover, :focus-within) .labels a {
+			pointer-events: auto;
+			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--grow), font-weight var(--grow), color var(--grow);
+		}
+		/* hovering a name grows it to full size too, so you see which one you'd go to */
+		.labels a:hover { scale: 1; }
+		.labels a[aria-current] { color: #222; }
+		.labels a:hover { color: #000; }
+		.labels a:focus-visible { outline: 1.5px solid #000; outline-offset: 2px; border-radius: 2px; opacity: 1; }
+
+		@media (prefers-reduced-motion: reduce) {
+			.si { animation: none !important; }
+			.strip i, .strip i::after, .labels a, .tag { transition: none !important; }
+			.labels a { translate: none; }
+		}
+	}
+</style>

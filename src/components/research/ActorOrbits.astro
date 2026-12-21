@@ -1,0 +1,38 @@
+---
+// Actor map as orbits: micro (live the problem) · meso (shape the conditions) · macro (define the rules). Figma 121:100.
+const W = 1000, H = 780, cx = 500, cy = 390, R = [130, 250, 370];
+const ring = (items: string[], rad: number) => items.map((it, i) => { const a = ((-90 + (360 / (items.length + 1)) * (i + 1)) * Math.PI) / 180; return { it, x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad }; });
+const meso = ring(["Friend circle", "Parents", "College faculty", "Timetable", "Hostel curfew", "Media", "Local culture", "Doctors"], 190);
+const macro = ring(["Platforms and|OTT apps", "University|administration", "Education|system", "Government", "Profit-driven|companies", "Smartphone|makers"], 310);
+const micro = ["The student", "Phone", "Sleep infrastructure", "Roommates, bed partner", "Household, neighbours"];
+const lines = (s: string) => s.split("|");
+---
+
+<figure class="orbits">
+	<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Actor map as three orbits. Micro actors live the problem: the student, phone, sleep set-up, roommates and household. Meso actors shape the conditions: friends, parents, faculty, timetable, hostel curfew, media, local culture, doctors. Macro actors define the rules: platforms and OTT apps, university administration, education system, government, profit-driven companies, smartphone makers.">
+		<rect width={W} height={H} class="panel" />
+		{[...R].reverse().map((r) => <circle cx={cx} cy={cy} r={r} class="ring" />)}
+		<text x={cx} y={cy - 92} class="eb">MICRO</text>
+		<text x={cx} y={cy - 66} class="h">Live the problem</text>
+		{micro.map((m, i) => <text x={cx} y={cy - 20 + i * 18} class="it">{m}</text>)}
+		<text x={cx} y={cy - 190 - 4} class="eb">MESO</text>
+		<text x={cx} y={cy - 190 + 16} class="h s">Shape the conditions</text>
+		{meso.map(({ it, x, y }) => <text x={x} y={y + 4} class="it">{it}</text>)}
+		<text x={cx} y={cy - 310 - 4} class="eb">MACRO</text>
+		<text x={cx} y={cy - 310 + 16} class="h s">Define the rules</text>
+		{macro.map(({ it, x, y }) => { const ls = lines(it); return <text x={x} y={y - (ls.length - 1) * 8 + 4} class="it">{ls.map((l, j) => <tspan x={x} dy={j ? 16 : 0}>{l}</tspan>)}</text>; })}
+	</svg>
+	<figcaption>Students live the problem; parents, faculty, hostels and friends shape the conditions; platforms, institutions and the education system define the rules.</figcaption>
+</figure>
+
+<style>
+	.orbits { margin: 0; color: var(--ink, #111); }
+	svg { display: block; width: 100%; height: auto; font-family: "Google Sans Flex", sans-serif; }
+	.panel { fill: none; } /* beige panel removed 2026-11-20 (was #f3f3ef) */
+	.ring { fill: none; stroke: var(--hair-dark, #c8c8c3); stroke-width: 1; }
+	.eb { font-size: 10px; font-weight: 500; letter-spacing: .14em; fill: var(--muted, #787874); text-anchor: middle; }
+	.h { font-size: 17px; font-weight: 500; fill: currentColor; text-anchor: middle; }
+	.s { font-size: 15px; }
+	.it { font-size: 13px; fill: currentColor; text-anchor: middle; }
+	figcaption { margin-top: 16px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+</style>

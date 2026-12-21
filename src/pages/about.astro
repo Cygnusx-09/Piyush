@@ -1,0 +1,185 @@
+---
+import Base from "../layouts/Base.astro";
+import SiteNav from "../components/HomeNav.astro";
+import portrait from "../assets/portrait.png";
+import { about, links } from "../content/about";
+
+const slots = [{ key: "researchInterest" }, { key: "path" }, { key: "method" }, { key: "now" }] as const;
+---
+
+<Base title="About — Piyush Bhayekar" description="Piyush Bhayekar: communication designer working across product design, HCI research and creative coding." preloadFonts={["GoogleSansFlex-wght"]}>
+	<div class="flowers" id="flowers" aria-hidden="true"></div>
+	<SiteNav />
+
+	<main class="page">
+		<header class="top">
+			<h1 class="sr-only">About Piyush Bhayekar</h1><!-- visible name/home link now lives in the site nav -->
+			<p class="tagline">
+				Ongoing experiment _ meanwhile you can check my
+				{links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}<span class="sr-only"> (opens in new tab)</span></a>)}
+			</p>
+		</header>
+
+		<section class="bio">
+			{slots.map(({ key }) => about[key] && <p class={key}>{about[key]}</p>)}
+		</section>
+
+		<footer class="bottom">
+			<!-- Palette PNG (28 kB) beats every WebP/AVIF re-encode, so serve it as-is -->
+			<img class="portrait" src={portrait.src} width={portrait.width} height={portrait.height} alt="ASCII portrait of Piyush" loading="lazy" decoding="async" />
+		</footer>
+	</main>
+
+	<!-- Evening Badminton (p5.brush watercolor). Self-hosted in public/sketches/; src is set only when scrolled near -->
+	<section class="sketch" aria-label="Evening Badminton, a watercolor sketch made in code">
+		<iframe id="badminton" scrolling="no" data-src="/sketches/evening-badminton/index.html" title="Evening Badminton — animated watercolor of a park badminton court, painted live with p5.brush"></iframe>
+	</section>
+</Base>
+
+<style is:global>
+	/* Pairs with Home's About zoom: the hand-off crossfades between identical frames. */
+	@view-transition {
+		navigation: auto;
+	}
+</style>
+
+<style>
+	.flowers {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		transition: opacity 0.4s ease;
+	}
+	.flowers:global(.gone) {
+		opacity: 0;
+	}
+
+	.page {
+		min-height: calc(100svh - var(--site-nav-h)); /* first screen = nav + page */
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 48px;
+		padding: 100px 50px 0;
+	}
+
+	.tagline {
+		margin: 0;
+		font-family: "Geist Pixel Triangle", "Geist Mono", monospace;
+		font-size: 0.8rem;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		color: var(--black-900);
+		text-wrap: balance;
+	}
+	.tagline a {
+		margin-left: 0.6em;
+		font-family: "Google Sans Flex", sans-serif;
+		font-size: 1rem;
+		padding-block: 4px; /* a11y: ≥24px tap height; vertical padding on an inline link doesn't move the line */
+	}
+
+	.bio {
+		max-width: 560px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.bio p {
+		margin: 0;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+
+	.bottom {
+		display: flex;
+		justify-content: flex-end; /* portrait stays bottom-right now the clock is gone */
+		align-items: flex-end;
+		padding: 12px 12px 16px;
+	}
+	.portrait {
+		width: 340px;
+		height: auto;
+		/* Framer had mix-blend difference, but the live site renders it unblended (cyan) — matched to live */
+	}
+
+	.sketch {
+		--sketch-gap: 50svh; /* empty space between the About first screen and the sketch — tune by eye */
+		padding: var(--sketch-gap) 50px 96px;
+	}
+	.sketch iframe {
+		display: block;
+		width: 100%;
+		max-width: 800px;
+		aspect-ratio: 7 / 5; /* sketch canvas is 1400×1000 */
+		margin-inline: auto;
+		border: 0;
+		background: var(--bg); /* sketch paper is white too, so the frame doesn't flash before it loads */
+		/* feather all four edges so the painting dissolves into the page instead of sitting in a box */
+		--feather: 9%;
+		mask-image:
+			linear-gradient(to right, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+			linear-gradient(to bottom, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent);
+		mask-composite: intersect;
+	}
+
+	@media (max-width: 809.98px) {
+		.sketch {
+			padding: var(--sketch-gap) 24px 64px;
+		}
+		.page {
+			padding: 100px 24px 0;
+		}
+		.portrait {
+			width: 140px;
+		}
+	}
+</style>
+
+<script>
+	// "grow" = live-drawn, gesture-shaped flowers (flower-grow.ts)
+	// "stamp" = original pre-rendered deck of 35 (flower.ts)
+	const FLOWER_MODE: "grow" | "stamp" = "stamp"; // "grow" v4 is broken (brush strokes miss the layer) — see SESSIONS.md
+
+	// Badminton sketch paints ~24 frames up front (heavy), so load it only when it's about to scroll into view
+	const badminton = document.getElementById("badminton") as HTMLIFrameElement | null;
+	if (badminton) {
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((e) => e.isIntersecting)) return;
+				io.disconnect();
+				badminton.src = badminton.dataset.src!;
+			},
+			{ rootMargin: "300px 0px" },
+		);
+		io.observe(badminton);
+	}
+
+	const host = document.getElementById("flowers");
+	const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	// The sketch (~700 KB of p5 + p5.brush) only downloads once the visitor actually moves a pointer or touches the page,
+	// and never under Data Saver.
+	const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+	// Flowers live on the first screen only (Piyush, 2026-11-18: page got heavy with the badminton sketch below):
+	// a pointer below the first viewport height plants nothing, and the canvas fades out once scrolled past it.
+	const FLOWER_ZONE_VH = 1; // how far down the page flowers may bloom, in viewport heights
+	const inZone = (e: PointerEvent) => scrollY + e.clientY < innerHeight * FLOWER_ZONE_VH;
+	if (host) {
+		const fade = () => host.classList.toggle("gone", scrollY > innerHeight * FLOWER_ZONE_VH * 0.5);
+		addEventListener("scroll", fade, { passive: true });
+		fade();
+	}
+	if (host && !reduceMotion && !saveData) {
+		const boot = (e: PointerEvent) => {
+			if (!inZone(e)) return; // don't download p5 for a pointer that's below the flower zone
+			removeEventListener("pointermove", boot);
+			removeEventListener("pointerdown", boot);
+			(FLOWER_MODE === "grow" ? import("../scripts/flower-grow") : import("../scripts/flower")).then((m) =>
+				FLOWER_MODE === "grow" ? m.startFlowers(host) : m.startFlowers(host, inZone),
+			);
+		};
+		addEventListener("pointermove", boot, { passive: true });
+		addEventListener("pointerdown", boot, { passive: true });
+	}
+</script>

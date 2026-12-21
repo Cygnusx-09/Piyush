@@ -1,0 +1,48 @@
+---
+// Port of Framer component next_proj: "Back to top" (to the page's hero anchor) and "Next Project"
+import Arrow from "./Arrow.astro";
+
+interface Props {
+	top: string; // e.g. "#brand_hero"
+	next: string; // e.g. "/okcupid"
+}
+const { top, next } = Astro.props;
+---
+
+<nav class="next-proj" aria-label="Case study">
+	<a class="np-link" href={top}><Arrow dir="up" size="1.25em" />Back to top</a>
+	<a class="np-link" href={next}>Next Project<Arrow dir="right" size="1.25em" /></a>
+</nav>
+
+<style>
+	.next-proj {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 24px 56px;
+		background: #fff;
+	}
+	.np-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 1.5rem;
+		font-weight: 500;
+		color: #000;
+		text-decoration: none;
+	}
+
+	@media (max-width: 809.98px) {
+		.next-proj {
+			padding: 12px;
+		}
+		.np-link {
+			font-size: 1.05rem;
+		}
+		/* Framer's phone variant uses 14px icons (desktop: 30px = 1.25em) */
+		.np-link :global(svg) {
+			width: 14px;
+			height: 14px;
+		}
+	}
+</style>

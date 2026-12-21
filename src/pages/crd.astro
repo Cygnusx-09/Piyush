@@ -1,0 +1,696 @@
+---
+// /crd — "Nuanced Realities of Khadi Wool in Bikaner", ethnographic study, ported from Framer (page biWJh9jvy).
+// Framer breakpoints for this page: Desktop ≥1440 (primary), Tablet 810–1439, Phone <810.
+// Tablet only changes the tag row; everything else keeps the desktop layout until Phone.
+import { Image } from "astro:assets";
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import Rich from "../components/case/Rich.astro";
+import { crd as c } from "../content/crd";
+
+const grid3 = "(max-width: 809.98px) 100vw, 27vw";
+---
+
+<CaseLayout title={c.title} description={c.description}>
+	<main class="main">
+		<!-- 1 · cover -->
+		<div class="hero">
+			<Image src={c.hero.src} alt={c.hero.alt} widths={[640, 960, 1280, 1920, 2100]} sizes="100vw" loading="eager" fetchpriority="high" />
+		</div>
+
+		<!-- 2 · tags (Framer's "Back to top" anchor sits on this row) -->
+		<div class="tags-row" id="crdhero">
+			<ul class="tags">{c.tags.map((t) => <li>{t}</li>)}</ul>
+		</div>
+
+		<!-- 3 · title + team (sticky) | abstract, objectives, context -->
+		<div class="split">
+			<section class="team-col">
+				<div class="team-sticky">
+					<div class="team-in">
+						<h1 class="title"><span class="t-bold">{c.titleBold}</span> <span class="t-rest">{c.titleRest}</span></h1>
+						<div class="facts">
+							<div class="facts-pair">
+								{c.facts.map((f) => <dl class="fact"><dt>{f.k}</dt><dd>{f.v}</dd></dl>)}
+							</div>
+							<dl class="fact">
+								<dt>Team</dt>
+								<dd class="names">{c.team.map((n) => <span>{n}</span>)}</dd>
+							</dl>
+							<dl class="fact college">
+								<dt>College</dt>
+								<dd>{c.college}</dd>
+							</dl>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="research">
+				<div class="abstract">
+					<p class="quote">{c.quote}</p>
+					<h2 class="h-sub">Abstract:</h2>
+					<div class="abstract-text">{c.abstract.map((p) => <p><Rich segs={p} /></p>)}</div>
+				</div>
+				<div class="abstract-img">
+					<Image src={c.abstractImg.src} alt={c.abstractImg.alt} widths={[480, 744, 1024, 1488, 2048]} sizes="(max-width: 809.98px) 100vw, 52vw" />
+					<div class="spacer" aria-hidden="true"></div>
+				</div>
+				<div class="objectives">
+					<h2 class="h-sub">Research Objectives</h2>
+					<p class="objectives-text">{c.objectives}</p>
+				</div>
+				<div class="context">
+					<h2 class="h-sub">Context</h2>
+					<div class="context-text">{c.context.map((p) => <p>{p}</p>)}</div>
+				</div>
+			</section>
+		</div>
+
+		<!-- 4 · approach & methodology -->
+		<section class="methods">
+			<h2 class="h-sub h-dark center">Approach &amp; Methodology</h2>
+			<div class="methods-in">
+				<h3 class="h-big">Ethnographic research</h3>
+				<ul class="pills">{c.methods.map((m) => <li>{m}</li>)}</ul>
+			</div>
+		</section>
+
+		<!-- 5 · field work & process -->
+		<section class="field">
+			<h2 class="h-big field-head">Field Work &amp; Process</h2>
+			<div class="field-in">
+				<ul class="field-grid">
+					{c.field.map((f) => (
+						<li>
+							<Image src={f.src} alt={f.alt} widths={[400, 758, 1137]} sizes={grid3} />
+							<p class="cap">{f.cap}</p>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+
+		<!-- 6 · scope and limitations -->
+		<section class="scope">
+			<div class="scope-in">
+				<h2 class="h-48">Scope and Limitations</h2>
+				<div class="scope-text">{c.scope.map((p) => <p>{p}</p>)}</div>
+			</div>
+		</section>
+
+		<!-- 7 · research insights -->
+		<section class="insights">
+			<h2 class="h-insights">Research Insights</h2>
+			{c.insights.map((i) => (
+				<div class="insight">
+					<h3>{i.t}</h3>
+					<p>{i.d}</p>
+				</div>
+			))}
+		</section>
+
+		<!-- 8 · the artisans -->
+		<section class="artisans">
+			<div class="artisans-head">
+				<h2>The Artisans We Interviewed</h2>
+				<p>{c.artisansIntro}</p>
+			</div>
+			<ul class="artisan-grid">
+				{c.artisans.map((a) => (
+					<li>
+						<Image src={a.src} alt={a.alt} widths={[218, 436, 654]} sizes="(max-width: 809.98px) 45vw, 218px" />
+						<p class="name">{a.name}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<!-- 9 · full report -->
+		<section class="report">
+			<a class="report-link" href={c.report.href} target="_blank" rel="noopener">{c.report.label}<span class="sr-only"> (opens in new tab)</span></a>
+			<div class="books">
+				{c.report.imgs.map((i) => <Image src={i.src} alt={i.alt} widths={[640, 960, 1312, 1968]} sizes="(max-width: 809.98px) 100vw, 46vw" />)}
+			</div>
+		</section>
+
+		<NextProject top="#crdhero" next={c.next} />
+	</main>
+</CaseLayout>
+
+<style>
+	/* Framer "main": vertical stack, gap 0. `clip` (not hidden) so the sticky team column still sticks. */
+	.main {
+		display: flex;
+		flex-direction: column;
+		overflow: clip;
+		background: #fff;
+	}
+	.main :global(img) {
+		width: 100%;
+		height: auto;
+	}
+	.main h1,
+	.main h2,
+	.main h3,
+	.main dl,
+	.main dd {
+		margin: 0;
+	}
+	/* Lists reset per class (a `.main ul` reset would outrank each list's own padding under Astro's scoping) */
+	.tags,
+	.pills,
+	.field-grid,
+	.artisan-grid {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.h-sub {
+		font-size: 32px;
+		font-weight: 700;
+		color: rgb(36, 36, 36);
+	}
+	.h-dark {
+		color: rgb(35, 35, 35);
+	}
+	.center {
+		text-align: center;
+	}
+	.h-big {
+		font-size: 47px;
+		font-weight: 700;
+		color: rgb(35, 35, 35);
+	}
+
+	/* 1 · cover */
+	.hero {
+		height: 60vh;
+		display: flex;
+	}
+	.main .hero :global(img) {
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* 2 · tags */
+	.tags-row {
+		display: flex;
+		justify-content: flex-end;
+		padding: 32px;
+	}
+	.tags {
+		width: 36%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 24px;
+	}
+	.tags li {
+		font-weight: 500;
+		color: var(--grey-600);
+		white-space: nowrap;
+	}
+
+	/* 3 · split */
+	.split {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		padding-bottom: 120px;
+	}
+	.team-col {
+		flex: 1 1 0;
+		min-width: 0;
+		align-self: stretch;
+		padding: 24px;
+	}
+	.team-sticky {
+		position: sticky;
+		top: 0; /* Framer positionStickyTop 0 (its "top: 80px" is unused) */
+		z-index: 1;
+		padding: 96px 0 120px;
+	}
+	.team-in {
+		display: flex;
+		flex-direction: column;
+		gap: 120px;
+	}
+	.title {
+		font-size: 2.8rem;
+		color: var(--black-900);
+	}
+	.title span {
+		display: block;
+	}
+	.t-bold {
+		font-weight: 700;
+	}
+	.t-rest {
+		font-weight: 500;
+	}
+	.facts {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.facts-pair {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.fact {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 60px;
+		padding: 0 12px 8px;
+		box-shadow: inset 0 -0.5px 0 rgb(217, 217, 217); /* Framer draws its 0.5px stroke inside the box */
+		font-weight: 500;
+	}
+	.fact dt {
+		color: rgb(115, 115, 115); /* a11y: was rgb(142), 3.3:1 → 4.7:1 */
+	}
+	.names {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	/* Framer fixes both College cells at 183px */
+	.college dt,
+	.college dd {
+		width: 183px;
+	}
+
+	.research {
+		flex: none;
+		width: 55%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 360px 24px 120px;
+	}
+	.abstract {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding-bottom: 42px;
+	}
+	.quote {
+		padding-bottom: 42px;
+		font-size: 32px;
+		font-weight: 700;
+		color: rgb(36, 36, 36);
+	}
+	.abstract-text {
+		font-size: 20px;
+		color: var(--grey-600);
+	}
+	.abstract-text p + p::before {
+		content: "";
+		display: block;
+		height: 1.2em; /* Framer's empty paragraph between the two */
+	}
+	.abstract-text :global(strong) {
+		font-weight: 700;
+		color: var(--black-900);
+	}
+	.abstract-img {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	/* Framer's empty frame under the image still takes 17px */
+	.spacer {
+		height: 17px;
+	}
+	.objectives {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+		padding-top: 120px;
+	}
+	.objectives-text {
+		font-size: 24px;
+	}
+	.context {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.context-text {
+		font-size: 24px;
+		font-weight: 500;
+		color: var(--grey-600);
+	}
+	.context-text p + p::before {
+		content: "";
+		display: block;
+		height: 1.2em;
+	}
+
+	/* 4 · approach & methodology */
+	.methods {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+	}
+	.methods-in {
+		width: 90%;
+		display: flex;
+		flex-direction: column;
+		gap: 42px;
+	}
+	.pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 24px;
+	}
+	.pills li {
+		padding: 8px 24px;
+		border-radius: 20px;
+		box-shadow: inset 0 0 0 1px rgb(192, 192, 192); /* Framer strokes don't take layout space */
+		font-size: 24px;
+		font-weight: 500;
+		color: rgb(35, 35, 35);
+	}
+
+	/* 5 · field work */
+	.field {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+	.field-head {
+		padding: 64px 24px 24px;
+		text-align: center;
+	}
+	.field-in {
+		width: 90%;
+	}
+	/* Framer "auto" rows: every row as tall as the tallest cell; cells top-aligned */
+	.field-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		align-items: start;
+		gap: 7px 80px;
+		padding: 24px 0 80px;
+	}
+	.field-grid li {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+	.cap {
+		font-size: 14px;
+		font-weight: 300;
+		font-style: italic;
+		text-align: center;
+	}
+
+	/* 6 · scope */
+	.scope {
+		padding: 120px;
+	}
+	.scope-in {
+		width: 70%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.h-48 {
+		font-size: 48px;
+		font-weight: 700;
+		color: rgb(35, 35, 35);
+	}
+	.scope-text {
+		font-size: 20px;
+	}
+
+	/* 7 · insights */
+	.insights {
+		display: flex;
+		flex-direction: column;
+		gap: 80px;
+		padding: 120px;
+	}
+	.h-insights {
+		font-size: 3rem;
+		font-weight: 700;
+		color: rgb(35, 35, 35);
+	}
+	.insight {
+		display: flex;
+		flex-direction: column;
+		gap: 42px;
+	}
+	.insight h3,
+	.insight p {
+		width: 60%;
+	}
+	.insight h3 {
+		font-size: 2rem;
+		font-weight: 500;
+		line-height: 1.32;
+		letter-spacing: -0.02em;
+		color: var(--black-900);
+	}
+	.insight p {
+		font-size: 1.1rem;
+		color: var(--grey-600);
+	}
+
+	/* 8 · artisans */
+	.artisans {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 64px;
+		padding: 120px;
+	}
+	.artisans-head {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.artisans-head h2 {
+		font-size: 48px;
+		font-weight: 500;
+	}
+	.artisans-head p {
+		width: 60%;
+		font-size: 1.25rem;
+	}
+	.artisan-grid {
+		width: 80%;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 120px 153px;
+	}
+	/* Framer: space-between (its 10px gap is ignored), so the name sits at the bottom of the row */
+	.artisan-grid li {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+	}
+	.name {
+		line-height: 1.5;
+		letter-spacing: -0.07em;
+	}
+
+	/* 9 · report */
+	.report {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 64px;
+	}
+	.report-link {
+		font-size: 48px;
+		font-weight: 500;
+		color: #000;
+		text-decoration: underline;
+	}
+	.books {
+		width: 100%;
+		display: flex;
+		align-items: center;
+	}
+	.books > :global(img) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	/* Tablet (810–1439): only the tag row changes */
+	@media (max-width: 1439.98px) {
+		.tags {
+			width: 76%;
+		}
+		.tags li {
+			flex: 1 1 0;
+			min-width: 0;
+			white-space: normal; /* 1fr tags wrap (two lines on phone) */
+		}
+	}
+
+	/* Phone (<810) — every value from Framer's Phone-breakpoint overrides */
+	@media (max-width: 809.98px) {
+		.hero {
+			height: auto;
+		}
+		.main .hero :global(img) {
+			height: auto;
+		}
+		.tags-row {
+			padding: 12px;
+		}
+		.tags {
+			width: 100%;
+		}
+		.tags li {
+			font-size: 0.8rem;
+		}
+
+		.split {
+			flex-direction: column;
+			align-items: stretch;
+		}
+		.team-col {
+			padding: 12px;
+		}
+		.team-sticky {
+			position: relative;
+			top: auto;
+			padding: 64px 0;
+		}
+		.team-in {
+			gap: 42px;
+		}
+		.title {
+			font-size: 1.8rem;
+		}
+		.research {
+			width: 100%;
+			padding: 12px;
+		}
+		.quote {
+			font-size: 1.25rem;
+		}
+		.abstract .h-sub {
+			font-size: 1.2rem;
+		}
+		.abstract-text {
+			font-size: 16px;
+		}
+		/* Framer's phone override drops the paragraph to 16px but the bold run keeps its own 20px */
+		.abstract-text :global(strong) {
+			font-size: 20px;
+		}
+		.objectives-text {
+			font-size: 1.25rem;
+		}
+		.context-text {
+			font-size: 1rem;
+		}
+
+		.methods {
+			padding: 12px;
+		}
+		.methods .h-sub {
+			align-self: stretch;
+			font-size: 1.5rem;
+			text-align: left;
+		}
+		.h-big {
+			font-size: 2rem;
+		}
+		.pills li {
+			font-size: 1.25rem;
+		}
+
+		.field-head {
+			align-self: stretch;
+			text-align: left;
+		}
+		.field-in {
+			width: 100%;
+		}
+		.field-grid {
+			grid-template-columns: minmax(0, 1fr);
+			grid-auto-rows: auto;
+			padding: 24px 12px 80px;
+		}
+
+		.scope {
+			padding: 12px;
+		}
+		.scope-in {
+			width: 100%;
+		}
+		.h-48 {
+			font-size: 1.5rem;
+		}
+		.scope-text {
+			font-size: 1rem;
+		}
+
+		.insights {
+			gap: 43px;
+			padding: 120px 12px 12px;
+		}
+		.h-insights {
+			font-size: 2rem;
+		}
+		.insight h3,
+		.insight p {
+			width: 100%;
+		}
+		.insight h3 {
+			font-size: 1.5rem;
+		}
+
+		.artisans {
+			padding: 120px 12px 12px;
+		}
+		.artisans-head h2 {
+			font-size: 2rem;
+		}
+		.artisans-head p {
+			width: 100%;
+			font-size: 1.2rem;
+		}
+		.artisan-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: auto;
+			align-items: start; /* rows "fit": each cell hugs its content, top-aligned */
+			gap: 64px 24px;
+		}
+		.artisan-grid li {
+			justify-content: flex-start;
+		}
+		.name {
+			font-size: 11px;
+		}
+
+		.report {
+			align-items: stretch;
+			padding: 64px 12px 12px;
+		}
+		.report-link {
+			align-self: flex-start; /* only the words are clickable, like Framer */
+			font-size: 2rem;
+		}
+		.books {
+			flex-direction: column;
+		}
+		.books > :global(img) {
+			flex: none;
+			width: 100%;
+		}
+	}
+</style>

@@ -1,0 +1,172 @@
+import "elyx/screens/morii.elyx" as Morii
+import "elyx/components/page-card.elyx" as cards
+import "src/assets/case/okcupid/hero-discovery.png" as okPic
+import "src/assets/case/sukhisoul/mvp-momentum-home.png" as sukhiPic
+import "src/assets/case/branding/shop-sign.png" as bakeryPic
+import "src/assets/sleep/cover-illustration.webp" as sleepPic
+import "src/assets/case/crd/hero-charkha-artisan.png" as khadiPic
+import "src/assets/portrait.png" as portraitPic
+
+file {
+  draw-connections: .true
+}
+
+home = frame : cards.pageCard {
+  doc: "Home: intro, then Selected work (4 cards) and Research (2 cards).",
+  meta: {code: "src/pages/index.astro"},
+  left: 0px,
+  top: 2400px,
+  connections[0].label: "Work card",
+  connections[0].target: okcupid,
+  connections[1].label: "Work card",
+  connections[1].target: sukhisoul,
+  connections[2].label: "Work card",
+  connections[2].target: bakery,
+  connections[3].label: "Work card",
+  connections[3].target: moriiScreen,
+  connections[4].label: "Research card",
+  connections[4].target: sleepDebt,
+  connections[5].label: "Research card",
+  connections[5].target: khadi,
+  connections[6].label: "Nav · About",
+  connections[6].target: about,
+
+  cardLine {
+    contents: "Product designer & HCI researcher"
+  }
+
+  cardTitle {
+    contents: "Piyush Bhayekar"
+  }
+}
+
+okcupid = frame : cards.pageCard {
+  meta: {code: "src/pages/okcupid.astro"},
+  left: 2400px,
+  top: 0px,
+  connections[0].label: "Next project",
+  connections[0].target: sukhisoul,
+
+  cardPicture {
+    fill[0].image.ref: okPic,
+    fill[0].image.sizing: .fit
+  }
+
+  cardLine {
+    contents: "Rebuilding trust in compatibility matching"
+  }
+
+  cardTitle {
+    contents: "OkCupid"
+  }
+}
+
+sukhisoul = frame : cards.pageCard {
+  meta: {code: "src/pages/sukhisoul.astro"},
+  left: 4800px,
+  top: 0px,
+  connections[0].label: "Next project",
+  connections[0].target: khadi,
+
+  cardPicture {
+    fill[0].image.ref: sukhiPic,
+    fill[0].image.sizing: .fit
+  }
+
+  cardLine {
+    contents: "This one mistake changed our design process"
+  }
+
+  cardTitle {
+    contents: "SukhiSoul"
+  }
+}
+
+khadi = frame : cards.pageCard {
+  meta: {code: "src/pages/crd.astro"},
+  left: 7200px,
+  top: 0px,
+  connections[0].label: "Next project",
+  connections[0].target: bakery,
+
+  cardPicture {
+    fill[0].image.ref: khadiPic,
+    fill[0].image.sizing: .fill
+  }
+
+  cardLine {
+    contents: "A short-term ethnographic study"
+  }
+
+  cardTitle {
+    contents: "Khadi Wool, Bikaner"
+  }
+}
+
+bakery = frame : cards.pageCard {
+  meta: {code: "src/pages/branding.astro"},
+  left: 9600px,
+  top: 0px,
+  connections[0].label: "Next project",
+  connections[0].target: okcupid,
+
+  cardPicture {
+    fill[0].image.ref: bakeryPic,
+    fill[0].image.sizing: .fill
+  }
+
+  cardLine {
+    contents: "Brand identity for a 55-year-old bakery"
+  }
+
+  cardTitle {
+    contents: "Surabhi Bakery"
+  }
+}
+
+moriiScreen = frame : Morii.moriiDesktop {
+  doc: "Drawn in full: elyx/screens/morii.elyx.",
+  left: 4800px,
+  top: 2400px,
+  connections[0].label: "Next project",
+  connections[0].target: okcupid
+}
+
+sleepDebt = frame : cards.pageCard {
+  doc: "No Next project link yet.",
+  meta: {code: "src/pages/sleep-debt.astro"},
+  left: 2400px,
+  top: 2400px,
+
+  cardPicture {
+    fill[0].image.ref: sleepPic,
+    fill[0].image.sizing: .fill
+  }
+
+  cardLine {
+    contents: "A systems map of student sleep"
+  }
+
+  cardTitle {
+    contents: "Sleep debt"
+  }
+}
+
+about = frame : cards.pageCard {
+  meta: {code: "src/pages/about.astro"},
+  left: 2400px,
+  top: 4800px,
+
+  cardPicture {
+    fill[0].image.ref: portraitPic,
+    fill[0].image.sizing: .fit
+  }
+
+  cardLine {
+    contents: "Piyush, in his own words"
+  }
+
+  cardTitle {
+    contents: "About"
+  }
+}

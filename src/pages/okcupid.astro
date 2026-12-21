@@ -1,0 +1,2390 @@
+---
+// /okcupid — "Rebuilding trust in compatibility matching for OkCupid", ported from Framer (page NsNf_ByHI).
+// Framer breakpoints: Desktop 1440–1599 (primary), Desktop 2 ≥1600, Tablet 810–1439, Phone <810.
+// Framer components flattened here: wire1 (static "Variant 6": a row of six phones), userscroll_trig (2×2 photo grid).
+import { Image } from "astro:assets";
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import Rich from "../components/case/Rich.astro";
+import { okcupid as o } from "../content/okcupid";
+
+const wide = [640, 960, 1280, 1920, 2560];
+const phone = [240, 480, 720];
+// Framer's list number takes the weight of the item's first run (ignoring a leading quote mark)
+const bm = (segs: unknown[]) => { const s = segs.find((x) => typeof x !== "string" || !/^["“”\s]*$/.test(x)); return typeof s === "object" && !!(s as { b?: boolean }).b; };
+// Framer's flow arrows (Line 33–35 / 44 / 45), drawn at their native size
+const arrow = (w: number) => `<svg class="arrow" width="${w}" height="10" viewBox="-1 -1 ${w} 10" fill="none" aria-hidden="true"><path d="M${w - 2.6465} 4.03519C${w - 2.4512} 3.83993 ${w - 2.4512} 3.52335 ${w - 2.6465} 3.32809L${w - 5.8284} 0.146107C${w - 6.0237} -0.0491555 ${w - 6.3403} -0.0491555 ${w - 6.5355} 0.146107C${w - 6.7308} 0.341369 ${w - 6.7308} 0.657951 ${w - 6.5355} 0.853214L${w - 3.7071} 3.68164L${w - 6.5355} 6.51007C${w - 6.7308} 6.70533 ${w - 6.7308} 7.02191 ${w - 6.5355} 7.21717C${w - 6.3403} 7.41244 ${w - 6.0237} 7.41244 ${w - 5.8284} 7.21717L${w - 2.6465} 4.03519ZM0 3.68164V4.18164H${w - 3}V3.68164V3.18164H0V3.68164Z" fill="black"/></svg>`;
+---
+
+<CaseLayout title={o.title} description={o.description}>
+	<main class="main">
+		<!-- 1 · hero -->
+		<section class="sec hero" id="okcupid_hero">
+			<div class="hero-in">
+				<div class="hero-text">
+					<p class="hero-label lh">{o.hero.label}</p>
+					<div class="hero-main">
+						<h1 class="hero-title">{o.hero.title}</h1>
+						<p class="hero-body"><Rich segs={o.hero.body} /></p>
+					</div>
+				</div>
+				<div class="phones-wrap">
+					<div class="phones">
+						{o.hero.phones.map((p) => <Image src={p.src} alt={p.alt} widths={[160, 320, 453]} sizes="(max-width: 809.98px) 13vw, 11vw" loading="eager" />)}
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 2 · team + timeline -->
+		<section class="sec">
+			<div class="tl">
+				<dl class="meta">
+					{o.meta.map((m, i) => <div class:list={["meta-item", { mentor: i === 1 }]}><dt class="lh">{m.k}</dt><dd class="lh">{m.v.map((v) => <span>{v}</span>)}</dd></div>)}
+				</dl>
+				<div class="tl-chart">
+					<div class="tl-pills"><span class="pill-line lh">{o.timeline.left}</span><span class="pill-line lh">{o.timeline.right}</span></div>
+					<Image src={o.timeline.img.src} alt={o.timeline.img.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 80vw" />
+				</div>
+			</div>
+		</section>
+
+		<!-- 3 · problem + outcome -->
+		<section class="sec ov-sec">
+			<div class="ov">
+				<div class="ov-problem">
+					<p class="ov-label lh">{o.problem.label}</p>
+					<p class="ov-text"><Rich segs={o.problem.body} /></p>
+				</div>
+				<div class="ov-out">
+					<div class="ov-out-text">
+						<p class="ov-label big lh">{o.outcome.label}</p>
+						<p class="ov-text"><Rich segs={o.outcome.body} /></p>
+					</div>
+					<div class="ov-imgs">{o.outcome.imgs.map((i) => <Image src={i.src} alt={i.alt} widths={[300, 600, 900]} sizes="20vw" />)}</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 4 · discovery -->
+		<section class="sec disc-sec">
+			<div class="disc">
+				<div class="disc-intro"><p>{o.discovery.intro}</p></div>
+				<div class="fit fit-discovery"><p>{o.discovery.word}</p></div>
+			</div>
+		</section>
+
+		<!-- 5 · approach -->
+		<section class="sec ap-sec">
+			<div class="ap">
+				<span class="pill-line black lh ap-label">{o.approach.label}</span>
+				<div class="ap-steps">
+					{o.approach.steps.map((s) => (
+						<div class="ap-step">
+							<span class="pill-soft">{s.t}</span>
+							<p class="ap-d lh">{s.d}</p>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- 6 · existing user flow -->
+		<section class="sec ex-sec">
+			<div class="ex">
+				<div class="ex-head">
+					<span class="pill-dark lh">{o.existing.label}</span>
+					<div class="ex-lead-row">
+						<h2 class="ex-lead">{o.existing.lead}</h2>
+						<div class="ex-body-wrap"><p class="ex-body lh"><Rich segs={o.existing.body} /></p></div>
+					</div>
+				</div>
+				<div class="ex-row">
+					<div class="ex-gaps">
+						{o.existing.gaps.map((g) => <div class="ex-gap" style={`gap:${g.gap}px`}><h3>{g.t}</h3><p class="lh">{g.d}</p></div>)}
+					</div>
+					<figure class="ex-test">
+						<div class="ex-test-imgs">
+							<Image class="r12 f1" src={o.existing.imgs[0].src} alt={o.existing.imgs[0].alt} widths={[240, 480, 720]} sizes="(max-width: 809.98px) 40vw, 15vw" />
+							<Image class="r12 f158" src={o.existing.imgs[1].src} alt={o.existing.imgs[1].alt} widths={[400, 800, 1140]} sizes="(max-width: 809.98px) 60vw, 25vw" />
+						</div>
+						<figcaption class="cap">{o.existing.caption}</figcaption>
+					</figure>
+				</div>
+			</div>
+		</section>
+
+		<!-- 7 · desk research -->
+		<section class="sec">
+			<div class="desk">
+				<div class="w90"><span class="pill-dark lh">{o.desk.label}</span></div>
+				<div class="desk-grid">
+					{o.desk.items.map((d) => <figure><Image class="r1" src={d.src} alt={d.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 42vw" /><figcaption class="cap">{d.cap}</figcaption></figure>)}
+				</div>
+			</div>
+		</section>
+
+		<!-- 8 · user research -->
+		<section class="sec ur-sec" id="photoscroll">
+			<div class="ur">
+				<div class="ur-head">
+					<span class="pill-dark lh">{o.research.label}</span>
+					<div class="row-end"><p class="ur-body"><Rich segs={o.research.body} /></p></div>
+				</div>
+				<div class="ur-grid">
+					<div class="ur-goals">
+						<span class="pill-line small lh">{o.research.goalsLabel}</span>
+						<div class="goals lh">
+							{o.research.goals.map((g, i) => <>{i > 0 && <p class="blank" aria-hidden="true"></p>}<ol start={i + 1}><li><Rich segs={g} /></li></ol></>)}
+						</div>
+					</div>
+					<div class="ur-users">
+						<span class="pill-line small lh">{o.research.usersLabel}</span>
+						<ul class="stats">
+							{o.research.stats.map((s) => <li><div style={`width:${s.w}px`}><span class="stat-n">{s.n}</span><span class="stat-l lh">{s.l}</span></div></li>)}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 9 · research photos (Framer component userscroll_trig) -->
+		<section class="photos-sec">
+			<div class="photos-in">
+				<div class="photos">
+					<div class="photos-grid">
+						{o.research.photos.map((p) => <figure><Image class="r6" src={p.src} alt={p.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 47vw" /><figcaption>{p.cap}</figcaption></figure>)}
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 10 · affinity mapping -->
+		<section class="sec">
+			<div class="af">
+				<div class="af-head">
+					<span class="pill-dark lh af-pill">{o.affinity.label}</span>
+					<p class="af-body"><Rich segs={o.affinity.body} /></p>
+				</div>
+				<div class="af-key">
+					<h2>{o.affinity.keyLabel}</h2>
+					<ul class="af-cards">
+						{o.affinity.cards.map((c) => (
+							<li>
+								<div class="af-quote lh">{c.quote.map((q) => <p>{q || <br />}</p>)}</div>
+								<div class="af-title"><h3>{c.title[0]}<br />{c.title[1].split("/").map((s, k) => (k ? <>/<wbr />{s}</> : s))}</h3></div>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</section>
+
+		<!-- 11 · affinity map -->
+		<section class="sec afb-sec">
+			<div class="afb">
+				<figure class="fig"><Image src={o.affinity.map.src} alt={o.affinity.map.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" /><figcaption class="cap tiny">{o.affinity.mapCaption}</figcaption></figure>
+				<div class="row-end"><p class="afb-text"><Rich segs={o.affinity.bridge} /></p></div>
+			</div>
+		</section>
+
+		<!-- 12 · problem statement -->
+		<section class="sec">
+			<div class="ps">
+				<span class="pill-dark sm lh">{o.statement.label}</span>
+				<div class="ps-text"><p><Rich segs={o.statement.body} /></p></div>
+			</div>
+		</section>
+
+		<!-- 13 · user journey -->
+		<section class="sec uj-sec">
+			<div class="uj">
+				<div class="uj-row-wrap">
+					<div class="uj-row">
+						<div class="uj-labels">
+							<span class="pill-dark sm lh">{o.journey.label}</span>
+							<span class="pill-line sm lh desk-only">{o.journey.flowLabel}</span>
+							<p class="uj-text phone-only"><Rich segs={o.journey.body} /></p>
+						</div>
+						<div class="uj-flow">
+							<p class="uj-text desk-only"><Rich segs={o.journey.body} /></p>
+							<span class="pill-line sm lh phone-only">{o.journey.flowLabel}</span>
+							<div class="uj-steps">
+								<div class="uj-chain">
+									{o.journey.steps.map((s, i) => <span class="uj-step">{i < o.journey.steps.length - 1 ? <><span class="pill-dark xs lh">{s}</span><Fragment set:html={arrow(56)} /></> : <span class="pill-dark xs lh">{s}</span>}</span>)}
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<figure class="fig uj-map"><Image src={o.journey.map.src} alt={o.journey.map.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" /><figcaption class="cap tiny">{o.journey.caption}</figcaption></figure>
+			</div>
+		</section>
+
+		<!-- 14 · pain points -->
+		<section class="sec">
+			<div class="pp">
+				<div class="pp-head">
+					<span class="pill-dark sm lh">{o.pains.label}</span>
+					<p class="pp-body lh"><Rich segs={o.pains.body} /></p>
+				</div>
+				<div class="pp-grid">
+					{o.pains.items.map((p, i) => (
+						<div class="pp-item">
+							<ol start={i + 1}><li>{p.t}</li></ol>
+							<div class="pp-d"><p class="lh">{p.d}</p></div>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- 15 · mental model research -->
+		<section class="sec">
+			<div class="mm">
+				<div class="mm-top">
+					<div class="mm-label"><span class="pill-dark lh w285">{o.mental.label}</span></div>
+					<div class="mm-grid">
+						<div class="mm-c1">
+							<h2 class="lh">{o.mental.q}</h2>
+							<div class="mm-body lh">{o.mental.body.map((p, i) => <>{i > 0 && <p aria-hidden="true"><br /></p>}<p>{p}</p></>)}</div>
+						</div>
+						<div class="mm-c2">
+							<div class="mm-asked lh">
+								<p class="lead">{o.mental.askedLead}</p>
+								{o.mental.asked.map((q) => <><p aria-hidden="true"><br /></p><p class="q">{q}</p></>)}
+							</div>
+							<p class="mm-found">{o.mental.foundation}</p>
+						</div>
+					</div>
+				</div>
+				<div class="mm-find">
+					<h2 class="lh">{o.mental.findingsTitle}</h2>
+					<ul class="mm-pills">{o.mental.findings.map((f) => <li class="pill-line lh">{f}</li>)}</ul>
+				</div>
+			</div>
+		</section>
+
+		<!-- 16 · real-world journey map -->
+		<section class="sec">
+			<div class="mb">
+				<figure class="fig mb-fig"><Image class="ar-journey" src={o.mental.map.src} alt={o.mental.map.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" /><figcaption class="cap tiny">{o.mental.mapCaption}</figcaption></figure>
+				<div class="row-end mb-row"><p class="mb-text">{o.mental.bridge}</p></div>
+			</div>
+		</section>
+
+		<!-- 17 · conceptualization -->
+		<section class="sec start">
+			<div class="fit fit-concept"><p>{o.concept}</p></div>
+		</section>
+
+		<!-- 18 · information architecture -->
+		<section class="sec">
+			<div class="iac">
+				<div class="iac-row">
+					<span class="pill-dark lh">{o.ia.label}</span>
+					<div class="iac-text"><p class="lh"><Rich segs={o.ia.body} /></p></div>
+				</div>
+				<figure class="fig iac-fig"><Image class="r8" src={o.ia.img.src} alt={o.ia.img.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 90vw" /><figcaption class="cap tiny half">{o.ia.caption}</figcaption></figure>
+			</div>
+		</section>
+
+		<!-- 19 · wireframes -->
+		<section class="sec">
+			<div class="wf">
+				<div class="wf-head">
+					<span class="pill-dark lh">{o.wire.label}</span>
+					<p class="wf-text lh"><Rich segs={o.wire.body} /></p>
+				</div>
+				<figure class="fig wf-fig"><Image class="ar-wire" src={o.wire.img.src} alt={o.wire.img.alt} widths={wide} sizes="100vw" /><figcaption class="cap tiny half">{o.wire.caption}</figcaption></figure>
+			</div>
+		</section>
+
+		<!-- 20 · refined mobile app -->
+		<section class="sec start refined-sec">
+			<div class="fit fit-refined"><p>{o.refined}</p></div>
+		</section>
+
+		<!-- 21 · idea 1 -->
+		<section class="sec idea-sec i1-sec">
+			<div class="idea">
+				<div class="idea-head">
+					<span class="pill-line idea-pill lh">{o.idea1.label}</span>
+					<h2 class="idea-title lh">{o.idea1.title}</h2>
+				</div>
+				<div class="i1">
+					<div class="i1-stages">
+						<ol class="i1-li lh"><li>{o.idea1.first}</li></ol>
+						<div class="stages-wrap">
+							<div class="stages">
+								<span class="stage"><span class="pill-line stage-pill lh">{o.idea1.stages[0]}</span><Fragment set:html={arrow(125).replace('class="arrow"', 'class="arrow a125"')} /></span>
+								<span class="stage g9"><span class="pill-line stage-pill lh">{o.idea1.stages[1]}</span><Fragment set:html={arrow(60).replace('class="arrow"', 'class="arrow a60"')} /></span>
+								<span class="pill-line stage-pill lh">{o.idea1.stages[2]}</span>
+							</div>
+						</div>
+					</div>
+					<div class="i1-imgs">{o.idea1.imgs.map((i) => <Image src={i.src} alt={i.alt} widths={phone} sizes="(max-width: 809.98px) 30vw, 15vw" />)}</div>
+					<div class="i1-rest">{o.idea1.rest.map((t, i) => <ol class="i1-li lh" start={i + 2}><li>{t}</li></ol>)}</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 22 · idea 2 -->
+		<section class="sec idea-sec">
+			<div class="idea i2">
+				<div class="idea-head top">
+					<span class="pill-line idea-pill lh">{o.idea2.label}</span>
+					<h2 class="idea-title full lh">{o.idea2.title}</h2>
+				</div>
+				<div class="i2-grid">
+					{o.idea2.cards.map((c, k) => (
+						<div class="i-card">
+							<div class:list={["i-card-img", { pad10: k === 1 }]}><Image class:list={[{ "ar-goal": k === 1 }]} src={c.img.src} alt={c.img.alt} widths={phone} sizes="(max-width: 809.98px) 45vw, 12vw" /></div>
+							<div class="i-card-text g60">{c.items.map((it) => <ol class:list={["lh", { strong: it.strong, bm: bm(it.segs) }]} start={it.n}><li><Rich segs={it.segs} /></li></ol>)}</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- 23 · idea 3 -->
+		<section class="sec idea-sec">
+			<div class="idea">
+				<div class="idea-head top center">
+					<span class="pill-line idea-pill lh">{o.idea3.label}</span>
+					<div class="idea-title-wrap"><h2 class="idea-title w90 lh">{o.idea3.title}</h2></div>
+				</div>
+				<div class="i3-grid">
+					<div class="i-card">
+						<div class="i-card-img pad10"><Image src={o.idea3.bio.src} alt={o.idea3.bio.alt} widths={phone} sizes="(max-width: 809.98px) 45vw, 13vw" /></div>
+						<div class="i-card-text g32 dark">{o.idea3.bioItems.map((it) => <ol class:list={["lh", { bm: bm(it.segs) }]} start={it.n}><li><Rich segs={it.segs} /></li></ol>)}</div>
+					</div>
+					<div class="i-card">
+						<div class="i-card-img pad10"><Image src={o.idea3.must.src} alt={o.idea3.must.alt} widths={phone} sizes="(max-width: 809.98px) 45vw, 13vw" /></div>
+						<div class="i-card-text must dark"><ol class:list={["lh", { bm: bm(o.idea3.mustItem.segs) }]} start={o.idea3.mustItem.n}><li><Rich segs={o.idea3.mustItem.segs} /></li></ol></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 24 · idea 4 -->
+		<section class="i4-sec">
+			<div class="i4">
+				<div class="i4-text">
+					<div class="i4-pill"><span class="pill-line idea-pill lh">{o.idea4.label}</span></div>
+					<div class="i4-body">
+						<div class="i4-title-row"><h2 class="idea-title lh">{o.idea4.title}</h2></div>
+						<div class="i4-list">{o.idea4.items.map((it) => <ol class:list={["lh", { bm: bm(it.segs) }]} start={it.n}><li><Rich segs={it.segs} /></li></ol>)}</div>
+					</div>
+				</div>
+				<div class="i4-img">
+					<div class="i4-img-in"><Image src={o.idea4.img.src} alt={o.idea4.img.alt} widths={[345, 453]} sizes="345px" /></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 25 · idea 5 -->
+		<section class="i5-sec">
+			<div class="i5">
+				<div class="i5-in">
+					<div class="i5-img">
+						<div class="i5-img-in"><Image src={o.idea5.scroll.src} alt={o.idea5.scroll.alt} widths={[240, 480, 874]} sizes="(max-width: 809.98px) 60vw, 12vw" /></div>
+						<div class="i5-img-alt"><Image src={o.idea5.why.src} alt={o.idea5.why.alt} widths={[240, 480, 884]} sizes="40vw" /></div>
+					</div>
+					<div class="i5-body">
+						<div class="i5-pill"><span class="pill-line idea-pill lh">{o.idea5.label}</span></div>
+						<div class="i5-main">
+							<h2 class="idea-title lh">{o.idea5.title}</h2>
+							<div class="i5-list">{o.idea5.items.map((it) => <ol class:list={["lh", { grey: it.grey, bm: bm(it.segs) }]} start={it.n}><li><Rich segs={it.segs} /></li></ol>)}</div>
+							<div class="i5-why"><Image src={o.idea5.why.src} alt={o.idea5.why.alt} widths={[284, 568, 884]} sizes="20vw" /></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 26 · reflections -->
+		<section class="sec rf-sec">
+			<div class="rf">
+				<div class="rf-label"><span class="pill-dark lh w297">{o.reflections.label}</span></div>
+				<div class="rf-grid">{o.reflections.items.map((r) => <div><h2>{r.t}</h2><p class="lh">{r.d}</p></div>)}</div>
+			</div>
+		</section>
+
+		<NextProject top="#okcupid_hero" next={o.next} />
+	</main>
+</CaseLayout>
+
+<style>
+	/* Framer "okcupid" main: vertical stack, gap 120, padding 120 / 64. `clip` keeps the idea-4 sticky column working. */
+	.main {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+		padding: 120px 0 64px;
+		overflow: clip;
+		background: #fff;
+	}
+	.main > :global(*) {
+		align-self: stretch;
+	}
+	.main :global(img) {
+		width: 100%;
+		height: auto;
+	}
+	.main h1,
+	.main h2,
+	.main h3,
+	.main dl,
+	.main dd,
+	.main figure {
+		margin: 0;
+	}
+	.main h1,
+	.main h2,
+	.main h3 {
+		font-weight: 500;
+	}
+	.lh {
+		line-height: 134.91%;
+		letter-spacing: -0.02em;
+	}
+	@media (min-width: 810px) {
+		.phone-only {
+			display: none !important;
+		}
+	}
+
+	/* Framer section pattern: horizontal stack, centred, padding 60 12 24 */
+	.sec {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 60px 12px 24px;
+		overflow: clip;
+	}
+	.sec.start {
+		justify-content: flex-start;
+	}
+	.sec > * {
+		width: 100%;
+	}
+	.w90 {
+		width: 100%;
+		max-width: 90%;
+	}
+	.row-end {
+		width: 100%;
+		display: flex;
+		justify-content: flex-end;
+	}
+
+	/* pills (Framer "butn") */
+	.pill-dark,
+	.pill-line,
+	.pill-soft {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		flex: none;
+		border-radius: 48px;
+		white-space: nowrap;
+	}
+	.pill-dark {
+		padding: 8px 24px;
+		background: rgb(28, 28, 28);
+		font-size: 1.25rem;
+		color: rgb(238, 238, 238);
+	}
+	.pill-dark.sm {
+		font-size: 1rem;
+	}
+	.pill-dark.xs {
+		padding: 8px 16px;
+		font-size: 1rem;
+	}
+	.pill-line {
+		padding: 8px 24px;
+		box-shadow: inset 0 0 0 1px rgb(28, 28, 28); /* Framer strokes don't take layout space */
+		font-size: 24px;
+		color: rgb(28, 28, 28);
+	}
+	.pill-line.black {
+		box-shadow: inset 0 0 0 1px #000;
+	}
+	.pill-line.small {
+		padding: 8px 12px;
+		border-radius: 24px;
+		font-size: 1.25rem;
+	}
+	.pill-line.sm {
+		font-size: 1rem;
+	}
+	.pill-soft {
+		padding: 8px 16px;
+		box-shadow: inset 0 0 0 1px rgb(192, 192, 192);
+		font-size: 1.25rem;
+		font-weight: 500;
+		color: rgb(224, 0, 149);
+	}
+	.w285 {
+		width: 285px;
+	}
+	.w297 {
+		width: 297px;
+	}
+
+	.cap {
+		font-style: italic;
+		color: rgb(17, 17, 17);
+		text-align: center;
+	}
+	.fig {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+	}
+	.fig .half {
+		width: 100%;
+		max-width: 50%;
+	}
+	.r1 {
+		border-radius: 1px;
+	}
+	.r6 {
+		border-radius: 6px;
+	}
+	.r8 {
+		border-radius: 8px;
+	}
+	.r12 {
+		border-radius: 12px;
+	}
+
+	/* Framer numbered lists: each item is its own <ol> with its own start number */
+	.main ol {
+		margin: 0;
+		padding-left: 1.4em;
+	}
+	.main ol.bm li::marker {
+		font-weight: 700;
+	}
+
+	/* auto-fit headings: Framer scales the text to fill its box exactly (SVG viewBox); cqw does the same */
+	.fit {
+		container-type: inline-size;
+		padding: 10px;
+	}
+	.fit p {
+		font-weight: 300;
+		font-style: italic;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+
+	/* 1 · hero */
+	.hero-in {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 24px;
+		padding-top: 32px;
+	}
+	.hero-text {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 13px;
+		padding: 0 64px;
+	}
+	.hero-label {
+		font-weight: 500;
+		color: rgb(78, 78, 78);
+	}
+	.hero-main {
+		display: flex;
+		flex-direction: column;
+		gap: 56px;
+	}
+	.hero-title {
+		width: 90%;
+		font-size: 5rem;
+		color: rgb(17, 17, 17);
+	}
+	.hero-body {
+		max-width: min(50%, var(--text-max, 720px));
+		font-size: 1.25rem;
+		line-height: 130%;
+		letter-spacing: -0.02em;
+		color: var(--grey-600);
+	}
+	.phones-wrap {
+		width: 100%;
+		display: flex;
+		justify-content: center;
+		padding: 0 32px;
+	}
+	.phones {
+		width: 100%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 80px;
+		padding: 64px 32px 32px;
+		background: #fff;
+	}
+	.phones > :global(img) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	/* 2 · team + timeline */
+	.tl {
+		max-width: 80%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 80px;
+	}
+	.meta {
+		width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		row-gap: 24px;
+	}
+	.meta-item {
+		display: flex;
+		gap: 10px;
+	}
+	.meta-item.mentor {
+		width: 195px;
+		justify-content: center;
+	}
+	.meta dt {
+		font-weight: 700;
+		color: var(--grey-600);
+	}
+	.meta dd {
+		display: flex;
+		flex-direction: column;
+		color: rgb(28, 28, 28);
+	}
+	.tl-chart {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 32px;
+	}
+	.tl-pills {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.tl-pills .pill-line {
+		font-weight: 500;
+	}
+
+	/* 3 · problem + outcome */
+	.ov {
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 160px;
+	}
+	.ov-problem {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+	.ov-label {
+		flex: none;
+		font-size: 1.25rem;
+		font-weight: 700;
+		color: rgb(78, 78, 78);
+	}
+	.ov-label.big {
+		font-size: 24px;
+	}
+	.ov-text {
+		width: 60%;
+		max-width: min(70%, var(--text-max, 720px));
+		font-size: 2rem;
+		font-weight: 500;
+		color: rgb(17, 17, 17);
+	}
+	.ov-out {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 120px;
+	}
+	.ov-out-text {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.ov-imgs {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 56px;
+	}
+	.ov-imgs > :global(img) {
+		flex: none;
+		width: 20%;
+	}
+
+	/* 4 · discovery */
+	.disc {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+	.disc-intro {
+		width: 100%;
+		display: flex;
+		justify-content: flex-end;
+		padding: 10px;
+	}
+	.disc-intro p {
+		width: 100%;
+		max-width: min(40%, var(--text-max, 720px));
+		font-size: 24px;
+		font-weight: 300;
+		font-style: italic;
+		color: var(--black-900);
+	}
+	.fit-discovery {
+		width: 70%;
+		max-width: 80%;
+	}
+	.fit-discovery p {
+		font-size: 24.889cqw;
+		color: var(--grey-600);
+	}
+
+	/* 5 · approach */
+	.ap-sec {
+		padding: 120px 12px;
+	}
+	.ap {
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 108px;
+	}
+	.ap-label {
+		font-weight: 500;
+		color: rgb(59, 58, 58);
+		white-space: pre;
+	}
+	.ap-steps {
+		width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 64px 12px;
+	}
+	.ap-step {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 56px;
+	}
+	.ap-d {
+		width: 300px;
+		font-weight: 500;
+		color: rgb(78, 78, 78);
+	}
+
+	/* 6 · existing user flow */
+	.ex-sec {
+		padding: 120px 12px 60px;
+	}
+	.ex {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+	}
+	.ex-head {
+		width: 100%;
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 70px;
+	}
+	.ex-lead-row {
+		width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 32px;
+	}
+	.ex-lead {
+		width: 40%;
+		font-size: 2rem;
+		color: rgb(17, 17, 17);
+	}
+	.ex-body-wrap {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		justify-content: flex-end;
+	}
+	.ex-body {
+		width: 100%;
+		max-width: min(90%, var(--text-max, 720px));
+		font-size: 1.5rem;
+		color: var(--grey-600);
+	}
+	.ex-row {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.ex-gaps {
+		flex: none;
+		width: 45%;
+		display: flex;
+		flex-direction: column;
+		gap: 64px;
+		padding: 0 16px;
+	}
+	.ex-gap {
+		display: flex;
+		flex-direction: column;
+	}
+	.ex-gap h3 {
+		font-size: 2rem;
+		color: rgb(224, 0, 149);
+	}
+	.ex-gap p {
+		font-size: 1.25rem;
+		color: rgb(76, 76, 76);
+	}
+	.ex-test {
+		flex: 1 1 0;
+		min-width: 0;
+		align-self: stretch;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 12px;
+		padding: 0 16px;
+	}
+	.ex-test-imgs {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		gap: 20px;
+	}
+	.ex-test-imgs > :global(.f1) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.ex-test-imgs > :global(.f158) {
+		flex: 1.58 1 0;
+		min-width: 0;
+	}
+
+	/* 7 · desk research */
+	.desk {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 77px;
+	}
+	.desk-grid {
+		width: 100%;
+		max-width: 85%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 12px;
+	}
+	.desk-grid figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	/* 8 · user research */
+	.ur {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+	}
+	.ur-head {
+		width: 100%;
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 42px;
+	}
+	.ur-body {
+		width: 60%;
+		font-size: 1.7rem;
+		color: var(--black-900);
+	}
+	.ur-grid {
+		width: 100%;
+		max-width: 80%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		column-gap: 32px;
+	}
+	.ur-goals,
+	.ur-users {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 42px;
+	}
+	.ur-users {
+		gap: 52px;
+	}
+	.goals {
+		width: 100%;
+		padding: 10px;
+		font-size: 1.25rem;
+		color: var(--grey-600);
+	}
+	.goals .blank {
+		height: 1.3491em;
+	}
+	.goals :global(strong) {
+		font-weight: 700;
+	}
+	.stats {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 64px;
+	}
+	.stats li {
+		height: 129px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 8px 24px;
+		border-radius: 20px;
+		box-shadow: inset 0 0 0 1px rgb(192, 192, 192);
+	}
+	.stats li > div {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.stat-n {
+		font-size: 42px;
+		font-weight: 500;
+		line-height: 1.2;
+		color: rgb(224, 0, 149);
+	}
+	.stat-l {
+		font-weight: 500;
+		color: rgb(112, 112, 112);
+	}
+
+	/* 9 · research photos — Framer's component is a fixed 1440px frame on desktop, centred (and clipped) */
+	.photos-sec {
+		display: flex;
+		padding: 12px;
+		overflow: clip;
+	}
+	.photos-in {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		overflow: clip;
+	}
+	.photos {
+		flex: none;
+		width: 1440px;
+		padding-top: 120px;
+	}
+	.photos-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 42px;
+		padding: 24px;
+	}
+	.photos-grid figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+	}
+	.photos-grid figcaption {
+		font-size: 1.25rem;
+	}
+
+	/* 10 · affinity */
+	.af {
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 108px;
+	}
+	.af-head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 47px;
+	}
+	.af-body {
+		max-width: min(50%, var(--text-max, 720px));
+		font-size: 1.7rem;
+		color: var(--black-900);
+	}
+	.af-key {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 33px;
+	}
+	.af-key h2 {
+		font-size: 24px;
+		color: var(--black-900);
+	}
+	.af-cards {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 32px 12px;
+	}
+	.af-cards li {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: flex-start;
+		padding: 32px 24px;
+		border-radius: 35px;
+		box-shadow: inset 0 0 0 1px rgb(159, 159, 159);
+		background: #fff;
+	}
+	.af-quote {
+		width: 100%;
+		font-size: 24px;
+		font-style: italic;
+		color: rgb(224, 0, 149);
+	}
+	.af-title {
+		width: 100%;
+		padding-top: 24px;
+	}
+	/* At tablet widths the cards get narrower than "Onboarding": Framer breaks mid-word ("Onboardi/ng");
+	   we hyphenate instead (and break after the slash) so the titles stay inside the card */
+	.af-title h3 {
+		font-size: 2.5rem;
+		color: var(--black-900);
+		hyphens: manual;
+	}
+
+	/* 11 · affinity map */
+	.afb-sec {
+		padding: 120px 12px;
+	}
+	.afb {
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 94px;
+	}
+	/* perf: the map's final size is the full column; without this the lazy <img> is shrink-wrapped until it loads,
+	   then grows ~230px and shoves the rest of the page down mid-scroll */
+	.afb .fig,
+	.afb .fig > :global(img) {
+		width: 100%;
+	}
+	.afb-text {
+		width: 100%;
+		max-width: min(50%, var(--text-max, 720px));
+		font-size: 1.25rem;
+		font-style: italic;
+		color: rgb(17, 17, 17);
+	}
+
+	/* 12 · problem statement */
+	.ps {
+		max-width: 90%;
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+	.ps .pill-dark {
+		border-radius: 69px;
+	}
+	.ps-text {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: min(60%, var(--text-max, 720px));
+	}
+	.ps-text p {
+		font-size: 2rem;
+		color: rgb(17, 17, 17);
+	}
+
+	/* 13 · user journey */
+	.uj {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+	}
+	.uj-row-wrap {
+		width: 100%;
+		display: flex;
+		justify-content: center;
+	}
+	.uj-row {
+		width: 90%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.uj-labels {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+	}
+	.uj-flow {
+		flex: none;
+		width: 60%;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 10px;
+	}
+	.uj-text {
+		font-size: 1.5rem;
+		color: rgb(17, 17, 17);
+	}
+	.uj-steps {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 24px 245px;
+	}
+	.uj-chain,
+	.uj-step {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.uj-map {
+		width: 100%;
+		max-width: 90%;
+	}
+	.arrow {
+		flex: none;
+		display: block;
+	}
+
+	/* 14 · pain points */
+	.pp {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 164px;
+	}
+	.pp-head {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+	}
+	.pp-head .pill-dark {
+		border-radius: 69px;
+	}
+	.pp-body {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: min(50%, var(--text-max, 720px));
+		font-size: 1.7rem;
+		color: var(--black-900);
+	}
+	.pp-grid {
+		width: 100%;
+		max-width: 80%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 60px 120px;
+	}
+	.pp-item {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.pp-item ol {
+		width: 100%;
+		font-size: 32px;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--black-900);
+	}
+	.pp-d {
+		width: 100%;
+		display: flex;
+		padding: 24px 0 0 48px;
+	}
+	.pp-d p {
+		width: 80%;
+		font-size: 1.2rem;
+		color: var(--grey-600);
+	}
+
+	/* 15 · mental model */
+	.mm {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 180px;
+	}
+	.mm-top,
+	.mm-find {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.mm-top {
+		gap: 69px;
+	}
+	.mm-find {
+		gap: 85px;
+	}
+	.mm-label {
+		width: 100%;
+		max-width: 90%;
+		padding: 10px;
+	}
+	.mm-label .pill-dark {
+		border-radius: 69px;
+	}
+	.mm-grid {
+		width: 100%;
+		max-width: 80%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 63px;
+	}
+	.mm-c1,
+	.mm-c2 {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 12px;
+	}
+	.mm-c1 {
+		justify-content: flex-start;
+		gap: 120px;
+	}
+	.mm-c2 {
+		justify-content: space-between;
+	}
+	.mm-c1 h2 {
+		width: 100%;
+		font-size: 42px;
+		color: rgb(224, 0, 149);
+	}
+	.mm-body {
+		align-self: flex-start;
+		width: 80%;
+		font-weight: 500;
+		color: var(--grey-600);
+	}
+	.mm-asked {
+		width: 100%;
+		font-size: 24px;
+	}
+	.mm-asked .lead {
+		font-weight: 300;
+		color: var(--grey-600);
+	}
+	.mm-asked .q {
+		font-weight: 500;
+		color: rgb(17, 17, 17);
+	}
+	.mm-found {
+		width: 100%;
+		font-size: 1.5rem;
+		font-style: italic;
+		color: var(--black-900);
+	}
+	.mm-find h2 {
+		width: 100%;
+		max-width: 70%;
+		font-size: 42px;
+		color: rgb(71, 71, 71);
+		text-align: center;
+	}
+	.mm-pills {
+		width: 100%;
+		max-width: 70%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 40px;
+	}
+
+	/* 16 · real-world journey */
+	.mb {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 120px;
+	}
+	.mb-fig {
+		width: 100%;
+		max-width: 90%;
+		gap: 21px;
+	}
+	.main :global(.ar-journey) {
+		aspect-ratio: 2276 / 764;
+		object-fit: cover;
+	}
+	.mb-row {
+		max-width: 80%;
+	}
+	.mb-text {
+		width: 100%;
+		max-width: min(40%, var(--text-max, 720px));
+		font-size: 24px;
+		font-style: italic;
+		letter-spacing: -0.02em;
+		color: rgba(18, 18, 18, 0.93);
+	}
+
+	/* 17 / 20 · auto-fit section titles */
+	.fit-concept,
+	.fit-refined {
+		width: 100%;
+		max-width: 80%;
+	}
+	.fit-concept p {
+		font-size: 13.327cqw;
+		color: rgb(64, 64, 64);
+	}
+	.fit-refined p {
+		font-size: 12.054cqw;
+		color: rgb(64, 64, 64);
+	}
+
+	/* 18 · information architecture */
+	.iac {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 56px;
+		overflow: clip;
+	}
+	.iac-row {
+		width: 100%;
+		max-width: 90%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 20px;
+	}
+	.iac-row .pill-dark,
+	.wf-head .pill-dark,
+	.rf .pill-dark {
+		border-radius: 69px;
+	}
+	.iac-text {
+		width: 50%;
+		max-width: min(60%, var(--text-max, 720px));
+	}
+	.iac-text p,
+	.wf-text {
+		font-size: 2rem;
+		color: rgb(71, 71, 71);
+	}
+	.iac-fig {
+		width: 100%;
+		max-width: 90%;
+	}
+
+	/* 19 · wireframes */
+	.wf {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 42px;
+	}
+	.wf-head {
+		width: 100%;
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 58px;
+	}
+	.wf-text {
+		width: 60%;
+	}
+	.wf-fig {
+		width: 100%;
+		gap: 7px;
+	}
+	.main :global(.ar-wire) {
+		aspect-ratio: 2241 / 972;
+		object-fit: cover;
+	}
+
+	/* 21–23 · ideas */
+	.idea {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 96px;
+	}
+	.idea-head {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		align-items: center;
+		gap: 56px;
+	}
+	.idea-head.top {
+		align-items: flex-start;
+	}
+	.idea-head.center {
+		justify-content: center;
+	}
+	.idea-pill {
+		padding: 8px 16px;
+		font-size: 1.2rem;
+	}
+	.idea-title {
+		flex: 1 1 0;
+		min-width: 0;
+		font-size: 2.5rem;
+		color: rgb(224, 0, 149);
+	}
+	.idea-title-wrap {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.idea-title.w90 {
+		width: 90%;
+	}
+	.i1 {
+		width: 100%;
+		max-width: 60%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 31px;
+	}
+	.i1-stages {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.i1-li {
+		width: 100%;
+		font-size: 32px;
+		font-weight: 500;
+		color: rgb(71, 71, 71);
+	}
+	.stages-wrap {
+		display: flex;
+		padding-left: 32px;
+	}
+	.stages {
+		flex: 1 1 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+	}
+	.stage {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.stage.g9 {
+		gap: 9px;
+	}
+	.i1-imgs {
+		width: 90%;
+		display: flex;
+		align-items: center;
+		gap: 91px;
+	}
+	.i1-imgs > :global(img) {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+	.i1-rest {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 15px;
+	}
+
+	.i2-grid,
+	.i3-grid {
+		width: 100%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+	}
+	.i2-grid {
+		max-width: 70%;
+		gap: 80px 42px;
+	}
+	.i3-grid {
+		max-width: 80%;
+		gap: 83px;
+	}
+	.i-card {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 12px;
+	}
+	.i-card-img {
+		flex: none;
+		width: 45%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+	.i-card-img.pad10 {
+		justify-content: flex-start;
+		padding: 10px;
+	}
+	.main :global(.ar-goal) {
+		aspect-ratio: 1310 / 2710;
+		object-fit: cover;
+	}
+	.i-card-text {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		font-size: 1.25rem;
+		color: var(--grey-600);
+	}
+	.i-card-text.g60 {
+		gap: 60px;
+	}
+	.i-card-text.g32 {
+		gap: 32px;
+	}
+	.i-card-text.dark {
+		color: var(--black-900);
+	}
+	.i-card-text .strong {
+		font-size: 1.3rem;
+		font-weight: 700;
+		color: var(--black-900);
+	}
+	/* "Pick your Must-Haves" sits 120px down in a box as tall as the image */
+	.i-card-text.must {
+		align-self: stretch;
+		flex-direction: row;
+		justify-content: center;
+		align-items: flex-start;
+		padding: 120px 10px 10px;
+	}
+	.i-card-text.must ol {
+		flex: 1 1 0;
+	}
+
+	/* 24 · idea 4 (right column sticks like Framer's) */
+	.i4-sec {
+		display: flex;
+		justify-content: center;
+		align-items: flex-start;
+		padding: 0 12px;
+	}
+	.i4 {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		align-items: flex-start;
+		gap: 24px;
+	}
+	.i4-text {
+		flex: 1.5 1 0;
+		min-width: 0;
+		display: flex;
+		align-items: flex-start;
+		gap: 56px;
+		padding-top: 120px;
+	}
+	.i4-pill {
+		flex: none;
+		padding-top: 8px;
+	}
+	.i4-body {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-start;
+		gap: 120px;
+	}
+	.i4-title-row {
+		width: 100%;
+		display: flex;
+		gap: 53px;
+	}
+	.i4-list {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		font-size: 1.6rem;
+		color: var(--black-900);
+	}
+	.i4-img {
+		flex: 1 1 0;
+		min-width: 0;
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		padding-top: 96px;
+		overflow: clip;
+	}
+	.i4-img-in {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		overflow: clip;
+	}
+	.main .i4-img-in :global(img) {
+		flex: none;
+		width: 345.143px;
+		height: 1302.857px;
+		object-fit: cover;
+	}
+
+	/* 25 · idea 5 */
+	.i5-sec {
+		display: flex;
+		justify-content: center;
+		padding: 0 12px 56px;
+		overflow: clip;
+	}
+	.i5 {
+		width: 100%;
+		max-width: 80%;
+		display: flex;
+		align-items: flex-start;
+		gap: 36px;
+	}
+	.i5-in {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		align-items: flex-start;
+		gap: 31px;
+	}
+	.i5-img {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: 35%;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+	}
+	.i5-img-in {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: 65%;
+		display: flex;
+		justify-content: center;
+	}
+	.main .i5-img-in :global(img) {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: 65%;
+	}
+	.i5-img-alt {
+		display: none;
+	}
+	.i5-body {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		align-items: flex-start;
+		gap: 56px;
+	}
+	.i5-pill {
+		flex: none;
+	}
+	.i5-main {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 64px;
+	}
+	.i5-main .idea-title {
+		flex: none;
+		width: 100%;
+	}
+	.i5-list {
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		font-size: 1.5rem;
+		color: var(--black-900);
+	}
+	.i5-list .grey {
+		color: rgb(71, 71, 71);
+	}
+	/* Framer: the image is 0.5fr alone in its row, i.e. half the row */
+	.i5-why {
+		width: 100%;
+		display: flex;
+	}
+	.i5-why > :global(img) {
+		flex: 0.5 1 0;
+		min-width: 0;
+	}
+
+	/* 26 · reflections */
+	.rf-sec {
+		padding: 24px 12px 160px;
+	}
+	.rf {
+		max-width: 90%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 32px;
+	}
+	.rf-label {
+		padding: 10px;
+	}
+	.rf-label .pill-dark {
+		font-size: 24px;
+	}
+	.rf-grid {
+		width: 100%;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 1fr;
+		gap: 80px;
+	}
+	.rf-grid > div {
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+	.rf-grid h2 {
+		font-size: 32px;
+		color: rgb(224, 0, 149);
+	}
+	.rf-grid p {
+		font-size: 24px;
+		color: rgb(115, 115, 115); /* a11y: was rgb(139), 3.4:1 → 4.7:1 */
+	}
+
+	/* Desktop 2 (≥1600) */
+	@media (min-width: 1600px) {
+		.main {
+			padding-top: 80px;
+		}
+		.hero-in {
+			gap: 32px;
+		}
+		.ap-steps {
+			justify-content: space-between;
+			gap: 64px 24px;
+		}
+		.pill-soft {
+			font-size: 2rem;
+		}
+		.ap-d {
+			font-size: 1.2rem;
+		}
+		.photos-in {
+			align-items: center;
+		}
+		.uj-labels {
+			align-self: stretch;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 0;
+		}
+		.uj-labels .pill-dark,
+		.uj-labels .pill-line {
+			padding: 8px 16px;
+		}
+		.uj-flow {
+			justify-content: flex-start;
+			align-items: center;
+			gap: 99px;
+		}
+		.uj-steps {
+			gap: 24px 12px;
+		}
+		.stages {
+			gap: 12px 65px;
+		}
+		.i1-imgs {
+			width: 95%;
+		}
+		.i2 .idea-pill {
+			padding: 8px 12px;
+		}
+	}
+
+	/* Tablet (810–1439) — hero phones use wire1's "tablet" variant */
+	@media (max-width: 1439.98px) {
+		.phones {
+			gap: 12px;
+			padding: 24px;
+		}
+		.ex-lead-row {
+			flex-direction: column;
+		}
+		.ex-body-wrap {
+			flex: none;
+			width: 100%;
+			justify-content: flex-start;
+		}
+		.photos {
+			flex: 1 1 0;
+			width: auto;
+			min-width: 0;
+		}
+	}
+
+	/* Phone (<810) — every value from Framer's Phone-breakpoint overrides */
+	@media (max-width: 809.98px) {
+		.desk-only {
+			display: none !important;
+		}
+		.main {
+			gap: 64px;
+			padding: 64px 0;
+		}
+		.hero-text {
+			padding: 0 12px;
+		}
+		.hero-main {
+			gap: 24px;
+		}
+		.hero-title {
+			width: 100%;
+			font-size: 2rem;
+		}
+		.hero-body {
+			max-width: none;
+		}
+		.phones-wrap {
+			padding: 0;
+		}
+		.phones {
+			padding: 12px;
+		}
+
+		.tl {
+			max-width: none;
+		}
+		.meta {
+			flex-direction: column;
+			gap: 24px;
+		}
+		.meta-item,
+		.meta-item.mentor {
+			width: 100%;
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+		.tl-pills .pill-line {
+			padding: 8px;
+			font-size: 0.7rem;
+		}
+
+		.ov-sec {
+			padding: 24px;
+		}
+		.ov {
+			max-width: none;
+		}
+		.ov-problem {
+			flex-direction: column;
+		}
+		.ov-text {
+			width: 100%;
+			max-width: none;
+			font-size: 1rem;
+		}
+		.ov-out {
+			gap: 64px;
+		}
+		.ov-imgs {
+			gap: 12px;
+		}
+
+		.disc-sec {
+			padding: 12px;
+		}
+		.disc-intro p {
+			max-width: min(100%, var(--text-max, 720px));
+			font-size: 0.8rem;
+		}
+		.fit-discovery {
+			width: 80%;
+		}
+
+		.ap-sec {
+			padding: 64px 12px;
+		}
+		.ap {
+			gap: 96px;
+		}
+		.pill-soft {
+			font-size: 1rem;
+		}
+		.ap-d {
+			font-size: 0.8rem;
+		}
+
+		.ex-head {
+			max-width: none;
+		}
+		.ex-head .pill-dark {
+			font-size: 1rem;
+		}
+		.ex-lead {
+			width: 100%;
+			font-size: 1.5rem;
+		}
+		.ex-body {
+			max-width: none;
+			font-size: 1.25rem;
+		}
+		.ex-row {
+			max-width: none;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 73px;
+		}
+		.ex-gaps {
+			width: 100%;
+		}
+		.ex-test {
+			align-self: auto;
+			width: 100%;
+			flex: none;
+		}
+
+		.desk .pill-dark,
+		.ur-head .pill-dark {
+			font-size: 1rem;
+		}
+		.desk-grid {
+			max-width: none;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+
+		.ur-sec {
+			padding: 60px 12px;
+		}
+		.ur {
+			gap: 64px;
+		}
+		.ur-body {
+			width: 100%;
+			font-size: 1.25rem;
+		}
+		.ur-grid {
+			max-width: none;
+			grid-template-columns: minmax(0, 1fr);
+			grid-auto-rows: auto;
+			gap: 64px 32px;
+		}
+		/* Framer's phone breakpoint puts the Users stats above the research goals */
+		.ur-users {
+			order: -1;
+		}
+		.pill-line.small {
+			font-size: 1rem;
+		}
+		.stats {
+			gap: 24px;
+		}
+		.stats li {
+			height: auto;
+		}
+		.stat-n {
+			font-size: 1.5rem;
+		}
+
+		.photos-grid {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 12px;
+		}
+
+		.af-pill {
+			font-size: 0.8rem;
+		}
+		.af-body {
+			max-width: none;
+			font-size: 1.2rem;
+		}
+		.af-cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.af-quote {
+			font-size: 16px;
+		}
+		.af-title h3 {
+			font-size: 1.8rem;
+		}
+
+		.afb-sec {
+			padding: 32px 12px 64px;
+		}
+		.afb {
+			max-width: none;
+		}
+		.cap.tiny {
+			font-size: 0.5rem;
+		}
+		.afb-text {
+			max-width: none;
+			font-size: 1rem;
+		}
+
+		.ps {
+			max-width: none;
+			flex-direction: column;
+			gap: 32px;
+		}
+		.ps .pill-dark,
+		.uj-labels .pill-dark {
+			font-size: 0.8rem;
+		}
+		.ps-text {
+			flex: none;
+			width: 100%;
+			max-width: none;
+		}
+		.ps-text p {
+			font-size: 1.5rem;
+		}
+
+		.uj-sec {
+			padding: 60px 24px 24px;
+		}
+		.uj-row {
+			width: 100%;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 65px;
+		}
+		.uj-labels {
+			width: 100%;
+			align-items: flex-start;
+		}
+		.uj-flow {
+			width: 100%;
+		}
+		.uj-steps,
+		.uj-chain {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.uj-map {
+			max-width: none;
+		}
+
+		.pp-head {
+			max-width: none;
+			flex-direction: column;
+			gap: 32px;
+		}
+		.pp-body {
+			flex: none;
+			width: 100%;
+			max-width: none;
+			font-size: 1.2rem;
+		}
+		.pp-grid {
+			max-width: none;
+			padding: 12px;
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.pp-item ol {
+			font-size: 1.25rem;
+		}
+		.pp-d p {
+			font-size: 1rem;
+		}
+
+		/* rows stay equal height on phone (Framer keeps "auto" rows here) */
+		.mm-grid {
+			max-width: none;
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.mm-c1 {
+			gap: 32px;
+		}
+		.mm-c1 h2,
+		.mm-find h2 {
+			font-size: 2rem;
+		}
+		.mm-body {
+			width: 100%;
+		}
+		.mm-c2 {
+			justify-content: flex-start;
+			gap: 24px;
+		}
+		.mm-find h2,
+		.mm-pills {
+			max-width: none;
+		}
+		.mm-pills {
+			justify-content: flex-start;
+		}
+		.mm-pills .pill-line {
+			font-size: 1rem;
+		}
+
+		.mb-fig,
+		.mb-row {
+			max-width: none;
+		}
+		.mb-text {
+			max-width: none;
+			font-size: 1rem;
+		}
+
+		.fit-concept,
+		.fit-refined {
+			max-width: 90%;
+		}
+		.refined-sec,
+		.i1-sec {
+			padding: 24px 12px;
+		}
+
+		.iac-row {
+			max-width: none;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.iac-row .pill-dark,
+		.wf-head .pill-dark {
+			font-size: 1rem;
+		}
+		.iac-text {
+			width: 100%;
+			max-width: none;
+		}
+		.iac-text p,
+		.wf-text {
+			font-size: 1.8rem;
+		}
+		.iac-fig {
+			max-width: none;
+		}
+		.wf-text {
+			width: 100%;
+		}
+
+		.idea-head {
+			max-width: none;
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.idea-head .idea-title,
+		.idea-title-wrap {
+			flex: none;
+			width: 100%;
+		}
+		.idea-pill {
+			font-size: 1rem;
+		}
+		.idea-title {
+			font-size: 1.5rem;
+		}
+		.i1 {
+			max-width: none;
+		}
+		.i1-li {
+			font-size: 1rem;
+		}
+		.stages-wrap {
+			flex-direction: column;
+			padding-left: 0;
+		}
+		.stages {
+			gap: 24px 12px;
+		}
+		.stage-pill {
+			padding: 8px 12px;
+			font-size: 1rem;
+		}
+		.stages :global(.a125) {
+			width: 64px;
+			height: 8px;
+		}
+		.stages :global(.a60) {
+			width: 37px;
+			height: 8px;
+		}
+		.i1-imgs {
+			gap: 24px;
+		}
+
+		.i2 {
+			gap: 32px;
+		}
+		.i2-grid,
+		.i3-grid {
+			max-width: none;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 42px;
+		}
+		.i-card {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		/* idea-3 cards hug their content on phone (rows still equal height) */
+		.i3-grid .i-card {
+			align-self: start;
+		}
+		.i2 .i-card-img.pad10 {
+			padding: 0;
+		}
+		.i-card-text.must {
+			align-self: auto;
+			width: 100%;
+			padding: 12px;
+		}
+
+		.i4-sec {
+			flex-direction: column;
+			padding: 12px;
+		}
+		.i4 {
+			max-width: none;
+			flex-direction: column;
+			gap: 32px;
+		}
+		.i4-text {
+			width: 100%;
+			gap: 32px;
+		}
+		.i4-title-row {
+			flex-direction: column;
+		}
+		.i4-list {
+			max-width: none;
+			gap: 24px;
+		}
+		.i4-img {
+			width: 100%;
+		}
+
+		.i5 {
+			max-width: none;
+			flex-direction: column;
+		}
+		.i5-in,
+		.i5-body {
+			flex-direction: column;
+			width: 100%;
+		}
+		/* Framer's phone breakpoint puts the text before the images */
+		.i5-img {
+			order: 1;
+			max-width: none;
+			width: 100%;
+			align-items: flex-start;
+		}
+		.main .i5-img-in :global(img) {
+			max-width: none;
+		}
+		.i5-img-alt {
+			display: block;
+			flex: 1 1 0;
+			min-width: 0;
+		}
+		.i5-why {
+			display: none;
+		}
+
+		.rf {
+			max-width: none;
+		}
+		.rf-label .pill-dark {
+			font-size: 1rem;
+		}
+		.rf-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.rf-grid h2 {
+			font-size: 1.25rem;
+		}
+		.rf-grid p {
+			font-size: 1.2rem;
+		}
+	}
+</style>

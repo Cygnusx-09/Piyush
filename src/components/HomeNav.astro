@@ -1,0 +1,473 @@
+---
+// Site nav, every page but 404. From Figma 370:6, then Piyush's icon version (2026-12-16): a glass bar of icons.
+// A glass pill (icon + word) rests on the page you are on, travels to whatever you hover or Tab to, and returns.
+// While it is away, a dot marks the page you are on.
+// Motion: src/scripts/nav-pill.ts. Glass: src/scripts/nav-glass.tsx. Pinned; on Home the dot follows data-nav-section.
+// Centred, from his Kite edit (2026-12-17): [Back] [Piyush] [the bar] [Contact], each its own glass pill.
+// Piyush = home, on every page, word always showing (like Contact). Back: case studies only (not Home or About), and only
+// when you came from this site, so you land where you were; from a shared link there is no Back, Piyush is the way in. Before: ../versions/home-before-kite-redesign-2026-12-17/.
+import { navIcons } from "./nav-icons"; // his pick + the set before it
+import "../styles/nav-icons.css"; // how they move
+import NavContact from "./NavContact.astro";
+const PILL = "clear"; // the travelling pill before its glass draws: "clear" or "black". After that GLASS.pillWhite in nav-glass.tsx decides
+const path = Astro.url.pathname.replace(/(\.html|\/)$/, "") || "/";
+const home = path === "/";
+const way = !["/", "/about"].includes(path); // the Back pill: not on the main pages
+const BACK_FOLDS = true; // Back is an arrow until you hover or Tab to it, then its word opens like the bar's icons (2026-12-18). false = arrow + word always
+const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>'; // Lucide arrow-left
+const links = [
+	{ label: "Work", icon: navIcons.work, href: "/#work", on: ["/", "/okcupid", "/sukhisoul", "/branding"] },
+	{ label: "Research", icon: navIcons.research, href: "/#research", on: ["/sleep-debt", "/crd"] },
+	{ label: "Lab", icon: navIcons.lab, href: "https://piyush-lab.vercel.app/", external: true, on: [] as string[] },
+	{ label: "About", icon: navIcons.about, href: "/about", on: ["/about"] },
+];
+---
+
+<header class:list={["home-nav", { home }]} data-site-nav data-pill={PILL}>
+	{way && (
+		<a class:list={["way", { folds: BACK_FOLDS }]} href="/" data-way data-glass-host hidden>
+			<i class="pill" data-chip-pill data-glass-host aria-hidden="true"></i>
+			<span class="way-icon back-icon" aria-hidden="true" set:html={back} />
+			<span class="way-word"><span>Back</span></span>
+		</a>
+	)}
+	<a class="way me" href="/" data-me data-glass-host aria-current={home ? "page" : undefined}>
+		<i class="pill" data-chip-pill data-glass-host aria-hidden="true"></i>
+		<span class="way-icon" aria-hidden="true" set:html={navIcons.piyush} />
+		<span class="me-word">Piyush</span>
+		<span class="sr-only"> (home)</span>
+	</a>
+	<nav aria-label="Main" class="bar" data-glass-host data-nav-bar>
+		<span class="pill" data-glass-host data-nav-pill aria-hidden="true"></span>
+		<ul>
+			{links.map((l) => (
+				<li>
+					<a class="link" data-nav={l.label.toLowerCase()} href={l.href} aria-current={l.on.includes(path) ? (l.href === path ? "page" : "true") : undefined} {...(l.external ? { target: "_blank", rel: "noopener" } : {})}>
+						<span class="icon" aria-hidden="true" set:html={l.icon} />
+						<span class="word"><span>{l.label}</span></span>
+						{l.external && <span class="sr-only"> (opens in new tab)</span>}
+					</a>
+				</li>
+			))}
+		</ul>
+	</nav>
+	<NavContact />
+</header>
+
+<script>
+	import { navPill } from "../scripts/nav-pill";
+
+	const header = document.querySelector<HTMLElement>("[data-site-nav]")!;
+	const pill = navPill(header);
+	// Home only: the current icon follows the section in view. Sections opt in with data-nav-section="piyush|work|research|lab".
+	// "piyush" (the intro) has no icon in the bar: none is current, so the pill rests on the Piyush pill.
+	const sections = [...document.querySelectorAll<HTMLElement>("[data-nav-section]")];
+	const links = [...header.querySelectorAll<HTMLElement>("[data-nav]")];
+	const follow = () => {
+		if (!sections.length) return;
+		const here = sections.filter((s) => s.getBoundingClientRect().top < innerHeight / 2).at(-1)?.dataset.navSection ?? "work";
+		if (links.find((a) => a.hasAttribute("aria-current"))?.dataset.nav === here) return;
+		for (const a of links) {
+			if (a.dataset.nav === here) a.setAttribute("aria-current", "true");
+			else a.removeAttribute("aria-current");
+		}
+		pill.refresh();
+	};
+	addEventListener("scroll", follow, { passive: true });
+	follow();
+
+	// Back or Home: Back only when the page before this one, in this tab, was on this site
+	const way = header.querySelector<HTMLAnchorElement>("[data-way]");
+	if (way) {
+		let from: URL | null = null;
+		try {
+			from = document.referrer ? new URL(document.referrer) : null;
+		} catch {}
+		if (from && from.origin === location.origin && from.pathname !== location.pathname && history.length > 1) {
+			way.hidden = false;
+			way.addEventListener("click", (e) => {
+				if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // a new tab still gets Home
+				e.preventDefault();
+				history.back(); // the browser puts you back where you were on that page
+			});
+		}
+	}
+	// Piyush's sparkle twinkles once on hover or Tab, like the bar's icons
+	const me = header.querySelector<HTMLElement>("[data-me]")!;
+	const play = () => {
+		if (me.hasAttribute("data-play")) return;
+		me.setAttribute("data-play", "");
+		setTimeout(() => me.removeAttribute("data-play"), 1150);
+	};
+	me.addEventListener("pointerenter", play);
+	me.addEventListener("focus", play);
+
+	// Hide on the way down, come back on the way up (iOS Safari's toolbar).
+	// Apple's rule: leaving is quicker than arriving, and it never moves while you are at the top,
+	// mid-gesture past a threshold, or anywhere near the end of the page.
+	{
+		const TOP = 80; // above this the bar always shows: it belongs to the top of the page
+		const DOWN = 8; // px of downward scroll before it leaves — ignores jitter and trackpad drift
+		const UP = 24; // px of upward scroll before it returns: coming back costs more, so it doesn't flicker
+		const END = 120; // this close to the bottom it stays: there is nothing below to reveal
+		let last = scrollY;
+		let away = false;
+		let queued = false;
+
+		const measure = () => {
+			queued = false;
+			const y = Math.max(0, scrollY);
+			const d = y - last;
+			const bottom = document.documentElement.scrollHeight - innerHeight - y;
+			// focus inside the nav, or an open menu, keeps it in place: never pull it from under the pointer
+			const held = header.contains(document.activeElement) || !!header.querySelector("[aria-expanded='true']");
+			let next = away;
+			if (y <= TOP || bottom <= END || held) next = false;
+			else if (d > DOWN) next = true;
+			else if (d < -UP) next = false;
+			if (Math.abs(d) > 2) last = y; // only a real move becomes the new reference
+			if (next !== away) {
+				away = next;
+				header.toggleAttribute("data-away", away);
+			}
+		};
+		addEventListener("scroll", () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(measure);
+		}, { passive: true });
+		// Tab to something in the nav while it is away: bring it back, or focus lands on an invisible pill
+		header.addEventListener("focusin", () => { away = false; header.removeAttribute("data-away"); });
+	}
+
+	// Liquid glass, once the page is up (React + WebGL2, so it must not hold up the first paint).
+	// GLASS = false → flat white bar, flat black pill.
+	const GLASS = true;
+	if (GLASS) {
+		const start = () => void import("../scripts/nav-glass");
+		const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 300));
+		// A page with a load intro ([data-page-intro], e.g. /morii) fires "page-intro-done" when it ends: the glass's WebGL
+		// setup blocks the main thread, and starting it mid-intro froze the animation (the jitter on reload). Fallback 3s.
+		if (document.querySelector("[data-page-intro]")) {
+			let go = false;
+			const once = () => { if (!go) { go = true; idle(); } };
+			addEventListener("page-intro-done", once, { once: true });
+			setTimeout(once, 3000);
+		} else idle();
+	}
+</script>
+
+<style is:global>
+	/* height of the nav on every page but Home; about.astro sizes its first screen with it */
+	:root {
+		--site-nav-h: 104px; /* the bar is centred in this box, so a taller box sits it lower (was 80) */
+		/* the one left edge, so the bar stands in the same place on every page: x=290 @1440 as in his Figma */
+		--page-max: 1200px; /* the page never gets wider than this; on bigger screens the margins grow instead (from about 2000px) */
+		--gutter: max(clamp(40px, 36.5vw - 235.6px, 20.14vw), (100vw - var(--page-max)) / 2);
+	}
+	@media (max-width: 809.98px) {
+		:root {
+			--gutter: 24px;
+		}
+	}
+	html {
+		scroll-padding-top: 88px; /* #links stop clear of the pinned pill */
+	}
+</style>
+
+<style>
+	.home-nav {
+		/* eyeball-tunable */
+		--bar-h: 56px;
+		--pad: 6px; /* bar edge → pill, so the pill is 44px tall: a full-size tap target */
+		--cell: 56px; /* one closed icon: higher = more air between icons */
+		--icon: 20px;
+		--gap: 10px; /* icon → word */
+		--inset-word: 20px; /* open pill: word → edge. The pill fits its word, so this is the same for all */
+		--inset-icon: 18px; /* icon → edge: 2px less, so both sides look equal */
+		--pin: 24px; /* bar → top of the screen once pinned; matches where it now rests on the other pages ((104 − 56) / 2) */
+
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		/* Hide on scroll down (HomeNav script sets data-away). This pair of curves is the *return*:
+		   slower, on Apple's decelerating ease (fast start, long soft landing), so arriving feels settled. */
+		transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1), opacity 260ms ease-out;
+		will-change: transform;
+		pointer-events: none; /* only the bar and Contact catch the pointer, not the strip between them */
+		--group-gap: 0px; /* between Back/Home, the bar and Contact: 0 = touching, as in his Kite frame */
+		display: flex;
+		justify-content: center;
+		gap: var(--group-gap);
+		align-items: center;
+		height: var(--site-nav-h);
+		padding-inline: var(--gutter);
+		margin-bottom: var(--nav-shift, 0px); /* SukhiSoul: its 10px of air goes under the bar, not above it */
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+	/* Gone: up past its own top edge and the 12px it is pinned at, so no sliver is left showing.
+	   Leaving is quicker than returning (Apple: getting out of the way is not an event). */
+	.home-nav[data-away] {
+		transform: translateY(calc((var(--bar-h) + var(--pin) + 8px) * -1));
+		opacity: 0;
+		transition: transform 260ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease-in;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.home-nav { transition: none; }
+		.home-nav[data-away] { transition: none; }
+	}
+	/* Home: the bar ends at --home-nav-h (home.css), as in Figma */
+	.home-nav.home {
+		align-items: end;
+		height: var(--home-nav-h);
+		top: calc(var(--pin) + var(--bar-h) - var(--home-nav-h));
+	}
+	.home-nav > * {
+		pointer-events: auto;
+	}
+	.bar {
+		position: relative;
+		isolation: isolate;
+		box-sizing: border-box;
+		height: var(--bar-h);
+		padding: var(--pad);
+		border-radius: 999px;
+		background: #fff;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
+	}
+	ul {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: flex;
+	}
+	/* nav-pill.ts writes --open (0 → 1, how far the word is out) and --lit (0 → 1, how much of the pill is under it) */
+	.link {
+		--open: 0;
+		--lit: 0;
+		--shift: 0px; /* the icon and word lean with the pill, so the padding stays even */
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		padding-left: calc((var(--cell) - var(--icon)) / 2 * (1 - var(--open)) + var(--inset-icon) * var(--open));
+		box-sizing: border-box;
+		width: calc(var(--cell) * (1 - var(--open)) + (var(--inset-icon) + var(--inset-word) + var(--icon) + var(--w, 0px)) * var(--open));
+		border-radius: 999px;
+		color: color-mix(in srgb, #fff calc(var(--lit) * 100%), #111);
+		text-decoration: none;
+		white-space: nowrap;
+		outline-offset: 2px;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.icon,
+	.word {
+		transform: translateX(var(--shift));
+	}
+	.icon {
+		flex: none;
+		display: flex;
+	}
+	.icon :global(svg) {
+		display: block;
+		width: var(--icon);
+		height: var(--icon);
+	}
+	/* where you are: a dot under the icon */
+	.icon {
+		position: relative;
+	}
+	.icon::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		bottom: -7px;
+		width: 4px;
+		height: 4px;
+		margin-left: -2px;
+		border-radius: 50%;
+		background: currentColor;
+		opacity: 0;
+		transition: opacity 0.2s ease;
+	}
+	.link[aria-current] .icon::after {
+		opacity: calc(1 - var(--open) * 2);
+	}
+	.word {
+		width: calc(var(--w, 0px) * var(--open));
+		overflow: hidden;
+		opacity: var(--open);
+	}
+	.word > span {
+		display: block;
+		width: max-content;
+		padding: 1px 0 0 var(--gap); /* 1px: level with the icon by eye */
+	}
+	.pill {
+		position: absolute;
+		z-index: 0;
+		top: var(--pad);
+		left: 0;
+		width: var(--cell);
+		height: calc(100% - 2 * var(--pad));
+		border-radius: 999px;
+		background: var(--pill-fill, #171717);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.pill :global(canvas) {
+		opacity: var(--pill-solid, 1);
+	}
+
+	/* Back or Home: a glass pill like Contact */
+	.way {
+		position: relative;
+		isolation: isolate;
+		flex: none; /* never squeezed by the bar beside it */
+		display: flex;
+		align-items: center;
+		gap: var(--gap);
+		box-sizing: border-box;
+		height: var(--bar-h);
+		padding: 0 24px 0 22px; /* icon side 2px less, so both look equal */
+		border-radius: 999px;
+		background: #fff;
+		color: #111;
+		text-decoration: none;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
+		transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+		-webkit-tap-highlight-color: transparent;
+	}
+	.way:active {
+		transform: scale(0.97);
+	}
+	.way:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 2px;
+	}
+	.way > span {
+		position: relative;
+		z-index: 1; /* over the glass and the pill */
+	}
+	.way-icon {
+		display: flex;
+	}
+	.way-icon :global(svg) {
+		width: var(--icon);
+		height: var(--icon);
+	}
+	.way-word {
+		padding-top: 1px; /* level with the icon, as in the bar */
+		white-space: nowrap;
+	}
+	.way[hidden] {
+		display: none;
+	}
+	/* Back folded: a circle with the arrow until the pill reaches it, then the word opens. nav-pill.ts writes --open and --w, as for the bar's links */
+	.folds {
+		--open: 0;
+		--in: 22px; /* open: edge → arrow */
+		--out: 24px; /* open: word → edge */
+		gap: 0;
+		padding: 0 0 0 calc((var(--bar-h) - var(--icon)) / 2 * (1 - var(--open)) + var(--in) * var(--open));
+		width: calc(var(--bar-h) * (1 - var(--open)) + (var(--in) + var(--icon) + var(--w, 0px) + var(--out)) * var(--open));
+	}
+	.folds .way-word {
+		flex: none;
+		width: calc(var(--w, 0px) * var(--open));
+		overflow: hidden;
+		padding-top: 0;
+		opacity: var(--open);
+	}
+	.folds .way-word > span {
+		display: block;
+		width: max-content;
+		padding: 1px 0 0 var(--gap);
+	}
+	.me-word {
+		padding-top: 1px;
+		white-space: nowrap;
+	}
+	.me :global(svg) {
+		overflow: visible;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.way:hover .back-icon {
+			transform: translateX(-2px); /* leans the way it goes */
+		}
+	}
+	.back-icon {
+		transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.way,
+		.back-icon {
+			transition: none;
+		}
+	}
+
+	/* clear pill: black text all the time; until the glass draws, a hairline shows where it is */
+	[data-pill="clear"] .link {
+		color: #111;
+	}
+	[data-pill="clear"] .pill {
+		background: var(--pill-fill, #fff); /* GLASS.pillWhite in nav-glass.tsx */
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+	}
+
+	/* phones: Piyush keeps his word, so everything else gives way. The gaps stay one value: Piyush ↔ bar = bar ↔ Contact */
+	@media (max-width: 619.98px) {
+		.home-nav {
+			--group-gap: 6px; /* tight row: a little air so they read as separate */
+			--bar-h: 52px;
+			--pad: 4px; /* the pill stays 44px tall */
+			--cell: 44px;
+			--inset-word: 16px;
+			--inset-icon: 14px;
+			padding-inline: 12px;
+		}
+		.way:not(.me) {
+			display: none; /* no Back on phones and small tablets: they have their own back gesture */
+		}
+		.me {
+			gap: 8px;
+			padding: 0 16px 0 14px;
+		}
+	}
+	/* icons only: the words stay shut and the pill is a circle */
+	@media (max-width: 419.98px) {
+		.home-nav {
+			--inset-icon: calc((var(--cell) - var(--icon)) / 2);
+			--inset-word: calc((var(--cell) - var(--icon)) / 2);
+		}
+		.word {
+			display: none;
+		}
+	}
+	@media (max-width: 379.98px) {
+		.home-nav {
+			--cell: 40px;
+			padding-inline: 8px;
+		}
+	}
+	@media (max-width: 359.98px) {
+		.home-nav {
+			--cell: 36px;
+		}
+		.me .way-icon {
+			display: none; /* the word alone */
+		}
+		.me {
+			padding: 0 16px;
+		}
+	}
+</style>

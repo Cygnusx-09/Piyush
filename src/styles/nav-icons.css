@@ -1,0 +1,146 @@
+/* How the nav's icons move. nav-pill.ts sets two marks on the icon you reach with the mouse, Tab or a tap:
+   data-live  for one cycle           → the folder: shuts, opens with a document, returns to how it started
+   data-play  once, for PLAY ms       → microscope, terminal and face run to their end, even if you leave
+   The parts are cut in components/nav-icons.ts (24 × 24 units; 1 unit is about 0.8px on screen). */
+[data-nav] {
+	--folder: 200ms; /* back to rest */
+	--shut: 170ms; /* closing; with the beat after it = SHUT in nav-pill.ts */
+	--unfold: 340ms; /* opening */
+	--unfold-spring: cubic-bezier(0.3, 1.35, 0.5, 1); /* 1.35 = how far it springs past; 1 = no bounce */
+	--door: 900ms; /* house */
+	--focus: 680ms; /* microscope */
+	--wave: 1000ms; /* terminal; same as WAVE in nav-wave.ts */
+	--peek: 900ms; /* face; PLAY in nav-pill.ts must be longer */
+	--twinkle: 700ms; /* Piyush's sparkle */
+}
+[data-nav] svg {
+	overflow: visible;
+}
+[data-nav] svg * {
+	transform-box: view-box;
+}
+
+/* Piyush: the sparkle twinkles, a quarter turn with a little pop, and settles */
+.sp-star {
+	transform-origin: 12px 12px;
+}
+[data-play] .sp-star {
+	animation: sp-star var(--twinkle) both;
+}
+@keyframes sp-star {
+	0% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	45% { transform: rotate(90deg) scale(0.72); animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); } /* 1.6 = how far it pops past; 1 = no bounce */
+	100% { transform: rotate(90deg); } /* a quarter turn looks the same as no turn: it ends where it began */
+}
+
+/* Home: the door opens on its left hinge, so the dark inside shows from the right; it waits, and closes */
+.ho-inside {
+	transform: scaleX(0);
+	transform-origin: 15px 21px;
+}
+[data-play] .ho-inside {
+	animation: ho-inside var(--door) both;
+}
+@keyframes ho-inside {
+	0% { transform: scaleX(0); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	36%, 62% { transform: none; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+	100% { transform: scaleX(0); }
+}
+
+/* Work: the folder shuts, and opens again with a document inside. Two steps, so it can turn back at any moment:
+   data-live = shut, data-opened (SHUT ms later, nav-pill.ts) = open wide. Both go after OPEN_FOR, or as you leave: back to rest. */
+.fo-front {
+	transform-origin: 20px 20px; /* hinge: the bottom right corner */
+	transition: transform var(--folder) cubic-bezier(0.23, 1, 0.32, 1);
+	vector-effect: non-scaling-stroke; /* it is squashed and stretched; the line must not be */
+	stroke-width: calc(var(--icon) / 12);
+}
+.fo-side,
+.fo-doc {
+	opacity: 0;
+	transition: opacity 70ms ease, transform 160ms ease;
+}
+.fo-doc {
+	transform: translateY(3px);
+}
+[data-live]:not([data-opened]) .fo-front {
+	transform: scale(1.15, 1.4) skewX(14.4deg); /* its slanted sides stand up: exactly over the back */
+	transition: transform var(--shut) cubic-bezier(0.77, 0, 0.175, 1);
+}
+[data-opened] .fo-front {
+	transform: scaleY(0.35) skewX(-8deg);
+	transition: transform var(--unfold) var(--unfold-spring);
+}
+[data-opened] .fo-side {
+	opacity: 1;
+	transition-delay: 60ms;
+}
+[data-opened] .fo-doc {
+	opacity: 1;
+	transform: none;
+	transition: opacity 120ms ease 70ms, transform 320ms cubic-bezier(0.23, 1, 0.32, 1) 70ms;
+}
+
+/* Research: the tube lifts, comes down on the sample until it is sharp, settles */
+[data-play] .mi-tube {
+	animation: mi-tube var(--focus) both;
+}
+[data-play] .mi-sample {
+	transform-origin: 10px 14px;
+	animation: mi-sample var(--focus) both;
+}
+@keyframes mi-tube {
+	0% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	34% { transform: translateY(-2.2px); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+	66% { transform: translateY(0.9px); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	100% { transform: none; }
+}
+@keyframes mi-sample {
+	0%, 56% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	74% { transform: scaleX(2.4); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+	100% { transform: none; }
+}
+
+/* Lab: the prompt nudges forward and the cursor line ripples like a signal (the ripple: scripts/nav-wave.ts) */
+[data-play] .te-prompt {
+	animation: te-prompt var(--wave) both;
+}
+@keyframes te-prompt {
+	0% { transform: none; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+	16% { transform: translateX(2.5px); animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+	42%, 100% { transform: none; }
+}
+
+/* About: peekaboo. The face ducks out of the frame, pops back up and blinks (his pick E) */
+[data-play] .fa-face {
+	animation: fa-face var(--peek) both;
+}
+[data-play] .fa-eyes {
+	transform-origin: 12px 9px;
+	animation: fa-eyes var(--peek) both;
+}
+@keyframes fa-face {
+	0% { transform: none; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); }
+	34% { transform: translateY(14px); }
+	46% { transform: translateY(14px); animation-timing-function: cubic-bezier(0.3, 1.45, 0.5, 1); } /* 1.45 = how far it pops past; 1 = no bounce */
+	82%, 100% { transform: none; }
+}
+@keyframes fa-eyes {
+	0%, 82% { transform: none; }
+	88% { transform: scaleY(0.1); }
+	94%, 100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-nav] svg *,
+	[data-me] svg * {
+		animation: none !important;
+		transition: none !important;
+	}
+	[data-nav] .fo-front {
+		transform: none !important;
+	}
+	[data-nav] :is(.fo-side, .fo-doc) {
+		opacity: 0 !important;
+	}
+}

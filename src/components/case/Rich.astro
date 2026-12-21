@@ -1,0 +1,22 @@
+---
+// Inline rich text: plain strings, bold/italic runs, links, and "\n" line breaks (Framer TextRun formatting).
+// `c` = run colour, `w` = run font-weight (for Framer runs that differ from the paragraph without being "bold"),
+// `k` = class name, for page CSS that targets one run (e.g. a breakpoint-only size quirk).
+export type Seg = string | { t: string; b?: boolean; i?: boolean; href?: string; c?: string; w?: number; k?: string };
+interface Props {
+	segs: Seg[];
+}
+const { segs } = Astro.props;
+const css = (s: { c?: string; w?: number }) => [s.c && `color:${s.c}`, s.w && `font-weight:${s.w}`].filter(Boolean).join(";") || undefined;
+---
+
+{segs.map((s) =>
+	s === "\n" ? <br />
+	: typeof s === "string" ? s
+	: s.href ? <a class="rich-link" href={s.href} target="_blank" rel="noopener">{s.b ? <strong>{s.t}</strong> : s.t}<span class="sr-only"> (opens in new tab)</span></a>
+	: s.b && s.i ? <strong><em style={css(s)}>{s.t}</em></strong>
+	: s.b ? <strong class={s.k} style={css(s)}>{s.t}</strong>
+	: s.i ? <em class={s.k} style={css(s)}>{s.t}</em>
+	: css(s) || s.k ? <span class={s.k} style={css(s)}>{s.t}</span>
+	: s.t
+)}

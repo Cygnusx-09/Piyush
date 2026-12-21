@@ -1,0 +1,321 @@
+---
+// /branding — Surabhi Bakery identity case study, ported from Framer (page qlofQkFzd).
+import { Image } from "astro:assets";
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import { branding as b } from "../content/branding";
+
+const full = "100vw";
+const half = "50vw";
+const third = "(max-width: 809.98px) 33vw, 33vw";
+const wide = [640, 960, 1280, 1920, 2560];
+// Framer's line-reveal text effect wraps each word in its own span, so hyphenated words never break at the hyphen
+const words = (t: string) => t.split(/(\S*-\S*)/);
+---
+
+<CaseLayout title={b.title} description={b.description}>
+	<main class="main">
+		<section class="hero" id="brand_hero">
+			<div class="hero-text">
+				<h1 class="hero-name">{b.hero.name}</h1> {words(b.hero.intro).map((w) => (w.includes("-") && !/\s/.test(w) ? <span class="nw">{w}</span> : w))}<br /><br />{words(b.hero.focus).map((w) => (w.includes("-") && !/\s/.test(w) ? <span class="nw">{w}</span> : w))}
+			</div>
+			<ul class="tags">{b.hero.tags.map((t) => <li>{t}</li>)}</ul>
+		</section>
+
+		<Image class="hero-img" src={b.img.shopSign.src} alt={b.img.shopSign.alt} widths={wide} sizes={full} loading="eager" fetchpriority="high" />
+		<Image class="full logo-overview" src={b.img.logoOverview.src} alt={b.img.logoOverview.alt} widths={wide} sizes="(max-width: 809.98px) 120vw, 100vw" />
+
+		<section class="vision">
+			<div class="vision-text">
+				<h2>{b.vision.title}</h2>
+				<p>{b.vision.body}</p>
+			</div>
+			<Image class="vision-img" src={b.img.visionSignboard.src} alt={b.img.visionSignboard.alt} widths={wide} sizes="(max-width: 809.98px) 100vw, 75vw" />
+		</section>
+
+		<Image class="full" src={b.img.typography.src} alt={b.img.typography.alt} widths={wide} sizes={full} />
+		<Image class="full" src={b.img.takeawayBox.src} alt={b.img.takeawayBox.alt} widths={wide} sizes={full} />
+		<div class="pair gap">
+			<Image src={b.img.freshBakesBoxes.src} alt={b.img.freshBakesBoxes.alt} widths={wide} sizes={half} />
+			<Image src={b.img.freshBakesBoxSide.src} alt={b.img.freshBakesBoxSide.alt} widths={wide} sizes={half} />
+		</div>
+		<div class="pair">
+			<Image src={b.img.staffTshirt.src} alt={b.img.staffTshirt.alt} widths={wide} sizes={half} />
+			<Image src={b.img.menuCard.src} alt={b.img.menuCard.alt} widths={wide} sizes={half} />
+		</div>
+		<Image class="full" src={b.img.colourPattern.src} alt={b.img.colourPattern.alt} widths={wide} sizes={full} />
+		<Image class="full" src={b.img.socialIllustrations.src} alt={b.img.socialIllustrations.alt} widths={wide} sizes={full} />
+		<div class="triple">
+			<Image src={b.img.wallPoster.src} alt={b.img.wallPoster.alt} widths={[480, 960, 1440]} sizes={third} />
+			<Image src={b.img.billBook.src} alt={b.img.billBook.alt} widths={[480, 960, 1440]} sizes={third} />
+			<Image src={b.img.menuClipboard.src} alt={b.img.menuClipboard.alt} widths={[480, 960, 1440]} sizes={third} />
+		</div>
+		<Image class="full" src={b.img.billboard.src} alt={b.img.billboard.alt} widths={wide} sizes={full} />
+
+		<section class="text-block" id="process">
+			<div class="text-col">
+				<h2>{b.process.title}</h2>
+				<p>{b.process.body}</p>
+			</div>
+		</section>
+		<div class="research">
+			{b.research.map((r) => <Image src={r.src} alt={r.alt} widths={[400, 800, 1200]} sizes="(max-width: 809.98px) 176px, 17vw" />)}
+		</div>
+
+		<section class="text-block direction">
+			<div class="text-col">
+				<h2>{b.direction.title}</h2>
+				<p>{b.direction.body}</p>
+			</div>
+		</section>
+		<div class="directions">
+			<div class="directions-col">
+				{b.directions.map((d) => <Image src={d.src} alt={d.alt} widths={[640, 1024, 1536, 2035]} sizes="(max-width: 809.98px) 100vw, 70vw" />)}
+			</div>
+		</div>
+
+		<NextProject top="#brand_hero" next={b.next} />
+	</main>
+</CaseLayout>
+
+<style>
+	/* Framer "Main": vertical stack, gap 32, padding 120 / 240 */
+	.main {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		padding: 120px 0 240px;
+		overflow: hidden;
+		background: #fff;
+	}
+	.main :global(img) {
+		width: 100%;
+		height: auto;
+	}
+
+	.hero {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-start;
+		padding: 120px 12px 0;
+	}
+	.hero-text {
+		width: 40%;
+		padding: 10px;
+	}
+	.nw {
+		white-space: nowrap;
+	}
+	/* the page's <h1>, shown inline at the start of the intro sentence (as Framer's bold run) */
+	.hero-name {
+		display: inline;
+		margin: 0;
+		font-size: 36px;
+		font-weight: 700;
+	}
+	.tags {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tags li {
+		padding: 4px 12px;
+		border-radius: 5px;
+		background: rgb(225, 225, 225);
+		font-size: 14px;
+		font-weight: 500;
+		color: rgb(94, 94, 94); /* a11y: was rgb(116) — 3.6:1 on the chip, now 5:1 */
+	}
+
+	.main :global(.hero-img) {
+		height: 72vh;
+		object-fit: cover;
+	}
+
+	.vision {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+	}
+	.vision-text {
+		width: 25%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding-left: 24px;
+		background: #fff;
+	}
+	.vision-text h2 {
+		margin: 0;
+		font-size: 32px;
+		font-weight: 700;
+		color: var(--grey-600);
+	}
+	.vision-text p {
+		font-size: 1rem;
+		font-weight: 700;
+		line-height: 1.5;
+		letter-spacing: -0.02em;
+		color: var(--grey-600);
+	}
+	.main :global(.vision-img) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.pair,
+	.triple {
+		display: flex;
+		align-items: center;
+	}
+	/* Framer keeps both images at 50% even with the 24px gap, so the pair overflows 12px each side (clipped by .main) */
+	.pair.gap {
+		justify-content: center;
+		gap: 24px;
+	}
+	.pair > :global(img) {
+		flex: none;
+		width: 50%;
+		min-width: 0;
+	}
+	.triple {
+		gap: 10px;
+	}
+	.triple > :global(img) {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.text-block {
+		padding: 0 12px 80px;
+	}
+	.text-col {
+		width: 40%;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 10px;
+	}
+	.text-col h2 {
+		margin: 0;
+		font-size: 21px;
+		font-weight: 500;
+		color: var(--black-900);
+	}
+	.text-col p {
+		color: var(--grey-600);
+	}
+
+	.research {
+		display: flex;
+		align-items: flex-start;
+		gap: 10px;
+		padding-bottom: 120px;
+	}
+	.research > :global(img) {
+		flex: 1;
+		min-width: 0;
+		min-height: 100px;
+		border-radius: 5px;
+	}
+
+	.directions {
+		display: flex;
+		justify-content: flex-end;
+		padding-top: 24px;
+	}
+	.directions-col {
+		width: 70%;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	/* Phone — values from Framer's phone breakpoint overrides */
+	@media (max-width: 809.98px) {
+		.main {
+			gap: 8px;
+			padding: 60px 0 240px;
+		}
+		.hero {
+			padding: 60px 12px 0;
+		}
+		.hero-text {
+			width: 90%;
+			font-size: 0.8rem;
+		}
+		.hero-name {
+			font-size: 1.5rem;
+		}
+		.tags {
+			/* Framer's auto-width wrapping stack ends up one tag per line */
+			flex-direction: column;
+			align-items: flex-start;
+		}
+		.main :global(.hero-img) {
+			height: auto;
+		}
+		.main :global(.logo-overview) {
+			width: 120%;
+			max-width: none;
+			margin-left: -10%;
+		}
+		.vision {
+			flex-direction: column;
+			gap: 8px;
+		}
+		.vision-text {
+			width: 100%;
+			padding: 12px;
+		}
+		.vision-text h2 {
+			font-size: 1.5rem;
+		}
+		.vision-text p {
+			font-size: 0.8rem;
+		}
+		.main :global(.vision-img) {
+			width: 100%;
+		}
+		/* Framer phone override: the gapped pair's images become 1fr (share the width instead of overflowing) */
+		.pair.gap > :global(img) {
+			flex: 1 1 0;
+			width: auto;
+		}
+		.triple {
+			gap: 0;
+		}
+		.text-block#process {
+			padding: 0 12px 32px;
+		}
+		.text-col {
+			width: 100%;
+		}
+		.text-col p {
+			font-size: 0.8rem;
+		}
+		/* Framer quirk kept as-is: only "Creative Direction" drops to 1rem; the process title stays 21px */
+		.text-block.direction h2 {
+			font-size: 1rem;
+		}
+		.research {
+			flex-wrap: wrap;
+			justify-content: center;
+			gap: 12px;
+		}
+		.research > :global(img) {
+			flex: none;
+			width: 176px;
+		}
+		.directions {
+			padding: 12px;
+		}
+		.directions-col {
+			width: 100%;
+		}
+	}
+</style>

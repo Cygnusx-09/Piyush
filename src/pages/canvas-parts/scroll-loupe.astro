@@ -1,0 +1,57 @@
+---
+// Canvas preview of the finished <ScrollLoupe> on a Morii-length page (real copy, grey boxes for photos/video). Localhost only.
+import Base from "../../layouts/Base.astro";
+import ScrollLoupe from "../../components/case/ScrollLoupe.astro";
+import { morii as m } from "../../content/morii";
+
+if (import.meta.env.PROD) return Astro.redirect("/404");
+
+const sections: [string, string][] = [
+	["context", "Context"],
+	["problem", "The Problem"],
+	["outcome", "The Outcome"],
+	["learnings", "Learnings"],
+];
+---
+
+<Base title="ScrollLoupe · component" preloadFonts={["GoogleSansFlex-wght"]}>
+	<ScrollLoupe sections={sections} />
+	<aside class="note">
+		<p class="k">ScrollLoupe · ready</p>
+		<p class="feel">Where am I on this page, and where are its sections.</p>
+		<p>Grey lines stand for the whole page; the lens swells where you are. The name rolls when a section's top crosses mid-screen. Hover for every section, click one to go there.</p>
+		<p class="knobs">src/components/case/ScrollLoupe.astro<br />&lt;ScrollLoupe sections=&#123;[[id, label], …]&#125; /&gt;</p>
+	</aside>
+	<main>
+		<div class="box hero"></div>
+		<h1>{m.title}</h1>
+		<p class="dek">{m.dek}</p>
+		<section id="context"><h2>Context</h2><p class="lead">{m.context.lead}</p><p>{m.context.body}</p><div class="box wide"></div></section>
+		<section id="problem"><h2>The Problem</h2><p class="lead">{m.problem.lead}</p>{m.problem.body.map((b) => <p>{b}</p>)}</section>
+		<section id="outcome"><h2>The Outcome</h2><p class="lead">{m.outcome.lead}</p><div class="box video"></div>{m.outcome.body.map((b) => <p>{b}</p>)}</section>
+		<section id="learnings"><h2>Learnings</h2><p class="lead">{m.learnings.lead}</p><p>{m.learnings.body}</p><div class="box wide"></div></section>
+		<div class="end">Next project</div>
+	</main>
+</Base>
+
+<style>
+	:global(body) { margin: 0; background: #fff; color: #333332; font-family: "Google Sans Flex", system-ui, sans-serif; }
+	main { max-width: 668px; margin: 0 auto; padding: 48px 24px 128px; }
+	.box { background: #f0f0ee; border-radius: 4px; }
+	.hero { height: 440px; margin: 0 -300px 48px; }
+	.wide { height: 300px; margin: 64px -200px 0; }
+	.video { aspect-ratio: 16 / 9; margin: 64px -139px; }
+	h1 { margin: 0; font-size: 42px; font-weight: 500; line-height: 1.15; letter-spacing: -0.04em; }
+	.dek { margin: 16px 0 0; font-size: 16px; line-height: 1.45; color: #6c6c6c; }
+	section { margin-top: 128px; }
+	h2 { margin: 0; font-size: 24px; font-weight: 300; }
+	.lead { margin: 32px 0 0; font-size: 24px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; color: #333332; }
+	section p { margin: 24px 0 0; font-size: 18px; line-height: 1.35; color: #6c6c6c; }
+	.end { margin-top: 160px; padding: 48px 0; border-top: 1px solid #e4e4e2; font-size: 24px; }
+	.note { position: fixed; left: 24px; top: 24px; width: 260px; padding: 16px; border: 1px dashed rgb(108 108 108 / 0.35); border-radius: 8px; background: rgb(255 255 255 / 0.92); font-size: 13px; line-height: 1.4; color: #6c6c6c; z-index: 6; }
+	.note p { margin: 0; }
+	.note p + p { margin-top: 8px; }
+	.k { font-weight: 500; color: #1a7f37; }
+	.feel { font-size: 16px; color: #000; }
+	.knobs { font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; color: #8a8a88; }
+</style>

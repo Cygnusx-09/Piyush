@@ -1,0 +1,144 @@
+---
+// Port of Piyush's Framer code component TextBlurEffect (text_blur/Text_blur_svg_2.tsx):
+// an SVG graphic that melts on hover — gaussian blur + jittering turbulence displacement, gooey alpha threshold,
+// a slight squish/skew, and a colour-dodge film-static overlay.
+interface Props {
+	src: ImageMetadata;
+	alt: string;
+	blur?: number; // "Blur / Melt"
+	glitch?: number; // "Glitch Violence"
+	squish?: number; // "Hover Scale"
+	staticOpacity?: number; // "Film Static"
+}
+const { src, alt, blur = 24, glitch = 38, squish = 0.95, staticOpacity = 0.15 } = Astro.props;
+const id = `melt-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<span class="blur-mark" data-blur={blur} data-glitch={glitch} style={`--squish:${squish}; filter:url(#${id})`}>
+	<svg class="bm-defs" aria-hidden="true" focusable="false">
+		<defs>
+			<filter id={id} x="-50%" y="-50%" width="200%" height="200%">
+				<feTurbulence type="fractalNoise" baseFrequency="0.9 0.9" numOctaves="4" result="noise" />
+				<feGaussianBlur in="SourceGraphic" stdDeviation="0" result="blur" />
+				<feDisplacementMap in="blur" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="noisyBlur" />
+				<feColorMatrix in="noisyBlur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" result="goo" />
+			</filter>
+		</defs>
+	</svg>
+	{staticOpacity > 0 && <span class="bm-static" aria-hidden="true"><span style={`opacity:${staticOpacity}`}></span></span>}
+	<span class="bm-graphic"><img src={src.src} width={src.width} height={src.height} alt={alt} loading="lazy" decoding="async" /></span>
+</span>
+
+<style>
+	.blur-mark {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: 100%;
+		cursor: pointer;
+		overflow: visible;
+	}
+	.bm-defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		visibility: hidden;
+	}
+	.bm-static {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		z-index: 100;
+	}
+	.bm-static span {
+		position: absolute;
+		top: -50%;
+		left: -50%;
+		width: 200%;
+		height: 200%;
+		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+		mix-blend-mode: color-dodge;
+		animation: film-scratch 0.2s steps(2) infinite;
+	}
+	@keyframes film-scratch {
+		0% { transform: translate(0, 0); }
+		20% { transform: translate(-2%, 2%); }
+		40% { transform: translate(-2%, -2%); }
+		60% { transform: translate(2%, 2%); }
+		80% { transform: translate(2%, -2%); }
+		100% { transform: translate(0, 0); }
+	}
+	.bm-graphic {
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		width: 100%;
+		transition: transform 0.4s cubic-bezier(0.25, 1, 0.25, 1);
+	}
+	.blur-mark.is-hot .bm-graphic {
+		transform: scale(var(--squish)) skewX(2deg);
+	}
+	.bm-graphic img {
+		width: 100%;
+		height: auto;
+		object-fit: contain;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bm-static span {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	// Same timings as the Framer original: blur in 0.5s, noise jitter every 80ms (3 steps), displacement throb every 50ms (2 steps);
+	// on leave everything settles back to calm over 0.8s.
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const easeOut = (t: number) => 1 - (1 - t)*(1 - t);
+	const tri = (t: number, period: number) => { const p = (t/period) % 2; return p < 1 ? p : 2 - p; }; // mirror repeat 0→1→0
+
+	for (const el of document.querySelectorAll<HTMLElement>(".blur-mark")) {
+		if (reduce) continue;
+		const turb = el.querySelector("feTurbulence")!;
+		const blurNode = el.querySelector("feGaussianBlur")!;
+		const disp = el.querySelector("feDisplacementMap")!;
+		const blurAmount = Number(el.dataset.blur), glitch = Number(el.dataset.glitch), minScale = glitch*0.65;
+		let raf = 0, hot = false, t0 = 0, from = { blur: 0, scale: 0, fx: 0.9, fy: 0.9 };
+		const read = () => {
+			const [fx, fy] = (turb.getAttribute("baseFrequency") ?? "0.9 0.9").split(" ").map(Number);
+			return { blur: Number(blurNode.getAttribute("stdDeviation")), scale: Number(disp.getAttribute("scale")), fx, fy: fy ?? fx };
+		};
+		const tick = (now: number) => {
+			const t = (now - t0)/1000;
+			if (hot) {
+				blurNode.setAttribute("stdDeviation", String(from.blur + (blurAmount - from.blur)*easeOut(Math.min(1, t/0.5))));
+				const s3 = Math.floor(tri(t, 0.08)*3)/3;
+				turb.setAttribute("baseFrequency", `${0.85 + 0.1*s3} ${0.85 + 0.15*s3}`);
+				const s2 = Math.floor(tri(t, 0.05)*2)/2;
+				disp.setAttribute("scale", String(minScale + (glitch - minScale)*s2));
+				raf = requestAnimationFrame(tick);
+			} else {
+				const k = Math.min(1, t/0.8), e = easeOut(k);
+				blurNode.setAttribute("stdDeviation", String(from.blur*(1 - e)));
+				disp.setAttribute("scale", String(from.scale*(1 - e)));
+				turb.setAttribute("baseFrequency", `${from.fx + (0.9 - from.fx)*k} ${from.fy + (0.9 - from.fy)*k}`);
+				if (k < 1) raf = requestAnimationFrame(tick);
+			}
+		};
+		const set = (on: boolean) => {
+			if (hot === on) return;
+			hot = on;
+			el.classList.toggle("is-hot", on);
+			cancelAnimationFrame(raf);
+			from = read();
+			t0 = performance.now();
+			raf = requestAnimationFrame(tick);
+		};
+		el.addEventListener("pointerenter", () => set(true));
+		el.addEventListener("pointerleave", () => set(false));
+		el.addEventListener("pointerdown", () => set(true));
+		el.addEventListener("pointerup", () => set(false));
+	}
+</script>

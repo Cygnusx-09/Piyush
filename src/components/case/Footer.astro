@@ -1,0 +1,269 @@
+---
+// Port of Framer component "footer _sectype 2" (desktop, tablet and phone variants)
+import Arrow from "./Arrow.astro";
+import BlurMark from "./BlurMark.astro";
+import signature from "../../assets/case/marks/signature.svg";
+// labo.svg (621 KB of traced brush paths) is kept as the master; the page ships a pixel-exact 4× lossless WebP (43 KB)
+import labo from "../../assets/case/marks/labo.webp";
+
+const buttons = [
+	{ label: "CV", href: "https://drive.google.com/file/d/1KDOmXTpC73Uf4tyW02-u0Xtp9o_119vK/view?usp=sharing", w: "14%" },
+	{ label: "Mail", href: "mailto:piyush.bhayekar@nift.ac.in", w: "14%" },
+	{ label: "Are.na", href: "https://www.are.na/piyush-bhayekar-n4fdcbjxue0/channels", w: "14%" },
+	{ label: "Instagram", href: "https://www.instagram.com/piyushbhayekar/", w: "16%" },
+	{ label: "Sketch", href: "https://www.instagram.com/cygnus_x9.2/", w: "16%" },
+	{ label: "Github", href: "https://github.com/Cygnusx-09", w: "16%" },
+];
+const ext = { target: "_blank", rel: "noopener" };
+---
+
+<footer class="case-footer">
+	<section class="contact">
+		<div class="contact-main">
+			<div class="contact-left">
+				<p class="lets">Let's connect.</p>
+				<a class="mail" href="mailto:bhayekarpiyush@gmail.com">bhayekarpiyush@gmail.com</a>
+			</div>
+			<div class="contact-right">
+				<div class="who">
+					<p class="name">Piyush Bhayekar</p>
+					<a class="detail tel" href="tel:+919175115668">+91  917 511-5668</a>
+				</div>
+				<div class="more">
+					<a class="detail" href="mailto:piyush.bhayekar@nift.ac.in">piyush.bhayekar@nift.ac.in</a>
+					<p class="detail">Jodhpur, RJ &amp; Aurangabad, MH</p>
+				</div>
+			</div>
+		</div>
+		<ul class="buttons">
+			{buttons.map((b) => (
+				<li style={`--w:${b.w}`}>
+					<a class="btn" href={b.href} {...(b.href.startsWith("mailto:") ? {} : ext)}><span class="btn-label">{b.label}</span><Arrow dir="up-right" size="1em" />{!b.href.startsWith("mailto:") && <span class="sr-only"> (opens in new tab)</span>}</a>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<section class="sign">
+		<div class="lab-side">
+			<a class="small-link lab-link" href="https://piyush-lab.vercel.app/" {...ext}>check out my experiments @ /LAB<Arrow dir="up-right" size="1.2em" /><span class="sr-only"> (opens in new tab)</span></a>
+			<a class="labo" href="https://piyush-lab.vercel.app/" {...ext} aria-label="Lab (ラボ), opens in new tab"><BlurMark src={labo} alt="" blur={8} glitch={8} /></a>
+		</div>
+		<div class="home-side">
+			<a class="small-link" href="/"><Arrow dir="up-left" size="1.2em" />Home</a>
+			<a class="sig" href="/" aria-label="Home"><BlurMark src={signature} alt="Piyush" blur={8} glitch={10} /></a>
+		</div>
+	</section>
+</footer>
+
+<style>
+	.case-footer {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		background: #fff;
+	}
+	.contact {
+		display: flex;
+		flex-direction: column;
+		height: 673px;
+		padding: 60px 0 24px;
+	}
+	.contact-main {
+		flex: 1;
+		display: flex;
+	}
+	.contact-left {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+		padding: 24px;
+	}
+	.lets {
+		font-size: 6rem;
+		font-weight: 700;
+		line-height: 1.4;
+		color: var(--black-900);
+		text-decoration: underline;
+	}
+	.mail {
+		align-self: flex-start;
+		font-size: 1rem;
+		font-weight: 500;
+	}
+	/* Framer: the two emails and the phone number are links in pure black; only the location line is grey */
+	.mail,
+	a.detail {
+		color: #000;
+	}
+	/* Framer keeps the double space after +91 */
+	.tel {
+		white-space: pre;
+	}
+	/* Framer: the two email links and the button labels are underlined; the phone number is not */
+	.mail,
+	.more a.detail,
+	.btn-label {
+		text-decoration: underline;
+	}
+	.contact-right {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: flex-end;
+		gap: 24px;
+		padding: 24px;
+	}
+	.who {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.name {
+		text-align: center;
+		font-size: 1.5rem;
+		font-weight: 500;
+		color: var(--black-900);
+	}
+	.who .detail {
+		align-self: flex-end;
+	}
+	.more {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 12px;
+		width: 100%;
+	}
+	.detail {
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--grey-600);
+		text-decoration: none;
+	}
+	.buttons {
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		height: 168px;
+		margin: 0;
+		padding: 16px;
+		list-style: none;
+	}
+	.buttons li {
+		display: flex;
+		justify-content: center;
+		width: var(--w);
+		padding: 12px;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		padding: 4px 16px; /* a11y: 4px of invisible tap height above and below, cancelled by the margin */
+		margin-block: -4px;
+		font-size: 24px;
+		font-weight: 500;
+		color: #1a1a1a;
+		text-decoration: none;
+	}
+	.btn :global(.arrow) {
+		display: none; /* the arrow only shows in the phone variant */
+	}
+
+	.sign {
+		display: flex;
+		flex-direction: row-reverse;
+		justify-content: space-between;
+		padding: 56px 24px 24px;
+	}
+	.home-side {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		align-items: flex-start;
+		gap: 10px;
+	}
+	.lab-side {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 24px;
+	}
+	.small-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 1.25rem;
+		font-weight: 400;
+		color: rgb(61, 61, 61);
+		text-decoration: none;
+	}
+	.lab-link {
+		gap: 0;
+	}
+	.sig {
+		display: block;
+		width: 24%;
+	}
+	.labo {
+		display: block;
+		width: 50%;
+	}
+
+	/* "Let's connect." stays 6rem down to phone, like live Framer (it wraps to "Let's / connect." below ~1385px).
+	   Deliberate deviation: below ~860px Framer breaks it mid-word ("connec / t."); we never break inside a word. */
+
+	/* Phone: Framer "Variant 3" — everything stacks, buttons wrap as pills with arrows */
+	@media (max-width: 809.98px) {
+		.case-footer {
+			gap: 0;
+		}
+		.contact {
+			height: auto;
+			gap: 26px;
+		}
+		.contact-main {
+			flex-direction: column;
+			gap: 32px;
+		}
+		.lets {
+			font-size: 3.25rem;
+		}
+		.buttons {
+			flex-wrap: wrap;
+			height: auto;
+			gap: 12px;
+			padding: 24px 16px;
+		}
+		.buttons li {
+			width: auto;
+			padding: 8px;
+		}
+		.btn {
+			gap: 2px;
+			padding: 4px 8px;
+			font-size: 1.2rem;
+		}
+		.btn :global(.arrow) {
+			display: block;
+		}
+		.sign {
+			flex-direction: column;
+			gap: 64px;
+		}
+		.lab-link {
+			align-self: stretch;
+			justify-content: space-between;
+		}
+		.labo {
+			width: 64%;
+		}
+		.sig {
+			width: 33%;
+		}
+	}
+</style>

@@ -1,0 +1,113 @@
+/* Case-study pages only (imported by CaseLayout). Satoshi from Fontshare, ITF Free Font License:
+   self-hosting on our own site is allowed; files must stay unmodified (no subsetting/conversion). */
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-Light.woff2") format("woff2");
+	font-weight: 300;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-LightItalic.woff2") format("woff2");
+	font-weight: 300;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-Italic.woff2") format("woff2");
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-Medium.woff2") format("woff2");
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Satoshi";
+	src: url("/fonts/Satoshi-BoldItalic.woff2") format("woff2");
+	font-weight: 700;
+	font-style: italic;
+	font-display: swap;
+}
+
+.case {
+	font-family: "Satoshi", system-ui, sans-serif;
+	font-size: 16px;
+	line-height: 1.2; /* Framer's default text line height */
+	color: #000;
+	background: #fff;
+}
+/* Reading width: about 70 letters a line at 20px. Running text on the case studies never gets wider.
+   One number for every case study; OkCupid, Sleep Debt and its charts read it too (their own rules win over this one). */
+.case {
+	--text-max: 720px;
+}
+.case main :is(p, li, blockquote) {
+	max-width: var(--text-max, 720px);
+}
+.case p {
+	margin: 0;
+}
+.case img {
+	display: block;
+	max-width: 100%;
+}
+
+/* Underline wipe on hover (port of HoverTextHighlight: 1px, 0.3s, left → right) */
+.wipe {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	color: var(--black-900);
+	text-decoration: none;
+}
+.wipe::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 1px;
+	background: currentColor;
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 0.3s cubic-bezier(0, -0.14, 0, 1.19);
+}
+/* a11y: small text links get a ≥24px-tall tap area (WCAG 2.2 target size) without moving anything —
+   invisible padding, cancelled by an equal negative margin */
+.wipe,
+.np-link,
+.case-nav .logo,
+.case-footer a.mail,
+.case-footer a.detail,
+.case-footer .small-link {
+	padding-block: 4px;
+	margin-block: -4px;
+}
+.wipe::after {
+	bottom: 4px; /* keep the hover underline on the text, not on the padding */
+}
+.wipe:hover::after,
+.wipe:focus-visible::after {
+	transform: scaleX(1);
+}

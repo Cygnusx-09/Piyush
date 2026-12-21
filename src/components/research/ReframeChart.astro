@@ -1,0 +1,50 @@
+---
+// "How our problem statement changed": statements row + Meadows ladder (Event, 12 → 1). Figma 156:2.
+const steps: [string, string, string, number | null][] = [
+	["01", "Inconsistent sleep cycle", "Why is our sleep so irregular?", null],
+	["02", "Adequate sleep", "How do students get enough hours?", 12],
+	["03", "Quality of sleep: deep sleep", "Why do students wake up tired after seven hours?", 6],
+	["04", "Rejuvenation", "What would let students wake up restored?", 3],
+];
+const W = 1000, A0 = 6, A1 = 994, ay = 30;
+const sx = (i: number) => A0 + i * ((A1 - A0) / 12);
+const at = (lv: number | null) => (lv === null ? sx(0) : sx(13 - lv));
+const pts = steps.map((s) => at(s[3]));
+const names: Record<number, string> = { 12: "Numbers", 6: "Information flows", 3: "Goals" };
+---
+
+<figure class="reframe">
+	<h3 class="title">How our problem statement changed</h3>
+	<ol class="statements">
+		{steps.map(([n, st, q]) => <li><p class="st"><span class="n">{n}</span> {st}</p><p class="q">{q}</p></li>)}
+	</ol>
+	<svg viewBox={`0 0 ${W} 110`} role="img" aria-label="The four statements on Meadows’ twelve places to intervene: inconsistent sleep cycle is an event, adequate sleep sits at 12 (numbers), quality of sleep at 6 (information flows), rejuvenation at 3 (goals).">
+		<defs><marker id="rah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="currentColor" stroke-width="1.4" /></marker></defs>
+		<line x1={A0} x2={A1} y1={ay} y2={ay} class="hair" />
+		{Array.from({ length: 13 }, (_, i) => <g><line x1={sx(i)} x2={sx(i)} y1={ay - 3} y2={ay + 4} class="hair" /><text x={i === 0 ? 0 : sx(i)} y={ay + 22} class={i === 0 ? "tk start" : "tk"}>{i === 0 ? "Event" : 13 - i}</text></g>)}
+		<line x1={pts[0]} x2={pts[3] - 8} y1={ay} y2={ay} class="path" marker-end="url(#rah)" />
+		{steps.map((s, k) => <g><circle cx={pts[k]} cy={ay} r="4.5" class="dot" /><text x={k === 0 ? 0 : pts[k]} y={ay - 12} class={k === 0 ? "nm start" : "nm"}>{s[0]}</text>{s[3] && <text x={pts[k]} y={ay + 40} class="lv">{names[s[3]]}</text>}</g>)}
+		<text x="0" y={ay + 58} class="tk start">weaker</text>
+		<text x={W} y={ay + 58} class="tk end">stronger</text>
+	</svg>
+	<figcaption>Each statement placed on Meadows’ twelve places to intervene. The placement is our reading, not a measurement.</figcaption>
+</figure>
+
+<style>
+	.reframe { margin: 0; color: var(--ink, #111); }
+	.title { margin: 0 0 24px; font-size: 18px; font-weight: 500; }
+	.statements { list-style: none; padding: 0; margin: 0 0 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+	@media (max-width: 809px) { .statements { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
+	.st { margin: 0 0 8px; font-size: 17px; font-weight: 500; line-height: 1.35; text-wrap: balance; }
+	.n { color: var(--muted, #6b6b6b); font-variant-numeric: tabular-nums; }
+	.q { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted, #6b6b6b); text-wrap: pretty; }
+	svg { display: block; width: 100%; height: auto; overflow: visible; font-family: "Google Sans Flex", sans-serif; }
+	.hair { stroke: var(--hair, #d8d8d3); stroke-width: 1; }
+	.path { stroke: currentColor; stroke-width: 1.5; }
+	.dot { fill: currentColor; }
+	.tk { font-size: 12px; fill: var(--muted, #6b6b6b); text-anchor: middle; }
+	.nm { font-size: 12px; font-weight: 500; fill: currentColor; text-anchor: middle; }
+	.lv { font-size: 12px; fill: currentColor; text-anchor: middle; }
+	.start { text-anchor: start; } .end { text-anchor: end; }
+	figcaption { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b6b6b); }
+</style>

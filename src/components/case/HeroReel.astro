@@ -1,0 +1,165 @@
+---
+// Hero reel: screens take turns in the centre, scaling up; the next one waits half-hidden on the right.
+// It loops forever (each slide leaves left, then re-enters from the right). Edges of the frame fade
+// to white with a soft blur. Pauses on hover, off screen, in a hidden tab, and never moves under reduced motion.
+import { Image } from "astro:assets";
+
+interface Props {
+	images: { img: ImageMetadata; alt: string }[];
+}
+const { images } = Astro.props;
+// Fewer than 4 slides leave a gap on one side, so repeat the set (repeats are hidden from screen readers).
+const slides = Array.from({ length: Math.max(4, images.length) }, (_, i) => ({ ...images[i % images.length], dup: i >= images.length }));
+// Starting slots rendered in the HTML (same rule as the script), so the centre screen is visible on first paint, not after JS.
+const n = slides.length;
+const startPos = (i: number) => (i <= n - 2 ? i : i - n);
+// Rendered slide width: --slide-w of the reel; the reel is 1274px max, page width minus 24px padding each side, full-bleed on phones.
+const SIZES = "(max-width: 809.98px) 78vw, (min-width: 1322px) 822px, calc((100vw - 48px) * 0.645)";
+---
+
+<div class="reel" role="img" aria-label={images.map((i) => i.alt).join("; ")}>
+	{slides.map((s, i) => (
+		<div class:list={["slide", { "is-center": startPos(i) === 0, "is-out": Math.abs(startPos(i)) > 1 }]} style={`--pos:${startPos(i)}`} data-i={i} aria-hidden="true">
+			<Image src={s.img} alt="" widths={[700, 1400, 2000]} sizes={SIZES} loading={i < 2 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} />
+		</div>
+	))}
+	<div class="edge" aria-hidden="true"></div>
+	<div class="fade" aria-hidden="true"></div>
+</div>
+
+<script>
+	// Edge sliders: localhost only, left out of the built site. On/off: REEL_PANEL in src/scripts/dev-panels.ts.
+	import { REEL_PANEL } from "../../scripts/dev-panels";
+	if (REEL_PANEL) void import("../../scripts/reel-panel").then(({ reelPanel }) => reelPanel([...document.querySelectorAll<HTMLElement>(".reel")]));
+
+	// Tune by eye
+	const EVERY = 4200; // ms each screen stays in the centre (was 3200: slower, longer to look at)
+	const VISIBLE = 1; // slots shown each side of the centre
+
+	for (const reel of document.querySelectorAll<HTMLElement>(".reel")) {
+		const slides = [...reel.querySelectorAll<HTMLElement>(".slide")];
+		const n = slides.length;
+		// pos 0 = centre, 1 = waiting on the right, -1 = just left, ±2 = hidden off the frame
+		const pos = slides.map((_, i) => (i <= n - 2 ? i : i - n));
+		const paint = () => slides.forEach((s, i) => {
+			s.style.setProperty("--pos", String(pos[i]));
+			s.classList.toggle("is-center", pos[i] === 0);
+			s.classList.toggle("is-out", Math.abs(pos[i]) > VISIBLE);
+		});
+		paint();
+
+		const step = () => {
+			for (let i = 0; i < n; i++) {
+				pos[i] -= 1;
+				if (pos[i] < -VISIBLE - 1) {
+					// Was already hidden on the left: jump to the hidden slot on the right without animating.
+					pos[i] += n;
+					const s = slides[i];
+					s.style.transition = "none";
+					s.style.setProperty("--pos", String(pos[i]));
+					s.getBoundingClientRect();
+					s.style.transition = "";
+				}
+			}
+			paint();
+		};
+
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+		let timer = 0, onScreen = false, hovered = false;
+		const run = () => {
+			clearInterval(timer);
+			if (onScreen && !hovered && !document.hidden) timer = window.setInterval(step, EVERY);
+		};
+		new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; run(); }, { threshold: 0.25 }).observe(reel);
+		reel.addEventListener("pointerenter", () => { hovered = true; run(); });
+		reel.addEventListener("pointerleave", () => { hovered = false; run(); });
+		document.addEventListener("visibilitychange", run);
+	}
+</script>
+
+<style>
+	.reel {
+		/* Tune by eye (from Figma 841:6: frame 1062×494, centre screen 685×371, side screen 501×270) */
+		--slide-w: 64.5%; /* centre screen width, share of the frame */
+		--gap: 92%; /* distance between screen centres, share of a screen's width */
+		--side-scale: 0.62; /* screens off the centre: smaller as they go sideways, so arriving reads as coming forward */
+		--side-blur: 12px; /* how out of focus a screen is before it reaches the centre */
+		--speed: 1300ms; /* the glide itself (was 900): slower, so the scale-up reads */
+		--ease: cubic-bezier(0.32, 0.72, 0, 1); /* fast start, long soft landing */
+		/* Edge: the blur and the white each reach in their own distance; sliders on localhost (HeroReel script) */
+		--edge-blur: 16px; /* blur strength */
+		--blur-reach: 24; /* how far in from the sides the blur goes, % of the frame (a plain number) */
+		--fade: 24%; /* how far in from the sides the white goes */
+		--fade-v: 12%; /* the same, top and bottom */
+		--fade-white: 1; /* how white the very edge is, 0–1 */
+
+		position: relative;
+		aspect-ratio: 1062 / 494;
+		overflow: clip;
+		border-radius: 4px;
+		background: #fff;
+	}
+	.slide {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: var(--slide-w);
+		aspect-ratio: 685 / 371;
+		transform: translate(-50%, -50%) translateX(calc(var(--pos) * var(--gap))) scale(var(--side-scale));
+		/* Off the centre: invisible and out of focus. A screen fades in and pulls into focus as it
+		   arrives, so only the one you're meant to look at is there. */
+		opacity: 0;
+		filter: blur(var(--side-blur));
+		transition: transform var(--speed) var(--ease), opacity var(--speed) var(--ease), filter var(--speed) var(--ease);
+		will-change: transform, opacity, filter;
+	}
+	.slide.is-center { transform: translate(-50%, -50%) scale(1); z-index: 1; opacity: 1; filter: blur(0px); }
+	/* Parked off the frame: invisible both before and after, so skip painting its blurred layer. */
+	.slide.is-out { opacity: 0; visibility: hidden; }
+	.slide :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+
+	/* Inside edge: blur first, then white on top, both strongest at the frame edge.
+	   The blur layer runs well past the frame (the reel clips it), so the blur has screen pixels to sample at the very edge
+	   instead of the transparent outside, which is what drew the thin dark lines down the sides. */
+	.edge {
+		position: absolute;
+		inset: 0 calc(var(--edge-blur) * -3);
+		z-index: 2;
+		pointer-events: none;
+		backdrop-filter: blur(var(--edge-blur));
+		-webkit-backdrop-filter: blur(var(--edge-blur));
+		--pad: calc(var(--edge-blur) * 3); /* the overhang on each side */
+		--reach: calc((100% - 2 * var(--pad)) * var(--blur-reach) / 100); /* % of the frame, not of this wider layer */
+		--m: linear-gradient(90deg, #000 var(--pad), transparent calc(var(--pad) + var(--reach)), transparent calc(100% - var(--pad) - var(--reach)), #000 calc(100% - var(--pad)));
+		mask: var(--m);
+		-webkit-mask: var(--m);
+	}
+	.fade {
+		position: absolute;
+		inset: -1px;
+		z-index: 3;
+		pointer-events: none;
+		/* Eased ramp (white → clear), so it reads as a soft gradient, not a white band. --r is the reach, set per direction. */
+		--a: var(--fade-white);
+	}
+	.fade::before,
+	.fade::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		--ramp: rgb(255 255 255 / var(--a)), rgb(255 255 255 / calc(var(--a) * 0.7)) calc(var(--r) * 0.2),
+			rgb(255 255 255 / calc(var(--a) * 0.42)) calc(var(--r) * 0.42), rgb(255 255 255 / calc(var(--a) * 0.18)) calc(var(--r) * 0.68),
+			rgb(255 255 255 / calc(var(--a) * 0.05)) calc(var(--r) * 0.88), transparent var(--r);
+	}
+	.fade::before { --r: var(--fade); background: linear-gradient(to right, var(--ramp)), linear-gradient(to left, var(--ramp)); }
+	.fade::after { --r: var(--fade-v); background: linear-gradient(to bottom, var(--ramp)), linear-gradient(to top, var(--ramp));
+	}
+
+	@media (max-width: 809.98px) {
+		.reel { --slide-w: 78%; --gap: 96%; --fade: 12%; --blur-reach: 12; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.slide { transition: none; }
+	}
+</style>

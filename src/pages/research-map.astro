@@ -1,0 +1,19 @@
+---
+// Standalone view of the causal loop map, for checking the transcription.
+import Base from "../layouts/Base.astro";
+import SleepMap from "../components/research/SleepMap.astro";
+---
+
+<Base title="Sleep map — draft" preloadFonts={[]}>
+	<main class="wrap">
+		<h1>Causal loop map, as drawn</h1>
+		<p>Transcribed from slide 11 of the jury deck. Dashed links with a <b>?</b> are ones we couldn't read for sure. Hover a variable to see what it touches; click anything for details.</p>
+		<SleepMap />
+	</main>
+</Base>
+
+<style>
+	.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; font-family: "Google Sans Flex", system-ui, sans-serif; color: #0a0a0a; }
+	h1 { font-size: 28px; font-weight: 600; margin: 0 0 8px; }
+	p { max-width: 62ch; color: #4f4f4f; margin: 0 0 12px; line-height: 1.5; }
+</style>

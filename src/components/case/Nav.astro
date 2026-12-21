@@ -1,0 +1,66 @@
+---
+// Port of Framer component navbar_2
+import BlurMark from "./BlurMark.astro";
+import logo from "../../assets/case/marks/nav-logo.svg";
+
+const links = [
+	{ label: "Work", href: "/#work" },
+	{ label: "Lab.", href: "https://piyush-lab.vercel.app/", external: true },
+	{ label: "About", href: "/about" },
+	{ label: "Contact", href: "mailto:piyush.bhayekar@nift.ac.in" },
+];
+---
+
+<header class="case-nav">
+	<a class="logo" href="/" aria-label="Piyush Bhayekar, home">
+		<BlurMark src={logo} alt="" blur={1} glitch={2} />
+	</a>
+	<nav aria-label="Main">
+		<ul>
+			{links.map((l) => (
+				<li>
+					<a class="wipe" href={l.href} {...(l.external ? { target: "_blank", rel: "noopener" } : {})}>{l.label}{l.external && <span class="sr-only"> (opens in new tab)</span>}</a>
+				</li>
+			))}
+		</ul>
+	</nav>
+</header>
+
+<style>
+	.case-nav {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 24px 32px;
+	}
+	.logo {
+		display: block;
+		width: 88px;
+	}
+	ul {
+		display: flex;
+		gap: 32px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: flex; /* no inline strut: item height = link height, like Framer */
+	}
+	.wipe {
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.2;
+	}
+
+	@media (max-width: 809.98px) {
+		.case-nav {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 32px;
+			padding: 24px;
+		}
+	}
+</style>

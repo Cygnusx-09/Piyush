@@ -1,0 +1,337 @@
+---
+// Contact, right end of the nav: a glass pill that opens a small box (Piyush, 2026-12-16).
+// Same email and profiles as the case-study footer. Behaviour: src/scripts/nav-contact.ts. Glass: nav-glass.tsx.
+const MAIL_OPENS = true; // on hover and while the box is open the envelope opens and a letter comes out; false = still icon
+const email = "bhayekarpiyush@gmail.com";
+const profiles = [
+	{ label: "Instagram", href: "https://www.instagram.com/piyushbhayekar/" },
+	{ label: "Are.na", href: "https://www.are.na/piyush-bhayekar-n4fdcbjxue0/channels" },
+	{ label: "GitHub", href: "https://github.com/Cygnusx-09" },
+];
+const line = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" } as const;
+// icons: Lucide (ISC), like the rest of the nav
+---
+
+<div class="contact" data-contact data-mail={MAIL_OPENS ? "" : undefined}>
+	<button class="trigger" type="button" aria-expanded="false" aria-controls="contact-box" data-glass-host data-contact-trigger>
+		<span class="pill" data-glass-host data-contact-pill aria-hidden="true"></span>
+		<span class="face">
+			{/* Lucide "mail" cut into parts that move, plus a letter; closed it is the same drawing.
+			    The flap is in two parts, so its tip can slip behind the letter. */}
+			<svg class="mail" {...line}>
+				<clipPath id="mail-mouth"><path d="M-2 -8H26V10H22L13.03 15.7a1.94 1.94 0 0 1-2.06 0L2 10H-2Z" /></clipPath>
+				<path d="M2 7v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7" />
+				<path class="lid" d="M2 7V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1" />
+				<path class="flap" d="M2 7l4 2.548M22 7l-4 2.548" />
+				<path class="flap tip" d="M18 9.548l-4.991 3.179a2 2 0 0 1-2.009 0L6 9.548" />
+				<g clip-path="url(#mail-mouth)"><path class="letter" d="M6 24V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v20M10 7h4" /></g>
+				<path class="fold" d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10" />
+			</svg>
+			<span class="text">Contact</span>
+		</span>
+	</button>
+	<div class="box" id="contact-box" role="group" aria-label="Contact" data-contact-box>
+		<div class="email">
+			<a class="row" href={`mailto:${email}`}>{email}</a>
+			<button class="copy" type="button" data-copy={email} aria-label="Copy email">
+				<svg class="idle" {...line}><rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+				<svg class="done" {...line}><path d="M20 6 9 17l-5-5" /></svg>
+			</button>
+			<span class="sr-only" role="status" data-copy-status></span>
+		</div>
+		<ul>
+			{profiles.map((p) => (
+				<li>
+					<a class="row" href={p.href} target="_blank" rel="noopener">
+						{p.label}<span class="sr-only"> (opens in new tab)</span>
+						<svg {...line}><path d="M7 7h10v10" /><path d="M7 17 17 7" /></svg>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</div>
+
+<script>
+	import { navContact } from "../scripts/nav-contact";
+	navContact(document.querySelector<HTMLElement>("[data-contact]")!);
+</script>
+
+<style>
+	.contact {
+		/* eyeball-tunable */
+		--box-w: 296px;
+		--box-pad: 6px; /* box edge → rows */
+		--row-r: 12px; /* box corner = row corner + padding, so the curves run parallel */
+		--row-h: 44px;
+		--in: 180ms;
+		--out: 130ms; /* leaves faster than it arrives */
+		--mail: 200ms; /* the flap */
+		--mail-letter: 380ms; /* the letter coming up */
+		--mail-spring: cubic-bezier(0.3, 1.6, 0.5, 1); /* 1.6 = how far it springs past; 1 = no bounce */
+		--curve: cubic-bezier(0.23, 1, 0.32, 1);
+
+		position: relative;
+		pointer-events: auto; /* the nav strip itself lets clicks through to the page */
+	}
+	button {
+		border: 0;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.trigger {
+		position: relative;
+		isolation: isolate;
+		display: block;
+		box-sizing: border-box;
+		height: var(--bar-h);
+		padding: 0 24px 0 22px; /* icon side 2px less, so both look equal */
+		border-radius: 999px;
+		background: #fff;
+		color: #111;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 4px 16px rgb(0 0 0 / 0.08);
+		transition: transform 160ms var(--curve);
+	}
+	.trigger:active,
+	.copy:active {
+		transform: scale(0.97);
+	}
+	/* its part of the nav's one travelling pill: under the cursor, and resting here while the box is open */
+	.pill {
+		position: absolute;
+		z-index: 0;
+		inset: var(--pad) auto var(--pad) 0; /* left, width and how much shows: nav-pill.ts, one pill for the whole row */
+		border-radius: 999px;
+		background: var(--pill-fill, #fff);
+		box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+		opacity: 0;
+		pointer-events: none;
+	}
+	.pill :global(canvas) {
+		opacity: var(--pill-solid, 1);
+	}
+	.trigger:focus-visible .pill,
+	.contact[data-open] .pill {
+		opacity: 1;
+		transform: none;
+	}
+	:global([data-pill="black"]) .trigger:focus-visible .face,
+	:global([data-pill="black"]) .contact[data-open] .face {
+		color: #fff;
+	}
+	.face {
+		transition: color 160ms ease;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: var(--gap);
+		white-space: nowrap;
+	}
+	.face svg {
+		width: var(--icon);
+		height: var(--icon);
+	}
+	/* --out 0 = closed, 1 = letter out. Opening: flap, then letter. Closing: letter, then flap. */
+	.mail {
+		--out: 0;
+		--flap-wait: 90ms;
+		--letter-wait: 0ms;
+		--letter-time: 160ms;
+		--letter-curve: cubic-bezier(0.4, 0, 0.6, 1);
+		overflow: visible;
+		transform: translateY(calc(var(--out) * 1.5px)); /* taller when open: back to the middle */
+		transition: transform var(--mail) var(--curve) var(--flap-wait);
+	}
+	.contact[data-mail][data-open] .mail {
+		--out: 1;
+		--flap-wait: 0ms;
+		--letter-wait: 80ms;
+		--letter-time: var(--mail-letter);
+		--letter-curve: var(--mail-spring);
+	}
+	.lid,
+	.flap {
+		transform-box: view-box;
+		transform-origin: 12px 7px; /* the hinge */
+		transition: transform var(--mail) var(--curve) var(--flap-wait), opacity 80ms ease var(--flap-wait);
+	}
+	.lid {
+		transform: scaleY(calc(1 - var(--out)));
+		opacity: calc(1 - var(--out));
+	}
+	.flap {
+		transform: scaleY(calc(1 - 2 * var(--out)));
+	}
+	.tip {
+		opacity: calc(1 - var(--out));
+		transition: transform var(--mail) var(--curve) var(--flap-wait), opacity 80ms ease calc(var(--letter-wait) + 50ms);
+	}
+	.fold {
+		opacity: var(--out);
+		transition: opacity 80ms ease var(--flap-wait);
+	}
+	.letter {
+		transform: translateY(calc((1 - var(--out)) * 16px)); /* closed: all of it is below the envelope's mouth */
+		transition: transform var(--letter-time) var(--letter-curve) var(--letter-wait);
+	}
+	.text {
+		padding-top: 1px; /* level with the icon, as in the bar */
+	}
+
+	.box {
+		position: absolute;
+		top: calc(100% + 8px);
+		right: 0;
+		box-sizing: border-box;
+		width: min(var(--box-w), 100vw - 2 * 24px);
+		padding: var(--box-pad);
+		border-radius: calc(var(--row-r) + var(--box-pad));
+		background: #fff;
+		box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 2px 6px rgb(0 0 0 / 0.05), 0 16px 40px rgb(0 0 0 / 0.14);
+		transform-origin: calc(100% - var(--trigger-mid, 66px)) -8px; /* grows out of the pill: its middle, just above the box */
+		/* closed */
+		visibility: hidden;
+		opacity: 0;
+		transform: scale(0.96);
+		transition: transform var(--out) var(--curve), opacity var(--out) var(--curve), visibility 0s var(--out);
+	}
+	.contact[data-open] .box {
+		visibility: inherit; /* not `visible`: Home hides the whole nav while About grows */
+		opacity: 1;
+		transform: none;
+		transition: transform var(--in) var(--curve), opacity var(--in) var(--curve), visibility 0s;
+	}
+	.contact[data-instant] .box {
+		transition: none; /* opened or closed from the keyboard */
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		box-sizing: border-box;
+		height: var(--row-h);
+		padding-inline: 14px 12px;
+		border-radius: var(--row-r);
+		color: #111;
+		font-size: 0.9375rem;
+		text-decoration: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.row svg {
+		width: 16px;
+		height: 16px;
+		color: #737373;
+	}
+	.email {
+		display: flex;
+		margin-bottom: 13px;
+		position: relative;
+	}
+	.email::after {
+		content: "";
+		position: absolute;
+		inset: auto 14px -7px;
+		height: 1px;
+		background: rgb(0 0 0 / 0.08);
+	}
+	.email .row {
+		flex: 1;
+		min-width: 0;
+	}
+	.copy {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: var(--row-h);
+		height: var(--row-h);
+		padding: 0;
+		border-radius: var(--row-r);
+		background: none;
+		transition: transform 160ms var(--curve);
+	}
+	.copy svg {
+		grid-area: 1 / 1;
+		width: 18px;
+		height: 18px;
+		transition: opacity 150ms ease, transform 150ms var(--curve);
+	}
+	.copy .done,
+	.copy[data-copied] .idle {
+		opacity: 0;
+		transform: scale(0.9);
+	}
+	.copy[data-copied] .done {
+		opacity: 1;
+		transform: none;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 2px;
+	}
+	.box :focus-visible {
+		outline-offset: -2px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.contact[data-mail] .trigger:hover .mail {
+			--out: 1;
+			--flap-wait: 0ms;
+			--letter-wait: 80ms;
+			--letter-time: var(--mail-letter);
+			--letter-curve: var(--mail-spring);
+		}
+		.trigger:hover .pill {
+			opacity: 1;
+			transform: none;
+		}
+		:global([data-pill="black"]) .trigger:hover .face {
+			color: #fff;
+		}
+		.row:hover,
+		.copy:hover {
+			background: #f3f3f3;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.mail,
+		.lid,
+		.flap,
+		.letter,
+		.fold {
+			transition: none; /* open or closed, nothing swings */
+		}
+		.box,
+		.pill,
+		.trigger:active,
+		.copy:active {
+			transform: none;
+		}
+	}
+	/* phones: the icon alone, in a circle */
+	@media (max-width: 519.98px) {
+		.contact {
+			--trigger-mid: 26px;
+		}
+		.trigger {
+			width: var(--bar-h);
+			padding: 0;
+		}
+		.face {
+			justify-content: center;
+		}
+		.text {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+</style>

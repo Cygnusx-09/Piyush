@@ -1,0 +1,315 @@
+---
+// ScrollLoupe: section index for long case-study pages (≥1024px), fixed on the right edge.
+// Picked from the 5 SectionIndex feels (it was "1 · Magnify"); SectionIndex.astro stays as the playground.
+//
+// - The lines stand for the whole page, top → bottom. One line per screen of scrolling (≥10), more if two sections
+//   would sit closer than 3 lines; never taller than 60% of the screen (then the lines move closer).
+// - A dock-style lens swells the lines around where you are, 1:1 with scroll (CSS scroll timeline). All lines are one
+//   grey: position and sections show by length only. Section starts are a little longer.
+// - The current section = the last one whose top has come up past TRIGGER of the screen height (0.65 = 65% down,
+//   a little before mid-screen, so the name is already right as you start reading). Its name sits beside the lens and rolls
+//   (GSAP) when it changes: shared leading words slide, other letters roll one line in the scroll direction, shrinking,
+//   blurring and fading through a soft-edged box.
+// - Hover / Tab: every section name shows on its line, the current one bold; click one to glide there.
+// - Reduced motion or no scroll timeline: lens rests on the current section; names cross-fade.
+//
+// Usage: <ScrollLoupe sections={[["context", "Context"], ["problem", "The Problem"]]} />  (ids of elements on the page)
+
+interface Props {
+	/** [element id, label] for each section, top to bottom. */
+	sections: [string, string][];
+	/** Accessible name of the nav. */
+	label?: string;
+}
+const { sections, label = "Sections" } = Astro.props;
+const LINES = 12; // starting count; the script recounts for the page
+---
+
+<nav class="loupe" aria-label={label} style={`--n:${LINES - 1}`}>
+	<ol class="labels">
+		{sections.map(([id, text]) => <li><a href={`#${id}`} data-spy={id}>{text}</a></li>)}
+	</ol>
+	<div class="track" aria-hidden="true">
+		<div class="strip">{Array.from({ length: LINES }, (_, i) => <i style={`--i:${i}`} />)}</div>
+		<span class="you"><span class="name" data-name /></span>
+	</div>
+</nav>
+
+<script>
+	import { gsap } from "gsap";
+
+	// Where on the screen a section starts counting, from the top (0.5 = middle). Section marks use the same point.
+	const TRIGGER = 0.65;
+	// Line count
+	const MIN_LINES = 10, SEC_APART = 3, RAIL_MAX = 0.6, MIN_GAP = 6;
+	// Name roll (s / yPercent). Out accelerates away, in decelerates home, overlapping.
+	const ROLL_OUT = 0.34, ROLL_IN = 0.62, STAGGER = 0.02, SLIDE = 0.45, IN_AT = 0.08, TRAVEL = 110;
+	const FAR = { scale: 0.72, blur: 4 }; // a letter at the end of its travel (opacity 0)
+	const REST_REDUCED = 0.2; // s, cross-fade under reduced motion
+
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	const timeline = CSS.supports("animation-timeline: scroll()");
+
+	for (const rail of document.querySelectorAll<HTMLElement>(".loupe")) {
+		const links = new Map([...rail.querySelectorAll<HTMLAnchorElement>("[data-spy]")].map((a) => [a.dataset.spy!, a]));
+		const ids = [...links.keys()];
+		const strip = rail.querySelector<HTMLElement>(".strip")!;
+		const name = rail.querySelector<HTMLElement>("[data-name]")!;
+		let ticks = [...strip.querySelectorAll<HTMLElement>("i")];
+		let n = ticks.length - 1;
+		const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
+		const shareOf = (el: HTMLElement) => Math.min(1, Math.max(0, (el.getBoundingClientRect().top + scrollY - innerHeight * TRIGGER) / maxScroll()));
+		const lineOf = (el: HTMLElement) => Math.round(shareOf(el) * n);
+
+		// ---- lines: count, build, snap to device pixels, mark section starts ----
+		const count = () => {
+			rail.style.removeProperty("--gap");
+			const gap = parseFloat(getComputedStyle(rail).getPropertyValue("--gap")) || 16;
+			const tall = innerHeight * RAIL_MAX;
+			const most = Math.floor(tall / MIN_GAP) + 1;
+			let lines = Math.max(MIN_LINES, Math.round(document.documentElement.scrollHeight / innerHeight) + 1);
+			const shares = ids.map((id) => document.getElementById(id)).filter(Boolean).map((el) => shareOf(el!));
+			const apart = (k: number) => shares.every((s, j) => j === 0 || Math.round(s * (k - 1)) - Math.round(shares[j - 1] * (k - 1)) >= SEC_APART);
+			while (lines < most && !apart(lines)) lines++;
+			lines = Math.min(lines, most);
+			if ((lines - 1) * gap > tall) rail.style.setProperty("--gap", `${tall / (lines - 1)}px`);
+			return lines;
+		};
+		const build = (lines: number) => {
+			if (lines === ticks.length) return;
+			const model = ticks[0]; // cloned so new lines keep Astro's scoped-style attribute
+			ticks.forEach((t) => t.remove());
+			ticks = Array.from({ length: lines }, (_, i) => {
+				const t = model.cloneNode() as HTMLElement;
+				t.className = "";
+				t.style.setProperty("--i", String(i));
+				return t;
+			});
+			strip.prepend(...ticks);
+			n = lines - 1;
+			rail.style.setProperty("--n", String(n));
+		};
+		// Hairlines on whole device pixels: 1.5px at 125% scaling smears thicker while scrolling otherwise.
+		const snap = () => {
+			const d = devicePixelRatio || 1;
+			rail.style.setProperty("--line-h", `${Math.max(1, Math.round(1.5 * d)) / d}px`);
+			const g = Math.round((parseFloat(getComputedStyle(rail).getPropertyValue("--gap")) || 16) * d) / d;
+			rail.style.setProperty("--gap", `${g}px`);
+			rail.style.top = `${Math.round((innerHeight / 2 - (n * g) / 2) * d) / d}px`;
+		};
+		const place = () => {
+			rail.style.removeProperty("--line-h");
+			build(count());
+			snap();
+			ticks.forEach((t) => t.classList.remove("mark"));
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (!el) continue;
+				const at = lineOf(el);
+				ticks[at]?.classList.add("mark");
+				links.get(id)!.parentElement!.style.setProperty("--at", String(at));
+				if (links.get(id)!.hasAttribute("aria-current")) rail.style.setProperty("--cur", String(at));
+			}
+		};
+		place();
+		addEventListener("resize", place);
+		addEventListener("load", place);
+
+		// ---- the name: GSAP roll ----
+		let tl: gsap.core.Timeline | null = null;
+		const words = (text: string) => {
+			const r = Object.assign(document.createElement("span"), { className: "row" });
+			for (const w of text.split(/( )/).filter(Boolean)) {
+				const ws = Object.assign(document.createElement("span"), { className: "w" });
+				for (const c of w) ws.append(Object.assign(document.createElement("span"), { className: "ch", textContent: c }));
+				r.append(ws);
+			}
+			return r;
+		};
+		const away = (y: number) => ({ yPercent: y, scale: FAR.scale, opacity: 0, filter: `blur(${FAR.blur}px)` });
+		const home = { yPercent: 0, scale: 1, opacity: 1, filter: "blur(0px)" };
+		const roll = (text: string, dir: number) => {
+			tl?.progress(1).kill(); // a roll still running ends at once; only the newest name stays
+			tl = null;
+			name.querySelectorAll(".row").forEach((r, i, all) => i < all.length - 1 && r.remove());
+			const old = name.querySelector<HTMLElement>(".row");
+			const next = words(text);
+			name.append(next);
+			if (!old) return;
+			if (reduce) {
+				tl = gsap.timeline({ onComplete: () => old.remove() })
+					.to(old, { opacity: 0, duration: REST_REDUCED, ease: "none" })
+					.from(next, { opacity: 0, duration: REST_REDUCED, ease: "none" }, 0);
+				return;
+			}
+			const ow = [...old.children] as HTMLElement[], nw = [...next.children] as HTMLElement[];
+			let keep = 0; // leading words both names share ("The" in The Problem → The Outcome)
+			while (keep < ow.length && keep < nw.length && ow[keep].textContent === nw[keep].textContent) keep++;
+			if (keep === ow.length || keep === nw.length) keep = 0;
+			const outChars = ow.slice(keep).flatMap((w) => [...w.children]);
+			const inChars = nw.slice(keep).flatMap((w) => [...w.children]);
+			tl = gsap.timeline({ onComplete: () => { old.remove(); gsap.set(inChars, { clearProps: "filter,transform" }); tl = null; } });
+			for (let i = 0; i < keep; i++) {
+				const dx = ow[i].getBoundingClientRect().left - nw[i].getBoundingClientRect().left;
+				gsap.set(ow[i], { opacity: 0 });
+				tl.fromTo(nw[i], { x: dx }, { x: 0, duration: SLIDE, ease: "power3.out" }, ROLL_OUT * 0.5);
+			}
+			const from = keep ? "start" : "end";
+			tl.to(outChars, { ...away(-TRAVEL * dir), duration: ROLL_OUT, ease: "power2.in", stagger: { each: STAGGER, from } }, 0)
+				.to(outChars, { opacity: 0, duration: ROLL_OUT * 0.8, ease: "power1.in", stagger: { each: STAGGER, from } }, 0)
+				.fromTo(inChars, away(TRAVEL * dir), { ...home, duration: ROLL_IN, ease: "expo.out", stagger: { each: STAGGER, from } }, IN_AT);
+		};
+
+		// ---- current section ----
+		let shownAt = 0, shown = "";
+		const show = (id: string) => {
+			const k = ids.indexOf(id);
+			const text = links.get(id)?.textContent ?? "";
+			if (k < 0 || shown === text) return;
+			const dir = k >= shownAt ? 1 : -1;
+			shownAt = k;
+			shown = text;
+			links.forEach((a) => a.removeAttribute("aria-current"));
+			links.get(id)!.setAttribute("aria-current", "true");
+			roll(text, dir);
+			const line = lineOf(document.getElementById(id)!);
+			rail.style.setProperty("--cur", String(line));
+			if (!timeline || reduce) rail.style.setProperty("--p", String(line));
+		};
+		// the last section whose top has come up past TRIGGER; above the first counts as the first
+		const current = () => {
+			let at = ids[0];
+			for (const id of ids) {
+				const el = document.getElementById(id);
+				if (el && el.getBoundingClientRect().top <= innerHeight * TRIGGER) at = id;
+			}
+			show(at);
+		};
+		// root: document = this page's viewport, also inside an iframe (otherwise the outer window is used)
+		const spy = new IntersectionObserver(current, { root: document, rootMargin: `0px 0px -${Math.round((1 - TRIGGER) * 100)}% 0px` });
+		ids.forEach((id) => { const el = document.getElementById(id); if (el) spy.observe(el); });
+		current();
+
+		// ---- going places ----
+		// Pages with Lenis (CaseLayout) glide with it, so the trip matches the page's own scroll feel.
+		// Lenis puts `lenis` on <html> and listens for its own scrollTo; without it, the browser's smooth scroll.
+		const go = (top: number) => {
+			const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number) => void } }).__lenis;
+			if (lenis && !reduce) lenis.scrollTo(top);
+			else scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+		};
+		links.forEach((a, id) => a.addEventListener("click", (e) => {
+			const el = document.getElementById(id);
+			if (!el) return;
+			e.preventDefault();
+			go(el.getBoundingClientRect().top + scrollY - innerHeight * 0.2);
+			history.replaceState(null, "", `#${id}`);
+			if (e.detail > 0) a.blur(); // mouse click: let it close again; keyboard focus stays
+		}));
+		strip.addEventListener("click", (e) => {
+			const i = ticks.indexOf(e.target as HTMLElement);
+			if (i >= 0) go((i / n) * maxScroll());
+		});
+	}
+</script>
+
+<style>
+	/* --t: 0 (top) → 1 (bottom), driven 1:1 by the page scroll. --p = the same in lines (0 → --n). */
+	@property --t { syntax: "<number>"; inherits: true; initial-value: 0; }
+	@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+	.loupe { display: none; }
+	@media (min-width: 1024px) {
+		.loupe {
+			--gap: 16px; /* line pitch */
+			--line-h: 1.5px;
+			--line: #c8c8c6; /* every line, one grey */
+			--plain-w: 10px; /* a line */
+			--sec-w: 16px; /* where a section starts */
+			--you-w: 32px; /* the line you're on */
+			--lens: 2.5; /* how many lines the swell reaches each side */
+			--muted: #6c6c6c; /* the name */
+			--ink: #222; /* current name in the open list */
+			--quiet: #9a9a97; /* other names in the open list */
+			--other: 0.68; /* other names' size vs the current one */
+			--grow: 750ms cubic-bezier(0.4, 0, 0.2, 1); /* name size change as the current section changes */
+			--hover-scale: 0.78; /* a hovered name grows only this far (not to full size), so it hints, not jumps */
+			--hover: 220ms cubic-bezier(0.22, 1, 0.36, 1); /* quick, soft landing */
+			--travel: 360ms cubic-bezier(0.2, 0.8, 0.2, 1); /* name to its line on hover */
+			--names-out: 360ms ease-out;
+			--names: 0;
+			--p: calc(var(--t) * var(--n));
+			will-change: transform; /* drawn the same at rest and mid-scroll */
+			display: block; position: fixed; right: 0; z-index: 5;
+			top: calc(50svh - var(--n) * var(--gap) / 2);
+			font-family: "Google Sans Flex", system-ui, sans-serif;
+		}
+		.loupe:is(:hover, :focus-within) { --names: 1; }
+		/* while open, the hover area reaches over the names so moving to one doesn't close it */
+		.loupe:is(:hover, :focus-within)::before { content: ""; position: absolute; top: -16px; bottom: -16px; right: 0; width: 200px; }
+		@supports (animation-timeline: scroll()) {
+			.loupe { animation: loupe-scroll linear both; animation-timeline: scroll(root); }
+			@keyframes loupe-scroll { from { --t: 0; } to { --t: 1; } }
+		}
+
+		.track { position: relative; }
+		.strip { position: relative; display: flex; flex-direction: column; align-items: end; gap: calc(var(--gap) - var(--line-h)); cursor: pointer; }
+		/* every line is --you-w long, scaled down from its right end: only `scale` changes. Eased s² bulge, like the Dock. */
+		.strip i {
+			--d: max(calc(var(--p) - var(--i)), calc(var(--i) - var(--p))); /* distance from you, in lines */
+			--s: max(0, calc(1 - var(--d) / var(--lens)));
+			--base: var(--plain-w);
+			display: block; width: var(--you-w); height: var(--line-h); transform-origin: right;
+			scale: calc((var(--base) + (var(--you-w) - var(--base)) * var(--s) * var(--s)) / var(--you-w)) 1;
+			background: var(--line);
+		}
+		.strip i.mark { --base: var(--sec-w); }
+		@media (hover: hover) and (pointer: fine) {
+			.strip:hover i { transition: scale 120ms ease-out; } /* only while pointing: during scroll it would thicken the lines */
+			.strip i:hover { scale: 1 1; }
+		}
+
+		/* the name rides beside your line; on hover it glides to its section's line (offset on .name, so .you stays 1:1) */
+		.you { position: absolute; right: 0; top: 0; height: var(--line-h); display: flex; justify-content: end; align-items: center; pointer-events: none; translate: 0 calc(var(--p) * var(--gap)); }
+		/* taller box with soft top and bottom: rolling letters fade out through it instead of being sliced */
+		.name {
+			--edge: 1.6em;
+			display: grid; justify-items: end; width: 96px; margin-right: calc(var(--you-w) + 8px);
+			padding-block: var(--edge); margin-block: calc(var(--edge) * -1);
+			overflow: clip;
+			mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) calc(var(--edge) * 0.45), rgb(0 0 0 / 0.8) calc(var(--edge) * 0.8), #000 var(--edge), #000 calc(100% - var(--edge)), rgb(0 0 0 / 0.8) calc(100% - var(--edge) * 0.8), rgb(0 0 0 / 0.35) calc(100% - var(--edge) * 0.45), transparent);
+			color: var(--muted); font-size: 14px; line-height: 1.3; white-space: nowrap;
+			transition: translate var(--travel), color var(--travel), font-weight var(--travel);
+		}
+		.loupe:is(:hover, :focus-within) .name { translate: 0 calc((var(--cur, 0) - var(--p)) * var(--gap)); color: var(--ink); font-weight: 500; }
+		.name :global(.row) { grid-area: 1 / 1; display: block; }
+		.name :global(.w), .name :global(.ch) { display: inline-block; white-space: pre; }
+
+		/* the full list, shown on hover / focus; the current entry is the rolling name itself, so its own copy hides */
+		.labels { position: absolute; top: 0; right: calc(var(--you-w) + 8px); margin: 0; padding: 0; list-style: none; }
+		.labels li { position: absolute; right: 0; top: calc(var(--at, 0) * var(--gap)); translate: 0 -50%; }
+		.labels a {
+			display: block; font-size: 14px; line-height: 1.3; color: var(--quiet); text-decoration: none; white-space: nowrap;
+			transform-origin: right center; scale: var(--other);
+			opacity: var(--names); translate: calc((1 - var(--names)) * 6px) 0; pointer-events: none;
+			transition: opacity var(--names-out), translate var(--names-out), scale var(--grow), font-weight var(--grow), color var(--grow);
+		}
+		.loupe:is(:hover, :focus-within) .labels a {
+			pointer-events: auto;
+			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--grow), font-weight var(--grow), color var(--grow);
+		}
+		.labels a[aria-current] { scale: 1; font-weight: 500; color: var(--ink); visibility: hidden; }
+		/* pointing: a small, fast grow + darker; leaving it shrinks back just as fast */
+		.loupe:is(:hover, :focus-within) .labels a:not([aria-current]) {
+			transition: opacity 300ms ease-out, translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), scale var(--hover), color var(--hover);
+		}
+		.labels a:not([aria-current]):hover { scale: var(--hover-scale); color: #000; }
+		.labels a:focus-visible { outline: 1.5px solid #000; outline-offset: 2px; border-radius: 2px; visibility: visible; }
+
+		@media (prefers-reduced-motion: reduce) {
+			.loupe { animation: none; }
+			.strip i, .labels a, .name { transition: none !important; }
+			.labels a { translate: none; }
+		}
+	}
+</style>

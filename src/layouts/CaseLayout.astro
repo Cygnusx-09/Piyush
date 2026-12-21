@@ -1,0 +1,47 @@
+---
+// Shared frame for case-study pages: Satoshi + nav + page content + footer, Lenis smooth scroll.
+import Base from "./Base.astro";
+import OldNav from "../components/case/Nav.astro"; // Framer-era nav, kept for USE_OLD_NAV
+import SiteNav from "../components/HomeNav.astro";
+import Footer from "../components/case/Footer.astro";
+import "../styles/case.css";
+import "lenis/dist/lenis.css";
+
+interface Props {
+	title: string;
+	description?: string;
+	/** Pages whose Framer main stack holds nav + content + footer (with a zero-height Lenis first child) get its gap above and between them. */
+	stackGap?: number;
+	/** true shows the old shared footer. Off everywhere since 2026-12-19 while a new footer is designed; the old one is kept on /canvas ("Footer (old) · component"). */
+	footer?: boolean;
+	/** false hides the shared nav, so a page can render its own (Home). */
+	nav?: boolean;
+	/** Fonts to preload (files in /public/fonts, no extension). Default: Satoshi, the Framer case studies' font. */
+	preloadFonts?: string[];
+	/** Lenis wheel distance per notch (1 = the browser's own). Lower = slower scroll. */
+	scrollSpeed?: number;
+	/** Lenis lerp: how quickly the page catches up with the wheel (Lenis default 0.1). Lower = floatier. */
+	scrollCatch?: number;
+}
+const { title, description, stackGap, footer = false, nav = true, preloadFonts = ["Satoshi-Regular", "Satoshi-Medium", "Satoshi-Bold"], scrollSpeed, scrollCatch } = Astro.props;
+const USE_OLD_NAV = false; // true = back to the Framer logo nav on every case study
+const Nav = USE_OLD_NAV ? OldNav : SiteNav;
+---
+
+<Base title={title} description={description} preloadFonts={preloadFonts}>
+	<div class="case" data-scroll-speed={scrollSpeed} data-scroll-catch={scrollCatch} style={stackGap ? `display:flex;flex-direction:column;gap:${stackGap}px;--nav-shift:${stackGap}px` : undefined}>
+		{nav && <Nav />}
+		<slot />
+		{footer && <Footer />}
+	</div>
+</Base>
+
+<script>
+	// Framer's Lenis component (smooth on). Skipped under reduced motion; `anchors` keeps "Back to top" smooth.
+	import Lenis from "lenis";
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		const d = document.querySelector<HTMLElement>(".case")?.dataset ?? {};
+		const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: Number(d.scrollCatch ?? 0.1), wheelMultiplier: Number(d.scrollSpeed ?? 1) });
+		(window as unknown as { __lenis: Lenis }).__lenis = lenis; // localhost tuning panels; ScrollLoupe glides with it
+	}
+</script>

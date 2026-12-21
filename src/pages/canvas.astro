@@ -1,0 +1,301 @@
+---
+// Working canvas (localhost only): real pages laid out side by side. Items live in src/canvas/registry.ts.
+import Base from "../layouts/Base.astro";
+import { items } from "../canvas/registry";
+
+if (import.meta.env.PROD) return Astro.redirect("/404");
+---
+
+<Base title="Canvas · Piyush Bhayekar" description="Working canvas">
+	<div class="cv" tabindex="0" aria-label="Canvas. Drag empty space to pan, Ctrl + wheel to zoom, arrow keys pan, + and − zoom, 1 fits all, 0 resets." data-canvas>
+		<div class="bg" data-bg></div>
+		<div class="world" data-world>
+			<svg class="links" data-links aria-hidden="true" width="1" height="1"></svg>
+			{items.map((it) => (
+				<section class="item" data-item={it.id} style={`width:${it.width}px`} aria-label={it.name}>
+					<div class="bar">
+						<button class="name" type="button" data-name={it.name} title="Click to copy this name">{it.name}</button>
+						<span class="handle" data-handle={it.id} tabindex="0" role="button" aria-label={`Move ${it.name}. Arrow keys move it, Shift for bigger steps.`} title="Drag to move">⋮⋮</span>
+					</div>
+					<div class="shot">
+						<iframe src={it.src} title={it.name} style={`width:${it.width}px;height:${it.height ?? 900}px`} loading="eager"></iframe>
+						<div class="pick" data-pick></div>
+						<div class="marks-clip"><div class="marks" data-marks></div></div>
+					</div>
+				</section>
+			))}
+		</div>
+		<div class="shield" data-shield hidden></div>
+
+		<form class="composer" data-composer hidden>
+			<p class="target" data-target></p>
+			<div class="row">
+				<textarea data-input rows="1" placeholder="What should change here?" aria-label="Comment"></textarea>
+				<button class="send" type="submit" aria-label="Save comment">↑</button>
+			</div>
+			<div class="row small">
+				<button type="button" data-done hidden>Mark done</button>
+				<button type="button" data-delete hidden>Delete</button>
+				<span class="hint">Enter to save · Shift+Enter new line · Esc to close</span>
+			</div>
+		</form>
+
+		<div class="controls" role="toolbar" aria-label="Camera">
+			<button type="button" data-act="out" aria-label="Zoom out">−</button>
+			<span class="zoom" data-zoom-label aria-live="off">40%</span>
+			<button type="button" data-act="in" aria-label="Zoom in">+</button>
+			<button type="button" data-act="fit">Fit all</button>
+			<button type="button" data-act="reset">Reset</button>
+			<span class="sep" aria-hidden="true"></span>
+			<button type="button" data-act="theme">Dark</button>
+			<span class="sep" aria-hidden="true"></span>
+			<button type="button" class="comment-btn" data-act="comment" aria-pressed="false" title="Comment (C)">Comment<span class="count" data-comment-count></span></button>
+		</div>
+		<p class="status" data-status role="status" aria-live="polite"></p>
+	</div>
+</Base>
+
+<script>
+	import { mountCanvas } from "../canvas/controller";
+	import { mountComments } from "../canvas/comments";
+	const shell = document.querySelector<HTMLElement>("[data-canvas]");
+	if (shell) {
+		const prev = { x: document.documentElement.style.overscrollBehaviorX, o: document.documentElement.style.overflow };
+		document.documentElement.style.overscrollBehaviorX = "none";
+		document.documentElement.style.overflow = "hidden";
+		const stop = mountCanvas(shell);
+		const stopComments = mountComments(shell);
+		addEventListener("pagehide", () => {
+			stopComments();
+			stop();
+			document.documentElement.style.overscrollBehaviorX = prev.x;
+			document.documentElement.style.overflow = prev.o;
+		}, { once: true });
+	}
+</script>
+
+<style>
+	/* Canvas colours. Dark changes the canvas only; the pages keep their real (light) look. */
+	.cv {
+		--c-bg: #f4f4f2;
+		--c-label: #555;
+		--c-label-hi: #111;
+		--c-handle: #999;
+		--c-handle-bg: #e6e6e3;
+		--c-frame: rgb(0 0 0 / 0.08);
+		--c-wire: #9a9a95;
+		--c-node: #f4f4f2;
+		--c-panel: #fff;
+		--c-panel-text: #333;
+		--c-panel-hover: #f0f0ee;
+		--c-muted: #777;
+		--c-ok: #2f7d32;
+	}
+	.cv[data-theme="dark"] {
+		--c-bg: #161616;
+		--c-label: #a8a8a8;
+		--c-label-hi: #f2f2f2;
+		--c-handle: #6e6e6e;
+		--c-handle-bg: #2a2a2a;
+		--c-frame: rgb(255 255 255 / 0.1);
+		--c-wire: #5e5e5e;
+		--c-node: #161616;
+		--c-panel: #222;
+		--c-panel-text: #e6e6e6;
+		--c-panel-hover: #2e2e2e;
+		--c-muted: #999;
+		--c-ok: #7cc47f;
+		color-scheme: dark;
+	}
+	.cv {
+		position: fixed;
+		inset: 0;
+		overflow: hidden;
+		overscroll-behavior: none;
+		background: var(--c-bg);
+		transition: background-color 0.2s;
+		cursor: default;
+		touch-action: none;
+		outline: none;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+	}
+	.cv:focus-visible { box-shadow: inset 0 0 0 2px #2f6fed; }
+	.bg { position: absolute; inset: 0; }
+	.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --iz: 1; }
+	.item { position: absolute; left: 0; top: 0; }
+	/* node lines sit under the screens; overflow lets paths reach any canvas coordinate */
+	.links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+	.links :global(path) { fill: none; stroke: var(--c-wire); stroke-width: calc(2px * var(--iz)); }
+	.links :global(circle) { fill: var(--c-node); stroke: var(--c-wire); stroke-width: calc(2px * var(--iz)); r: calc(6px * var(--iz)); }
+	.links :global(text) {
+		fill: var(--c-label);
+		font-size: calc(12px * var(--iz));
+		text-anchor: middle;
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		paint-order: stroke; /* canvas-coloured outline keeps the label readable where lines cross */
+		stroke: var(--c-bg);
+		stroke-width: calc(6px * var(--iz));
+		stroke-linejoin: round;
+	}
+	.bar {
+		position: absolute;
+		left: 0;
+		bottom: 100%;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		transform: scale(var(--iz));
+		transform-origin: 0 100%;
+		padding-bottom: 8px;
+		white-space: nowrap;
+	}
+	.name {
+		all: unset;
+		font-size: 13px;
+		color: var(--c-label);
+		cursor: default;
+		border-radius: 4px;
+		padding: 2px 4px;
+		margin-left: -4px;
+	}
+	.name:hover { color: var(--c-label-hi); }
+	.name.copied::after { content: " · copied"; color: var(--c-ok); }
+	.handle {
+		font-size: 12px;
+		letter-spacing: -2px;
+		color: var(--c-handle);
+		padding: 2px 8px;
+		border-radius: 4px;
+		cursor: default;
+		touch-action: none;
+		user-select: none;
+	}
+	.handle:hover { color: var(--c-label-hi); background: var(--c-handle-bg); }
+	.name:focus-visible, .handle:focus-visible, .controls button:focus-visible { outline: 2px solid #2f6fed; outline-offset: 2px; }
+	iframe {
+		display: block;
+		border: 0;
+		background: #fff;
+		box-shadow: 0 0 0 1px var(--c-frame);
+	}
+	.shield { position: absolute; inset: 0; z-index: 10; cursor: default; }
+
+	/* Comment mode: a pick layer over each preview catches clicks and drags; marks show the selection and pins */
+	.shot { position: relative; }
+	.pick { position: absolute; inset: 0; display: none; cursor: crosshair; }
+	.cv:global(.commenting) .pick { display: block; }
+	.marks-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+	.marks { position: absolute; left: 0; top: 0; }
+	.marks :global(.hl) {
+		position: absolute;
+		outline: calc(2px * var(--iz)) solid #2f6fed;
+		background: rgb(47 111 237 / 0.06);
+		border-radius: calc(2px * var(--iz));
+		pointer-events: none;
+	}
+	.marks :global(.hl.area) { outline-style: dashed; }
+	.marks :global(.pin) {
+		all: unset;
+		position: absolute;
+		width: 24px;
+		height: 24px;
+		border-radius: 12px 12px 12px 2px;
+		background: #2f6fed;
+		color: #fff;
+		font: 600 12px/24px "Google Sans Flex", system-ui, sans-serif;
+		text-align: center;
+		transform: translate(0, -100%) scale(var(--iz));
+		transform-origin: 0 100%;
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+		pointer-events: auto;
+		cursor: pointer;
+	}
+	.marks :global(.pin.done) { background: #7a7a7a; }
+	.marks :global(.pin:focus-visible) { outline: 2px solid #111; outline-offset: 2px; }
+
+	.composer {
+		position: absolute;
+		left: 0;
+		top: 0;
+		z-index: 30;
+		width: min(440px, calc(100vw - 24px));
+		padding: 8px 8px 8px 16px;
+		background: var(--c-panel);
+		color: var(--c-panel-text);
+		border-radius: 24px;
+		box-shadow: 0 0 0 1px var(--c-frame), 0 10px 30px rgb(0 0 0 / 0.14);
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+	}
+	.composer[hidden] { display: none; }
+	.composer .target { margin: 2px 0 8px; font-size: 12px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.composer .row { display: flex; align-items: flex-end; gap: 8px; }
+	.composer textarea {
+		flex: 1;
+		resize: none;
+		border: 0;
+		outline: none;
+		background: transparent;
+		color: inherit;
+		font: 18px/1.35 "Google Sans Flex", system-ui, sans-serif;
+		padding: 8px 0;
+	}
+	.composer .send {
+		all: unset;
+		flex: none;
+		width: 40px;
+		height: 40px;
+		border-radius: 16px;
+		background: #111;
+		color: #fff;
+		font-size: 18px;
+		text-align: center;
+		line-height: 40px;
+		cursor: default;
+	}
+	.cv[data-theme="dark"] .composer .send { background: #f2f2f2; color: #111; }
+	.composer .send:focus-visible, .composer .small button:focus-visible { outline: 2px solid #2f6fed; outline-offset: 2px; }
+	.composer .small { margin-top: 4px; align-items: center; font-size: 12px; }
+	.composer .small button { all: unset; padding: 2px 8px; border-radius: 4px; color: var(--c-panel-text); cursor: default; }
+	.composer .small button:hover { background: var(--c-panel-hover); }
+	.composer .small button[hidden] { display: none; }
+	.composer .hint { margin-left: auto; color: var(--c-muted); }
+	.comment-btn[aria-pressed="true"] { background: #2f6fed !important; color: #fff !important; }
+	.count:not(:empty) { margin-left: 8px; padding: 0 8px; border-radius: 8px; background: #2f6fed; color: #fff; font-size: 11px; }
+	.comment-btn[aria-pressed="true"] .count:not(:empty) { background: #fff; color: #2f6fed; }
+	.cv:global(.space) iframe { pointer-events: none; }
+
+	.controls {
+		position: absolute;
+		right: 16px;
+		bottom: 16px;
+		z-index: 20;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		padding: 4px;
+		background: var(--c-panel);
+		border-radius: 8px;
+		box-shadow: 0 0 0 1px var(--c-frame), 0 2px 8px rgb(0 0 0 / 0.06);
+		font-size: 13px;
+	}
+	.controls button {
+		all: unset;
+		cursor: default;
+		padding: 4px 8px;
+		border-radius: 4px;
+		color: var(--c-panel-text);
+	}
+	.controls button:hover { background: var(--c-panel-hover); }
+	.sep { width: 1px; height: 16px; margin: 0 4px; background: var(--c-frame); }
+	.zoom { min-width: 3.2em; text-align: center; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+	.status {
+		position: absolute;
+		left: 16px;
+		bottom: 16px;
+		z-index: 20;
+		margin: 0;
+		font-size: 13px;
+		color: var(--c-panel-text);
+		user-select: text;
+	}
+</style>
