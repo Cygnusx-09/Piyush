@@ -35,3 +35,6 @@ public/fonts/Satoshi-*.woff2
 
 # Stop hook bookkeeping
 .claude/hooks/.state/
+
+.vercel
+.env*
