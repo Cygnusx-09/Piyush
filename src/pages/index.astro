@@ -26,11 +26,17 @@ import fxSukhiPhone from "../assets/framer-thumbs/sukhi-phone.webp";
 import fxBar from "../assets/framer-thumbs/browser-bar.png";
 import fxSukhiPoster from "../assets/framer-thumbs/sukhisoul-site-poster.webp";
 import SiteFrameThumb from "../components/SiteFrameThumb.astro";
+import PageLoader from "../components/PageLoader.astro";
 import fxSukhi from "../assets/framer-thumbs/sukhisoul.jpg";
 // import fxCrd from "../assets/framer-thumbs/crd.jpg"; // Khadi Wool keeps its own picture (Piyush, 2026-12-22)
 import fxBakery from "../assets/framer-thumbs/bakery.webp";
 
 // true = the thumbnails from the Framer site; false = the ones picked for this site before (2026-12-22)
+// First-visit loader: 000 → 100 odometer at the centre, then the hero reveal (2026-12-22). false → straight in, as before.
+const LOADER = true;
+// Entrance (2026-12-22): nav, project index and the first projects fade and rise in a short sequence, after the loader on a
+// first visit and at once on later ones, together with the intro's Color Reveal. false → everything just appears.
+const ENTRANCE = true;
 const FRAMER_THUMBS = true;
 const work = [
 	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Creative tech · Craft design tool", img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain", reel: morii.hero },
@@ -72,14 +78,17 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 
 <Base title="Piyush Bhayekar — Product designer & HCI researcher" description="Piyush designs mobile and web experiences through research, design and code." preloadFonts={["GoogleSansFlex-wght"]}>
 	<HomeNav />
-	<main class="home">
+	<main class="home" data-entrance={ENTRANCE ? "" : undefined}>
+		{LOADER && <PageLoader />}
 		<!-- Color Reveal: keep the text back until its paint arrives (5s at most), so it never flashes first.
 		     Plays every time Home opens; not for reduced motion. -->
 		<script is:inline>
 			(() => {
 				if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+				if (document.querySelector("main[data-entrance]")) document.documentElement.classList.add("enter-wait");
 				document.documentElement.classList.add("reveal-wait");
-				setTimeout(() => document.documentElement.classList.remove("reveal-wait"), 5000);
+				// the loader (when up) leaves by 6s: count the fallback from there
+				setTimeout(() => document.documentElement.classList.remove("reveal-wait"), document.documentElement.classList.contains("loading") ? 11000 : 5000);
 			})();
 		</script>
 		<!-- a soft white mist at the bottom of the screen: the page fades and blurs into it (2026-12-17) -->
@@ -332,6 +341,10 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	}
 	.intro > * {
 		position: relative; /* above the paint */
+	}
+	/* Entrance: held back until it plays (ENTRANCE) */
+	:global(.enter-wait :is([data-site-nav], .loupe, #work .sec-head, #work .cards > li)) {
+		opacity: 0;
 	}
 	:global(.reveal-wait) .intro > * {
 		opacity: 0;
@@ -749,6 +762,35 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 		}
 	}
 
+	{
+		// Entrance: what's on the first screen comes in, in this order, as the intro's Color Reveal starts.
+		// Web Animations, not CSS transitions, so they don't fight the nav's own transitions (it slides away on scroll).
+		const ENTER_MS = 700; // each element's fade-and-rise
+		const ENTER_STEP = 90; // ms between one element and the next
+		const ENTER_RISE = 14; // px each rises from (the nav drops from above instead)
+		const ENTER_EASE = "cubic-bezier(.2, .7, .2, 1)"; // fast start, long soft landing
+		const html = document.documentElement;
+		const go = () => {
+			const cards = [...document.querySelectorAll<HTMLElement>("#work .cards > li")].filter((li) => li.getBoundingClientRect().top < innerHeight * 1.1).slice(0, 3);
+			const order: [HTMLElement | null, number][] = [
+				[document.querySelector("[data-site-nav]"), -ENTER_RISE * 0.6],
+				[document.querySelector(".loupe"), ENTER_RISE],
+				[document.querySelector("#work .sec-head"), ENTER_RISE],
+				...cards.map((c): [HTMLElement, number] => [c, ENTER_RISE]),
+			];
+			order.forEach(([el, y], i) => {
+				if (!el) return;
+				el.animate([{ opacity: 0, translate: `0 ${y}px` }, { opacity: 1, translate: "0 0" }], { duration: ENTER_MS, delay: i * ENTER_STEP, easing: ENTER_EASE, fill: "backwards" });
+			});
+			html.classList.remove("enter-wait"); // same frame as the animations start: no flash
+		};
+		if (html.classList.contains("enter-wait")) {
+			if (html.classList.contains("loading")) addEventListener("loader-done", go, { once: true });
+			else go();
+			setTimeout(() => html.classList.remove("enter-wait"), 8000); // never leave anything hidden
+		}
+	}
+
 	import Lenis from "lenis";
 	import { colorReveal } from "../scripts/color-reveal/reveal";
 
@@ -757,7 +799,10 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	const root = document.documentElement;
 	const painted = document.querySelector<HTMLElement>("[data-color-reveal]");
 	if (COLOR_REVEAL && painted && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-		void document.fonts.ready.then(() => {
+		void document.fonts.ready
+			// with the loader up, the reveal waits for it to go: it is the first thing seen after the count
+			.then(() => root.classList.contains("loading") && new Promise((r) => addEventListener("loader-done", r, { once: true })))
+			.then(() => {
 			// after a very slow load the text is already there and being read: leave it
 			colorReveal(painted, root.classList.contains("reveal-wait"));
 			root.classList.remove("reveal-wait");
@@ -775,6 +820,10 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 	const SCROLL_SPEED = 1.3; // distance per wheel notch / trackpad swipe (1 = the browser's own)
 	const lenis = reduce ? null : new Lenis({ autoRaf: true, anchors: true, lerp: SCROLL_CATCH, wheelMultiplier: SCROLL_SPEED, touchMultiplier: SCROLL_SPEED });
 	if (lenis) (window as unknown as { __lenis: Lenis }).__lenis = lenis; // ScrollLoupe glides with it
+	if (lenis && root.classList.contains("loading")) {
+		lenis.stop(); // no scrolling under the loader
+		addEventListener("loader-done", () => lenis.start(), { once: true });
+	}
 
 	// Snap between projects: when scrolling settles inside the work list, it glides so one project sits centred.
 	// A small nudge is enough to go on to the next one (never pulled back to where you were); a long flick lands

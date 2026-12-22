@@ -120,8 +120,11 @@ const year = new Date().getFullYear();
 )}
 
 <script>
-	// The lawn under the footer: its code loads when the footer is about a screen away, and it only animates while seen.
-	// Building it holds the browser for a moment, so it waits for a pause in scrolling (2026-12-22: it was a visible hitch).
+	// The lawn under the footer: built in the background once the page has settled (EARLY), so it is ready long before
+	// the footer; it only animates while seen. Building holds the browser ~0.1 s, so it still waits for a pause in scrolling
+	// (2026-12-22: it was a visible hitch). EARLY = false → built only when the footer is about a screen away, as before.
+	const EARLY = true;
+	const SETTLE = 800; // ms after the page is done (load + nav glass ready) before the lawn is built
 	const QUIET = 150, LONGEST = 1500; // ms without scrolling; ms it waits at most
 	let moved = -QUIET;
 	addEventListener("scroll", () => (moved = performance.now()), { passive: true });
@@ -151,7 +154,21 @@ const year = new Date().getFullYear();
 				(await import("../scripts/garden-tune")).mountTune(() => (key) => garden?.retune(key));
 			}
 		};
-		new IntersectionObserver(([e]) => e.isIntersecting && !booting && boot().catch((err) => (console.error("garden", err), (host.hidden = true))), { rootMargin: "100% 0px" }).observe(host);
+		const go = () => !booting && boot().catch((err) => (console.error("garden", err), (host.hidden = true)));
+		new IntersectionObserver(([e]) => e.isIntersecting && go(), { rootMargin: "100% 0px" }).observe(host);
+		if (EARLY) {
+			const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((r) => addEventListener("load", r, { once: true }));
+			// the nav's glass is heavier: let it go first, but wait at most 1.5 s (on a cold browser its background build
+			// takes ~3 s, and the lawn doesn't need to wait for that)
+			const glass = new Promise((r) => {
+				if ("glassReady" in document.documentElement.dataset) return r(0);
+				addEventListener("glass-ready", r, { once: true });
+				setTimeout(r, 1500);
+			});
+			// Home is rarely idle (the reveal paints every frame), so don't wait long for it
+			const idle = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 600 }) : setTimeout(f, 200));
+			Promise.all([loaded, glass]).then(() => setTimeout(() => idle(go), SETTLE));
+		}
 		new IntersectionObserver(([e]) => {
 			seen = e.isIntersecting;
 			garden?.run(seen);
@@ -386,7 +403,7 @@ const year = new Date().getFullYear();
 		height: var(--garden-h);
 		margin-top: calc(-1 * var(--sheet-r)); /* the lawn runs under the corners */
 		clip-path: inset(0);
-		background: #3b6e2a; /* the lawn grows out of this exact green: BARE in garden-strip.ts */
+		background: #fff; /* the lawn grows out of this: BARE in garden-strip.ts (was the flat green #3b6e2a; GREEN_BASE there) */
 	}
 	.garden-layer {
 		position: fixed;

@@ -943,14 +943,14 @@ export const DESIGN_HEIGHT = 120
 /** The shader's uniforms for a row of droplets (GlassLens.droplets): four at most. */
 const DROP_NAMES = ['uDrops[0]', 'uDrops[1]', 'uDrops[2]', 'uDrops[3]']
 
-const VERTEX = `#version 300 es
+export const VERTEX = `#version 300 es
 in vec2 a;
 void main() { gl_Position = vec4(a, 0.0, 1.0); }
 `
 
 // Two pictures of the surroundings mixed into the one the glass reads (MIRROR.fade). uMix: where
 // the old picture lies from the new one, in its own widths and heights, and how much of the new one.
-const MIX = `#version 300 es
+export const MIX = `#version 300 es
 precision highp float;
 uniform sampler2D uWas, uNext;
 uniform vec4 uMix;
@@ -961,7 +961,7 @@ void main() {
 }
 `
 
-const FRAGMENT = `#version 300 es
+export const FRAGMENT = `#version 300 es
 precision highp float;
 uniform vec2 uSize, uCenter, uHalf, uLightDir, uRoom;
 uniform float uUnit, uDevicePx, uRadius, uBevel, uBodyX, uBand, uFieldRadius;

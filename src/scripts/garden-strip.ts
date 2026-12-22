@@ -38,7 +38,10 @@ export async function loadFont() {
 	await face.load().catch(() => {}); // nothing loads: the browser's cursive stands in
 }
 const THINNEST = 17; // small letters are thickened to about this, or the grass hides them
-const BARE = [0x3b / 255, 0x6e / 255, 0x2a / 255]; // the flat green it grows from: must match `.garden` background in SiteFooter.astro
+// What the grass grows out of: must match `.garden` background in SiteFooter.astro. GREEN_BASE = true → the flat green
+// (#3b6e2a) it grew from until 2026-12-22, when Piyush dropped that green box ("now have time to load"): it grows from white.
+const GREEN_BASE = false;
+const BARE = GREEN_BASE ? [0x3b / 255, 0x6e / 255, 0x2a / 255] : [1, 1, 1];
 const GRASS = { shade: [0.055, 0.235, 0.1], mid: [0.23, 0.51, 0.18], sun: [0.665, 0.81, 0.36], cut: [0.91, 0.92, 0.61] };
 const CH = 320; // height of the hidden word / cut map, in its own pixels
 // ----------------------------------------------------------------------------
@@ -198,7 +201,10 @@ export function startGarden(canvas: HTMLCanvasElement, word: string) {
 
 	// ---- the word: drawn on a hidden canvas; "cut" eases towards it, letter by letter ----
 	let letters = 0, progress = 0, writing = false;
-	let grow = calm.matches ? 1 : 0; // 0 → 1 the first time the strip is seen
+	// GROW = false (Piyush 2026-12-22: "no reveal animation on the grass"): the lawn is there, grown, from its first frame.
+	// true → it grows in (CFG.growTime) the first time the strip is seen.
+	const GROW = false;
+	let grow = calm.matches || !GROW ? 1 : 0;
 	let wordInk = new Float32Array(CW * CH);
 	const turn = new Float32Array(CW * CH).fill(1e9);
 	const cut = new Float32Array(CW * CH), cutBytes = new Uint8Array(CW * CH);

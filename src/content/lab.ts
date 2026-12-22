@@ -49,7 +49,7 @@ export const experiments: Experiment[] = [
 	// the newest, right after the first three (his call, 2026-12-21)
 	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
 	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
-	{ id: "E-122", title: "Webcam thermal vision", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)
+	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)
 	// titles: his "keep the drafts" (2026-12-21); no tools line
 	{ id: "E-120", title: "Hatched lettering brush", tools: "", still: e120, video: "/lab/e-120.mp4" },
 	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },

@@ -114,11 +114,12 @@ const links = [
 	// Apple's rule: leaving is quicker than arriving, and it never moves while you are at the top,
 	// mid-gesture past a threshold, or anywhere near the end of the page.
 	{
-		const TOP = 80; // above this the bar always shows: it belongs to the top of the page
+		const TOP = 72; // above this the bar always shows: it belongs to the top of the page (was 80; 72, Piyush 2026-12-22)
 		const DOWN = 8; // px of downward scroll before it leaves — ignores jitter and trackpad drift
-		const UP = 24; // px of upward scroll before it returns: coming back costs more, so it doesn't flicker
-		const END = 120; // this close to the bottom it stays: there is nothing below to reveal
+		const UP = 56; // px scrolled back up, in total since the lowest point, before it returns (was 24 per frame; 56, Piyush 2026-12-22)
+		const END = 0; // this close to the bottom it stays shown. Was 120; 0 = it hides all the way down to the end (Piyush 2026-12-22)
 		let last = scrollY;
+		let low = scrollY; // the furthest down since the bar last moved: the way back up is measured from here
 		let away = false;
 		let queued = false;
 
@@ -130,10 +131,11 @@ const links = [
 			// focus inside the nav, or an open menu, keeps it in place: never pull it from under the pointer
 			const held = header.contains(document.activeElement) || !!header.querySelector("[aria-expanded='true']");
 			let next = away;
-			if (y <= TOP || bottom <= END || held) next = false;
+			if (y <= TOP || (END > 0 && bottom <= END) || held) next = false;
 			else if (d > DOWN) next = true;
-			else if (d < -UP) next = false;
+			else if (low - y >= UP) next = false;
 			if (Math.abs(d) > 2) last = y; // only a real move becomes the new reference
+			if (y > low || next !== away) low = y; // going further down, or the bar just moved: measure the way up from here
 			if (next !== away) {
 				away = next;
 				header.toggleAttribute("data-away", away);
@@ -152,15 +154,37 @@ const links = [
 	// GLASS = false → flat white bar, flat black pill.
 	const GLASS = true;
 	if (GLASS && !document.querySelector("[data-no-glass]")) { // a page can opt out: /dashboard-explorations
-		const start = () => void import("../scripts/nav-glass");
-		// The glass's first draw builds its WebGL shader in one go: the page locks up ~2.3 s. Waiting this long (ms) lets the page
-		// show and scroll first; the lock-up still happens, later (2026-12-22, he chose this over a rewrite). 0 = start when idle.
-		const GLASS_DELAY = 2000;
+		// WARMUP: build the glass's shaders in the background first (scripts/glass-warmup.ts), so its start no longer
+		// locks the page. false → the kit builds them itself, in one ~2.5 s block, as before 2026-12-22.
+		const WARMUP = true;
+		// A browser that can't build them in the background (Firefox) keeps the flat nav: the glass would lock it ~2.7 s.
+		const start = () =>
+			void (WARMUP ? import("../scripts/glass-warmup").then((m) => m.warmGlass()) : Promise.resolve(true))
+				.then((ok) => ok && import("../scripts/nav-glass"))
+				.finally(() => {
+					document.documentElement.dataset.glassReady = ""; // for scripts that start listening late (the footer lawn)
+					dispatchEvent(new Event("glass-ready"));
+				}); // PageLoader waits for this (also when the glass is skipped)
+		// Wait this long (ms) before starting the glass, then start when the browser is idle. Was 2000 to push the old ~2.3 s
+		// lock-up past first paint; with WARMUP the lock-up is gone, so it starts as soon as the page is idle (2026-12-22).
+		// If WARMUP is turned off, put 2000 back.
+		const GLASS_DELAY = 0;
 		const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 300));
 		const idle = () => setTimeout(whenIdle, GLASS_DELAY);
 		// A page with a load intro ([data-page-intro], e.g. /morii) fires "page-intro-done" when it ends: the glass's WebGL
 		// setup blocks the main thread, and starting it mid-intro froze the animation (the jitter on reload). Fallback 3s.
-		if (document.querySelector("[data-page-intro]")) {
+		// Home's first-visit loader (PageLoader.astro): with the warm-up the glass gets ready behind the count, so it is
+		// there when the loader fades. Without it the lock-up would freeze the count: then it waits for the loader to go.
+		if (document.documentElement.classList.contains("loading")) {
+			if (WARMUP) requestAnimationFrame(() => setTimeout(start, 0));
+			else {
+				let go = false;
+				const once = () => { if (!go) { go = true; idle(); } };
+				addEventListener("loader-done", once, { once: true });
+				setTimeout(once, 7000);
+			}
+		}
+		else if (document.querySelector("[data-page-intro]")) {
 			let go = false;
 			const once = () => { if (!go) { go = true; idle(); } };
 			addEventListener("page-intro-done", once, { once: true });

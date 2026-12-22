@@ -1,0 +1,128 @@
+---
+// Home's first-visit loader (2026-12-22, Piyush). A dot-matrix ripple centred on a white screen; then the hero reveal.
+// It had a 000 → 100 odometer beside it (Flyo's drums); he kept only the dots. That version:
+// ../versions/PageLoader-with-odometer-2026-12-22.astro.
+//
+// The dots are "dotm-square-12 / Origin Wave" from dotmatrix.zzzzshawn.cloud (zzzzshawn/matrix; its licence allows use
+// inside a product, not republishing it as a component). Ported from React to plain markup + its CSS: an opacity-only
+// CSS animation, so it keeps going while scripts are busy.
+//
+// It stays until the page has loaded and the nav's glass is ready (HomeNav fires "glass-ready" once its shaders are
+// built in the background, scripts/glass-warmup.ts), at least MIN_MS, at most MAX_MS.
+// Once per tab session (sessionStorage), never for reduced motion. Off: LOADER = false in src/pages/index.astro.
+// Fires "loader-done" on window as it fades; index.astro starts the Color Reveal on it.
+
+// a 5×5 grid, the ripple starts at cell (2,2) and spreads in rings (Manhattan distance)
+const ORIGIN = [1, 1];
+const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floor(i / 5) - ORIGIN[0]) + Math.abs((i % 5) - ORIGIN[1])));
+---
+
+<div class="page-loader" data-page-loader aria-hidden="true">
+	<div class="dmx" style="--dmx-speed: 0.7407">
+		{dots.map((ring) => <span style={`--ring: ${ring}`}></span>)}
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		// eye-tunable
+		const MIN_MS = 1200; // stays at least this long, so it never just flashes
+		const HOLD_MS = 150; // once everything is ready, this much more before it fades
+		const MAX_MS = 5000; // leaves by then whatever happens (slow phone, no WebGL)
+
+		const root = document.documentElement;
+		const el = document.querySelector("[data-page-loader]");
+		let seen = false;
+		try { seen = sessionStorage.getItem("loader-seen") === "1"; } catch {}
+		if (!el || seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			el?.remove();
+			return;
+		}
+		root.classList.add("loading");
+		try { sessionStorage.setItem("loader-seen", "1"); } catch {}
+
+		let gone = false;
+		const leave = () => {
+			if (gone) return;
+			gone = true;
+			el.classList.add("out");
+			root.classList.remove("loading");
+			dispatchEvent(new Event("loader-done"));
+			setTimeout(() => el.remove(), 600);
+		};
+		const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+		const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((r) => addEventListener("load", r, { once: true }));
+		const glass = new Promise((r) => addEventListener("glass-ready", r, { once: true }));
+		Promise.all([wait(MIN_MS), loaded, glass]).then(() => setTimeout(leave, HOLD_MS));
+		setTimeout(leave, MAX_MS);
+	})();
+</script>
+
+<style>
+	.page-loader {
+		/* eye-tunable */
+		--dmx-size: 36px; /* the matrix box; dots are 5px with 2px gaps, as dotm-square-12 ships */
+		--loader-out: 450ms; /* fade-out */
+
+		position: fixed;
+		inset: 0;
+		z-index: 1000;
+		display: grid;
+		place-items: center;
+		background: #fff;
+		color: var(--black-900, #111);
+		transition: opacity var(--loader-out) cubic-bezier(.4, 0, .2, 1);
+	}
+	.page-loader.out {
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* only shown while the inline script says so: no flash for repeat visits or reduced motion */
+	:global(html:not(.loading)) .page-loader:not(.out) {
+		display: none;
+	}
+
+
+	/* dot matrix: dotm-square-12 "Origin Wave" (dotmatrix-loader.css, .dmx-center-origin-ripple) */
+	.dmx {
+		--dmx-cycle: 1500ms;
+		--dmx-opacity-base: 0.16;
+		--dmx-opacity-mid: 0.32;
+		--dmx-opacity-peak: 1;
+		width: var(--dmx-size);
+		height: var(--dmx-size);
+		display: grid;
+		grid-template-columns: repeat(5, 5px);
+		grid-template-rows: repeat(5, 5px);
+		gap: 2px;
+		place-content: center;
+		flex: none;
+	}
+	.dmx span {
+		display: block;
+		border-radius: 999px;
+		background: currentColor;
+		animation: dmx-origin calc(var(--dmx-cycle) * var(--dmx-speed, 1)) ease-in-out infinite;
+		animation-delay: calc(var(--ring, 0) * 0.16 * var(--dmx-cycle) * var(--dmx-speed, 1));
+		opacity: calc(0.5 * (var(--dmx-opacity-base) + var(--dmx-opacity-mid)));
+		will-change: opacity;
+	}
+	/* the original also animates a --dmx-bloom-level custom property; it's dropped, as it would pull the animation
+	   off the compositor and freeze it during the glass lock-up (and bloom is off in this variant) */
+	@keyframes dmx-origin {
+		0%,
+		100% {
+			opacity: calc(0.625 * var(--dmx-opacity-base));
+		}
+		34% {
+			opacity: var(--dmx-opacity-peak);
+		}
+		60% {
+			opacity: calc(0.5 * (var(--dmx-opacity-base) + var(--dmx-opacity-mid)));
+		}
+	}
+
+	:global(html.loading) {
+		overflow: hidden; /* no scrolling the page under the loader */
+	}
+</style>
