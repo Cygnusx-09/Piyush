@@ -29,7 +29,7 @@ const B = (t: string): Seg => ({ t, b: true });
 export const crd = {
 	title: "Khadi Wool of Bikaner — Piyush Bhayekar",
 	description: "A short-term ethnographic study of the khadi wool communities of Bikaner, Rajasthan: field research, craft documentation and research insights.",
-	next: "/dashboard-explorations",
+	next: "/morii",
 	hero: { src: hero, alt: "An artisan in white spinning yarn at a wooden charkha in a blue-walled room stacked with wool" },
 	tags: ["Field Research", "Craft documentation", "Ethnographic Study\u00A0"],
 	titleBold: "Nuanced Realities of Khadi Wool in Bikaner\u00A0",

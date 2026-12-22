@@ -33,7 +33,7 @@ const B = (t: string): Seg => ({ t, b: true });
 export const sukhisoul = {
 	title: "SukhiSoul — Piyush Bhayekar",
 	description: "UX case study: redesigning SukhiSoul's habit app after an honest audit, usability testing and user research.",
-	next: "/crd",
+	next: "/dashboard-explorations",
 	hero: {
 		name: "SukhiSoul",
 		headline: "This one mistake changed our design process entirely",

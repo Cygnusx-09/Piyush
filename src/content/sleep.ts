@@ -22,6 +22,7 @@ import b7 from "../assets/sleep/screen-b7-lastnight.webp";
 import type { Step } from "../components/research/FlowPlayer.astro";
 
 export const sleep = {
+	next: "/crd", // Next Project order (Piyush 2026-12-22): OkCupid → SukhiSoul → Dashboard → Surabhi Bakery → Sleep debt → Khadi → Morii → OkCupid
 	title: "Mapping the sleep debt college students carry, our own included",
 	description:
 		"A systems-thinking study of why students lose sleep — the loops that keep us awake, and where a small push could change the whole system.",
