@@ -108,6 +108,9 @@ function NavGlass() {
 						optics={{ tintColor: "#fff", refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow }}
 						swell={CHIP_WOBBLE}
 						pull={CHIP_WOBBLE}
+						// what the chip's glass pictures: only its own heading row (white). Default was the whole page, and
+						// on Home that meant painting the moving Lab strip and its videos: a 2.4 s freeze (2026-12-22).
+						backdrop=".sec-head"
 					/>,
 					host,
 				),

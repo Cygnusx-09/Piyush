@@ -16,7 +16,7 @@ const way = !["/", "/about"].includes(path); // the Back pill: not on the main p
 const BACK_FOLDS = true; // Back is an arrow until you hover or Tab to it, then its word opens like the bar's icons (2026-12-18). false = arrow + word always
 const back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>'; // Lucide arrow-left
 const links = [
-	{ label: "Work", icon: navIcons.work, href: "/#work", on: ["/", "/okcupid", "/sukhisoul", "/branding"] },
+	{ label: "Work", icon: navIcons.work, href: "/#work", on: ["/", "/okcupid", "/sukhisoul", "/branding", "/dashboard-explorations"] },
 	{ label: "Research", icon: navIcons.research, href: "/#research", on: ["/sleep-debt", "/crd"] },
 	{ label: "Lab", icon: navIcons.lab, href: "https://piyush-lab.vercel.app/", external: true, on: [] as string[] },
 	{ label: "About", icon: navIcons.about, href: "/about", on: ["/about"] },
@@ -151,9 +151,13 @@ const links = [
 	// Liquid glass, once the page is up (React + WebGL2, so it must not hold up the first paint).
 	// GLASS = false → flat white bar, flat black pill.
 	const GLASS = true;
-	if (GLASS) {
+	if (GLASS && !document.querySelector("[data-no-glass]")) { // a page can opt out: /dashboard-explorations
 		const start = () => void import("../scripts/nav-glass");
-		const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 300));
+		// The glass's first draw builds its WebGL shader in one go: the page locks up ~2.3 s. Waiting this long (ms) lets the page
+		// show and scroll first; the lock-up still happens, later (2026-12-22, he chose this over a rewrite). 0 = start when idle.
+		const GLASS_DELAY = 2000;
+		const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1200 }) : setTimeout(start, 300));
+		const idle = () => setTimeout(whenIdle, GLASS_DELAY);
 		// A page with a load intro ([data-page-intro], e.g. /morii) fires "page-intro-done" when it ends: the glass's WebGL
 		// setup blocks the main thread, and starting it mid-intro froze the animation (the jitter on reload). Fallback 3s.
 		if (document.querySelector("[data-page-intro]")) {

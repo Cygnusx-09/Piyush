@@ -4,6 +4,10 @@
 
 ## NEXT (start here after context clear) - updated 2026-12-21
 - **First: Claude Code setup check (2026-12-21):** `/hooks` does not open in the desktop app; wiring checked by reading both settings files (OK). Confirmed firing in a real session (stamp 09:07, 2026-12-21). The setup (hook, deny rules, verify skill, CLAUDE.md fixes) is uncommitted: snapshot when he says. Deny rules cover Bash only; PowerShell equivalents are his to add by hand (Claude is blocked from editing settings).
+0a. **Dashboard explorations = the fifth project (2026-12-22), LIVE on Vercel, uncommitted.** Page `/dashboard-explorations` (copy: `src/content/dashboard.ts`): short summary, then the dashboard live in light and dark. The dashboard is a copy in `public/desk/` of `W:\Portfolio\Insternships\reconciliation-desk\desk`: edit it there, copy it over. Home card = a film (`DashboardFilm.astro`, `public/video/dashboard-explorations.mp4`). Order: dashboard fourth, Surabhi Bakery last. Speed: this page skips the nav glass (`data-no-glass`), dashboards and the footer lawn start only in a pause between scrolls.
+   - Deployed 2026-12-22 from this PC with the Vercel CLI (prebuilt upload), not from git, so Satoshi is on the live site and not in the public repo.
+   - **Careful: a push to main redeploys from git.** Until this work is committed that would remove the dashboard page, and even then Satoshi would be missing from the live dashboards. Previous live version, for rollback: `piyush-lkwg5rsyy`. Second deploy the same day (`piyush-2qcen7xvc`) fixed the scroll ruler, which was stuck in every production build: the CSS build merged `animation-timeline` into the shorthand. Check built files, not only the dev server, before a deploy.
+   - **Next micro-task:** he checks the live site on his phone, then decides on a snapshot (commit) and how future deploys go out.
 0. **ScrollLoupe is now the component on every case study + Home (2026-12-21).** Labelled "ScrollLoupe · component" on /canvas. Sections per page come from each page's own headings (ids added to the sections). Checked headless at 1440: all 7 pages, every section id exists, the name is right at every section, no clash with other fixed elements, no page errors; hidden under 1024px. Open:
    - Every case study now starts with "Overview" on its hero (his call); okcupid: Overview runs until Approach ("The Problem" dropped); sukhisoul: "Project Overview" merged into Overview. Long names wrap below the line (`--name-w` 96px).
    - He checks in his Chrome: section names/labels per page (okcupid has 12), Home's set (About, 4 projects, Lab, Research), hover grow 0.78/220ms, `TRIGGER` 0.65, the name roll.
@@ -32,6 +36,13 @@
    4. **Audit #7** - the Next Project bar's spacing (24/56/10) is off the 4/8 scale on Morii.
    5. **Other pages' typography** - /okcupid and the Framer ports still have ~45 type styles incl. 241px and fractional 27.2/19.2px, no modular scale. Morii is now well ahead of them; a site-wide pass is a separate job.
    - Dev server: `npx astro dev --background` -> http://localhost:4321. To roll the column back, swap the WIDE/NARROW blocks at the top of `.mo` in morii.astro.
+
+## 2026-12-22 - Framer thumbnails on Home
+- OkCupid, SukhiSoul, Surabhi, Khadi cards now use the Framer site's project_tumb images (`src/assets/framer-thumbs/`, toggle FRAMER_THUMBS in index.astro; raw files in ../versions/framer-thumbs-raw). Then rebuilt from his layers (`home tubnails/` + Framer originals): OkCupid = two phone PNGs side by side (okcupid-pair.webp); SukhiSoul = `SiteFrameThumb.astro` (browser bar + his screen recording `public/video/sukhisoul-site.mp4`, 1.2 MB, trimmed past its blank start, plays only in view, poster under reduced motion; phone in front, browser runs off the right edge; tunables = CSS vars). Khadi still an 808px capture. Bakery is the 4500px original.
+
+## 2026-12-22 - Speed pass
+- Found: first visit freezes ~2.3 s after load = liquid-glass kit compiling its WebGL shader synchronously (engine `q()`, kit file, not edited). Every page. He chose a delay: GLASS_DELAY = 2000 in HomeNav.astro (freeze now starts ~2.2 s after load). Real fix still open: non-blocking shader compile.
+- Done: hover prefetch (astro.config), vercel.json long cache for /fonts, /flowers, /lab, /video, og/favicon; Home no longer preloads unused Geist (68 KB); Open lab chip glass pictures only its heading row (backdrop=".sec-head"). Home intro WebGL costs ~350 ms once (left).
 
 ## 2026-12-22 - Live on Vercel + basic SEO
 - Live: https://piyushbhayekar.vercel.app (Vercel project "piyush", team piyushbhayekar-7120s-projects; GitHub Cygnusx-09/Piyush connected: every push to main deploys). Repo is public. Favicon = black dot.

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconciliation desk · sample data</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/desk/desk.css">
+<link rel="modulepreload" href="/desk/desk.js"><link rel="modulepreload" href="/desk/data.js"><link rel="modulepreload" href="/desk/globe.js"><link rel="modulepreload" href="/desk/icons.js"><link rel="modulepreload" href="/desk/motion.js">
+<script>document.documentElement.dataset.theme = location.pathname.startsWith("/dark") || new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";</script>
+</head>
+<body>
+<div class="app">
+	<aside class="side">
+		<div class="brand">
+			<!-- three records, the last one out of line -->
+			<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5h13M3 11h13"/><path class="off" d="M6 17h13"/></svg>
+			<div><strong>Ondal</strong><span>Reconciliation desk</span></div>
+		</div>
+		<nav data-queues aria-label="Mismatches by reason"></nav>
+		<div class="close" data-close></div>
+	</aside>
+	<main>
+		<header class="top">
+			<div><h1>Payments that don't add up</h1><p class="dim" data-sub role="status"></p></div>
+			<p class="tag">Concept design · Sample data</p>
+			<div class="tools" data-tools></div>
+		</header>
+		<section class="world card" aria-label="Money moved today, by route">
+			<div class="moved" data-moved></div>
+			<div class="globe" data-globe>
+				<canvas role="img" aria-label="Globe of today's payment routes into India. The route in colour belongs to the case you are looking at."></canvas>
+				<div class="chips" data-chips></div>
+			</div>
+		</section>
+		<div class="work">
+			<section class="list card" aria-label="Mismatches">
+				<div class="list-head" data-list-head></div>
+				<div class="rows" data-rows></div>
+			</section>
+			<section class="detail card" data-detail aria-label="Selected mismatch"></section>
+		</div>
+	</main>
+	<div class="toast" data-toast hidden><span role="status" data-toast-text></span><button type="button" data-do="undo" data-key="undo">Undo</button><button type="button" class="x" data-do="dismiss" aria-label="Dismiss">×</button></div>
+	<div class="tune" data-tune hidden></div>
+</div>
+<script type="module" src="/desk/desk.js"></script>
+</body>
+</html>

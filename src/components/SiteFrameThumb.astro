@@ -1,0 +1,80 @@
+---
+// A Home card thumbnail built from layers, like the Framer site's project_tumb: a browser window playing a screen
+// recording of the website, with the app's phone standing in front of its left edge (2026-12-22, his layout).
+// Tunables at the top of the style: browser width/left/top, phone height/left/centre, all as shares of the card.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+interface Props { phone: ImageMetadata; bar: ImageMetadata; poster: ImageMetadata; video: string; label: string }
+const { phone, bar, poster, video, label } = Astro.props;
+---
+<div class="thumb site-frame" role="img" aria-label={label} data-site-frame>
+	<div class="browser">
+		<Image class="bar" src={bar} alt="" widths={[1200, 2400]} sizes="min(650px, 50vw)" />
+		<video muted loop playsinline preload="none" poster={poster.src} data-src={video} aria-hidden="true"></video>
+	</div>
+	<Image class="phone" src={phone} alt="" widths={[320, 640]} sizes="min(240px, 18vw)" />
+</div>
+
+<script>
+	// the recording only loads when the card is near the screen, and only plays while it is on it
+	const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	for (const host of document.querySelectorAll<HTMLElement>("[data-site-frame]")) {
+		const v = host.querySelector("video")!;
+		if (still) continue; // reduced motion: the poster frame stays
+		new IntersectionObserver(([e]) => {
+			if (e.isIntersecting) {
+				if (!v.src) v.src = v.dataset.src!;
+				v.play().catch(() => {});
+			} else v.pause();
+		}, { rootMargin: "200px 0px" }).observe(host);
+	}
+</script>
+
+<style>
+	.site-frame {
+		--frame-w: 118cqw; /* wider than the card: the browser runs off its right edge (his call, 2026-12-22) */
+		--frame-x: 30cqw; /* the browser's left edge */
+		--frame-y: 20cqh; /* the browser's top edge (was 12cqh; moved down, 2026-12-22) */
+		--phone-h: calc(100% - 3 * var(--edge-fade, 0px)); /* same as the OkCupid phones: card height minus the contain padding (SoftImage) */
+		--phone-x: 6%;
+		--phone-y: 50%; /* the phone's centre, in front of the browser */
+		position: relative;
+		container-type: size;
+		aspect-ratio: var(--shape, 16 / 10);
+		overflow: hidden;
+		border-radius: var(--radius, 12px);
+		background: #f1f1f1;
+		transition: transform 160ms var(--ease-out);
+	}
+	.browser {
+		position: absolute;
+		left: var(--frame-x);
+		top: var(--frame-y);
+		width: var(--frame-w);
+		overflow: hidden;
+		border-radius: 6px;
+		background: #fff;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.06);
+	}
+	.bar {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	video {
+		display: block;
+		width: 100%;
+		aspect-ratio: 1280 / 696;
+		object-fit: cover;
+		background: #f3f2ef;
+	}
+	.phone {
+		position: absolute;
+		left: var(--phone-x);
+		top: var(--phone-y);
+		height: var(--phone-h);
+		width: auto;
+		translate: 0 -50%;
+		filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.14));
+	}
+</style>

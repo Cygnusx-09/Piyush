@@ -121,6 +121,14 @@ const year = new Date().getFullYear();
 
 <script>
 	// The lawn under the footer: its code loads when the footer is about a screen away, and it only animates while seen.
+	// Building it holds the browser for a moment, so it waits for a pause in scrolling (2026-12-22: it was a visible hitch).
+	const QUIET = 150, LONGEST = 1500; // ms without scrolling; ms it waits at most
+	let moved = -QUIET;
+	addEventListener("scroll", () => (moved = performance.now()), { passive: true });
+	const pause = async () => {
+		const from = performance.now();
+		while (performance.now() - moved < QUIET && performance.now() - from < LONGEST) await new Promise((r) => setTimeout(r, 50));
+	};
 	for (const host of document.querySelectorAll<HTMLElement>("[data-garden]")) {
 		const word = host.dataset.word || "";
 		let garden: { run(on: boolean): void; retune(key: string): void; aspect: number; destroy(): void } | null = null;
@@ -130,6 +138,7 @@ const year = new Date().getFullYear();
 			const m = await import("../scripts/garden-strip");
 			await m.loadFont(); // the word's script face
 			if (!m.webgl2()) return void (host.hidden = true); // no lawn: the footer just ends
+			await pause();
 			const fresh = document.createElement("canvas"), old = host.querySelector("canvas")!;
 			for (const a of old.attributes) fresh.setAttribute(a.name, a.value); // incl. Astro's scoped-style attribute
 			old.replaceWith(fresh); // a new canvas each build (the old one's WebGL context is given back)
@@ -377,7 +386,7 @@ const year = new Date().getFullYear();
 		height: var(--garden-h);
 		margin-top: calc(-1 * var(--sheet-r)); /* the lawn runs under the corners */
 		clip-path: inset(0);
-		background: #3b6e2a; /* until the lawn draws */
+		background: #3b6e2a; /* the lawn grows out of this exact green: BARE in garden-strip.ts */
 	}
 	.garden-layer {
 		position: fixed;

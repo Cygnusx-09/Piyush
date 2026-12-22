@@ -38,6 +38,7 @@ export const items: CanvasItem[] = [
 	{ id: "flow-branding", name: "Surabhi Bakery · screen", src: "/branding", width: W, height: H, x: X0 + COL * 4, y: 0 },
 	{ id: "flow-sleep", name: "Sleep debt · screen", src: "/sleep-debt", width: W, height: H, x: X0 + COL, y: ROW },
 	{ id: "flow-morii", name: "Morii · screen", src: "/morii", width: W, height: H, x: X0 + COL * 2, y: ROW },
+	{ id: "flow-dashboard", name: "Dashboard explorations · screen", src: "/dashboard-explorations", width: W, height: H, x: X0 + COL * 3, y: ROW },
 	{ id: "flow-about", name: "About · screen", src: "/about", width: W, height: H, x: X0 + COL, y: ROW * 2 },
 
 	// Components kept for reference
@@ -69,7 +70,9 @@ export const links: CanvasLink[] = [
 	{ from: "flow-home", to: "flow-about", label: "Nav · About" },
 	{ from: "flow-okcupid", to: "flow-sukhisoul", label: "Next project" },
 	{ from: "flow-sukhisoul", to: "flow-crd", label: "Next project" },
-	{ from: "flow-crd", to: "flow-branding", label: "Next project" },
-	{ from: "flow-branding", to: "flow-okcupid", label: "Next project" },
+	{ from: "flow-crd", to: "flow-dashboard", label: "Next project" },
+	{ from: "flow-home", to: "flow-dashboard", label: "Work card" },
+	{ from: "flow-dashboard", to: "flow-branding", label: "Next project" },
+	{ from: "flow-branding", to: "flow-morii", label: "Next project" },
 	{ from: "flow-morii", to: "flow-okcupid", label: "Next project" },
 ];

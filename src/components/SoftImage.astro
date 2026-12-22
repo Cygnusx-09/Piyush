@@ -15,19 +15,22 @@ interface Props {
 	fit: string;
 	/** false = plain: no melting edges, no blurred copy; rounded corners instead */
 	soft?: boolean;
+	/** which part of a cropped (cover) picture stays in view, as CSS object-position: "25% 50%" keeps more of its left */
+	pos?: string;
 }
-const { src, alt, sizes, fit, soft = true } = Astro.props;
+const { src, alt, sizes, fit, soft = true, pos } = Astro.props;
+const style = pos ? `object-position: ${pos}` : undefined;
 const widths = [480, 800, 1200, 1800];
 ---
 
 {soft ? (
 	<div class:list={["thumb", fit]}>
-		<div class="fade soft"><div class="fade down">{fit === "cover" && <Image src={src} alt="" widths={widths} sizes={sizes} />}</div></div>
-		<div class="fade sharp"><div class="fade down"><Image src={src} alt={alt} widths={widths} sizes={sizes} /></div></div>
+		<div class="fade soft"><div class="fade down">{fit === "cover" && <Image src={src} alt="" widths={widths} sizes={sizes} style={style} />}</div></div>
+		<div class="fade sharp"><div class="fade down"><Image src={src} alt={alt} widths={widths} sizes={sizes} style={style} /></div></div>
 	</div>
 ) : (
 	<div class:list={["thumb", "plain", fit]}>
-		<Image src={src} alt={alt} widths={widths} sizes={sizes} />
+		<Image src={src} alt={alt} widths={widths} sizes={sizes} style={style} />
 	</div>
 )}
 

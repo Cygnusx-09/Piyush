@@ -19,6 +19,9 @@ export const CFG = {
 	shadowDark: 0.86,
 	writeSpeed: 4, // letters per second
 	wordHeight: 0.62, // the word's height (ascender to descender) as a share of the strip
+	growTime: 1.4, // seconds: the grass growing out of the flat green, top to bottom (2026-12-22; first left to right)
+	growSoft: 0.45, // how wide the growing edge is, as a share of the strip's height: higher = more of a dissolve, lower = more of a wipe
+	wordAfter: 0.55, // the mower starts writing once this share of the growing is done
 	letterFat: 0.06, // extra stroke round each letter, as a share of the letter size (copperplate hairlines vanish in grass below ~0.05)
 };
 // Carattere (Piyush, 2026-12-22, the one place the site leaves Google Sans Flex): a free (OFL) Italian-hand script,
@@ -35,6 +38,7 @@ export async function loadFont() {
 	await face.load().catch(() => {}); // nothing loads: the browser's cursive stands in
 }
 const THINNEST = 17; // small letters are thickened to about this, or the grass hides them
+const BARE = [0x3b / 255, 0x6e / 255, 0x2a / 255]; // the flat green it grows from: must match `.garden` background in SiteFooter.astro
 const GRASS = { shade: [0.055, 0.235, 0.1], mid: [0.23, 0.51, 0.18], sun: [0.665, 0.81, 0.36], cut: [0.91, 0.92, 0.61] };
 const CH = 320; // height of the hidden word / cut map, in its own pixels
 // ----------------------------------------------------------------------------
@@ -194,6 +198,7 @@ export function startGarden(canvas: HTMLCanvasElement, word: string) {
 
 	// ---- the word: drawn on a hidden canvas; "cut" eases towards it, letter by letter ----
 	let letters = 0, progress = 0, writing = false;
+	let grow = calm.matches ? 1 : 0; // 0 → 1 the first time the strip is seen
 	let wordInk = new Float32Array(CW * CH);
 	const turn = new Float32Array(CW * CH).fill(1e9);
 	const cut = new Float32Array(CW * CH), cutBytes = new Uint8Array(CW * CH);
@@ -223,7 +228,7 @@ export function startGarden(canvas: HTMLCanvasElement, word: string) {
 		cutBusy = true;
 	}
 	function easeCut(dt) {
-		if (writing && letters && progress < letters + 1) {
+		if (writing && letters && progress < letters + 1 && grow >= CFG.wordAfter) {
 			progress = calm.matches ? letters + 1 : progress + dt * CFG.writeSpeed;
 			cutBusy = true;
 		}
@@ -248,7 +253,10 @@ export function startGarden(canvas: HTMLCanvasElement, word: string) {
 	const HEAD = `#version 300 es
 precision highp float; precision highp int;
 const float W = ${W.toFixed(6)}, SM = ${SM.toFixed(4)}, PI = 3.14159265;
-uniform sampler2D uCut, uWind, uLeaf; uniform float uTime, uDark;
+uniform sampler2D uCut, uWind, uLeaf; uniform float uTime, uDark, uGrow;
+const vec3 BARE = ${v3(BARE)};
+// 0 = still flat green, 1 = grown. "late" holds single blades back a little, so the edge is ragged, not a line
+float grownAt(float y, float late) { const float S = ${CFG.growSoft.toFixed(3)}; return smoothstep(0., 1., (uGrow * (1. + S + .25) - y - late * .25) / S); }
 vec4 place(vec2 p) { vec2 q = p / vec2(W, 1) * 2. - 1.; return vec4(q.x, -q.y, 0, 1); }
 vec3 windAt(vec2 p) { return texture(uWind, p / vec2(W, 1)).xyz; }
 float cutAt(vec2 p) { return texture(uCut, p / vec2(W, 1)).r; }
@@ -267,7 +275,7 @@ precision mediump float; in vec4 vCol; out vec4 o; void main() { o = vCol; }`;
 	const GROUND = HEAD + `out vec2 vP;
 void main() { vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1); vP = c * vec2(W, 1); gl_Position = place(vP); }`;
 	const GROUND_F = HEAD + `in vec2 vP; out vec4 o;
-void main() { float s = sunAt(vP, windAt(vP)), c = cutAt(vP); o = vec4(mix(ramp(s * .8) * .8, CUTCOL * mix(vec3(.55, .66, .52), vec3(.93, .95, .90), s), c), 1); }`;
+void main() { float s = sunAt(vP, windAt(vP)), c = cutAt(vP); o = vec4(mix(BARE, mix(ramp(s * .8) * .8, CUTCOL * mix(vec3(.55, .66, .52), vec3(.93, .95, .90), s), c), grownAt(vP.y, .5)), 1); }`;
 	const BLADE = HEAD + `layout(location = 0) in vec2 aRoot; layout(location = 1) in vec4 aRnd;
 uniform float uLen, uWid, uCutH; out vec4 vCol;
 void main() {
@@ -279,6 +287,8 @@ void main() {
   float c = max(cutAt(aRoot), .85 * max(cutAt(aRoot + up * len * .5), cutAt(aRoot - up * len * .4)));
   c = smoothstep(.25 + aRnd.w * .3, .65 + aRnd.w * .3, c);
   len *= mix(1., uCutH * (.8 + .4 * aRnd.x), c);
+  float grown = grownAt(aRoot.y, aRnd.y);
+  len *= grown;
   float flutter = sin(uTime * (5. + aRnd.y * 6.) + aRnd.x * 40.) * (.02 + .07 * w.z);
   vec2 lean = w.xy * (.7 + .7 * aRnd.w) + flutter * across * .6;
   lean /= 1. + .55 * length(lean);
@@ -293,7 +303,7 @@ void main() {
   float lee = clamp(1. - cutAt(aRoot - vec2(.013, .016)), 0., 1.);
   vec3 mown = CUTCOL * mix(vec3(.60, .70, .60), vec3(1.0), sun) * (.90 + .16 * aRnd.x) * mix(vec3(1.0), vec3(.72, .84, .68), lee);
   col = mix(col, mown, c);
-  vCol = vec4(col, .9); gl_Position = place(p);
+  vCol = vec4(mix(BARE, col, grown), .9); gl_Position = place(p);
 }`;
 
 	const make = (vs, fs) => {
@@ -386,6 +396,7 @@ void main() {
 			gl.uniform1i(u.uLeaf, 2);
 			gl.uniform1f(u.uTime, time);
 			gl.uniform1f(u.uDark, CFG.shadowDark);
+			gl.uniform1f(u.uGrow, grow * grow * (3 - 2 * grow)); // eases in and out
 			return u;
 		};
 		// fewer blades on small or slow screens, each a little wider, so the lawn stays as full
@@ -438,6 +449,10 @@ void main() {
 			uploadCut();
 			dirty = true;
 		}
+		if (grow < 1) {
+			grow = Math.min(1, grow + dt / CFG.growTime);
+			dirty = true;
+		}
 		if (!calm.matches) {
 			time += dt;
 			stepWind(time, dt / 2);
@@ -453,6 +468,8 @@ void main() {
 	addEventListener("resize", resize);
 	fit();
 	setWord();
+	draw(); // a first picture (still the flat green), so the canvas is never shown empty
+	if (calm.matches) canvas.animate([{ opacity: 0 }, { opacity: 1 }], 400); // reduced motion: a plain fade, nothing travels
 
 	return {
 		/** after CFG[key] changed (the dev Tune panel): redo what that value was baked into */

@@ -321,7 +321,10 @@ const TICKS = variant === "tape" ? 41 : 12;
 			font-family: "Google Sans Flex", system-ui, sans-serif;
 		}
 		@supports (animation-timeline: scroll()) {
-			.si:not([data-v="spring"]) { animation: si-scroll linear both; animation-timeline: scroll(root); }
+			.si:not([data-v="spring"]) { animation: si-scroll linear both; }
+			/* its own rule, with a different selector, on purpose: in one rule the build merges it into `animation: … scroll(root)`,
+			   which browsers reject, and the lens stops following the scroll on the live site only (2026-12-22) */
+			nav.si:not([data-v="spring"]) { animation-timeline: scroll(root); }
 			@keyframes si-scroll { from { --t: 0; } to { --t: 1; } }
 		}
 		.track { position: relative; }

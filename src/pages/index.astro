@@ -8,6 +8,7 @@ import SoftImage from "../components/SoftImage.astro";
 import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import LabStrip from "../components/LabStrip.astro";
 import HeroReel from "../components/case/HeroReel.astro";
+import DashboardFilm from "../components/DashboardFilm.astro";
 import { morii } from "../content/morii";
 import SiteFooter from "../components/SiteFooter.astro";
 import { navIcons } from "../components/nav-icons"; // Open lab uses the nav's own Lab icon (terminal)
@@ -19,12 +20,24 @@ import sukhiHome from "../assets/case/sukhisoul/mvp-momentum-home.png";
 import brandSign from "../assets/case/branding/shop-sign.png";
 import sleepCover from "../assets/sleep/cover-illustration.webp";
 import moriiTool from "../assets/case/morii/hero-a.webp";
+// the Framer site's own project thumbnails (project_tumb variants, pulled via the Framer MCP 2026-12-22)
+import fxOkcupid from "../assets/framer-thumbs/okcupid-pair.webp"; // his two phone layers, side by side (was okcupid.jpg, an 808px capture)
+import fxSukhiPhone from "../assets/framer-thumbs/sukhi-phone.webp";
+import fxBar from "../assets/framer-thumbs/browser-bar.png";
+import fxSukhiPoster from "../assets/framer-thumbs/sukhisoul-site-poster.webp";
+import SiteFrameThumb from "../components/SiteFrameThumb.astro";
+import fxSukhi from "../assets/framer-thumbs/sukhisoul.jpg";
+// import fxCrd from "../assets/framer-thumbs/crd.jpg"; // Khadi Wool keeps its own picture (Piyush, 2026-12-22)
+import fxBakery from "../assets/framer-thumbs/bakery.webp";
 
+// true = the thumbnails from the Framer site; false = the ones picked for this site before (2026-12-22)
+const FRAMER_THUMBS = true;
 const work = [
 	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Creative tech · Craft design tool", img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain", reel: morii.hero },
-	{ href: "/okcupid", title: "OkCupid", line: "Rebuilding trust in compatibility matching", tags: "UX research · Mobile", img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" },
-	{ href: "/sukhisoul", title: "SukhiSoul", line: "This one mistake changed our design process", tags: "Product design · Mobile", img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" },
-	{ href: "/branding", title: "Surabhi Bakery", line: "Brand identity for a 55-year-old bakery", tags: "Brand identity", img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" },
+	{ href: "/okcupid", title: "OkCupid", line: "Rebuilding trust in compatibility matching", tags: "UX research · Mobile", ...(FRAMER_THUMBS ? { img: fxOkcupid, alt: "Two OkCupid screens: a discovery profile and the must-haves picker", fit: "contain" } : { img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" }) },
+	{ href: "/sukhisoul", title: "SukhiSoul", line: "This one mistake changed our design process", tags: "Product design · Mobile", ...(FRAMER_THUMBS ? { img: fxSukhi, alt: "SukhiSoul check-in screen in front of its website", fit: "contain", frame: { phone: fxSukhiPhone, bar: fxBar, poster: fxSukhiPoster, video: "/video/sukhisoul-site.mp4" } } : { img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" }) },
+	{ href: "/dashboard-explorations", title: "Dashboard explorations", line: "A payments dashboard in light and dark", tags: "UI design · Interaction · AI prototyping", film: true },
+	{ href: "/branding", title: "Surabhi Bakery", line: "Brand identity for a 55-year-old bakery", tags: "Brand identity", ...(FRAMER_THUMBS ? { img: fxBakery, alt: "A Surabhi Bakery delivery van in the new identity", fit: "cover", pos: "22% 50%" /* shifted right: the back of the van and "Fresh Bakes" in view */ } : { img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" }) },
 ];
 const research = [
 	{ href: "/sleep-debt", title: "Sleep debt", line: "A systems map of student sleep", tags: "Design research · Systems thinking", img: sleepCover, alt: "Illustration of two children asleep under red and green quilts", fit: "cover" },
@@ -42,7 +55,8 @@ const MORII_REEL = true;
 // The bottom of the screen: "gradual" = a pure progressive blur, no white (his Framer reference, 2026-12-21);
 // "mist" = blur under a white wash (2026-12-17)
 const BOTTOM_BLUR: "gradual" | "mist" = "gradual";
-const draft = { title: "Next project", line: "In progress", tags: "Coming soon" }; // the fifth slot until the new project is ready
+const draft = { title: "Next project", line: "In progress", tags: "Coming soon" }; // an extra slot for the next project
+const SHOW_DRAFT = false; // true brings the "Coming soon" card back (Dashboard explorations took its place, 2026-12-22)
 // Section index on the right: "loupe" = ScrollLoupe (the case-study component), one mark per project plus About,
 // Lab and Research. "projects" = the old project index (odometer name, only while the projects pass).
 const HOME_INDEX: "loupe" | "projects" = "loupe";
@@ -56,7 +70,7 @@ const LAB_TEASER: "strip" | "panel" = "strip";
 const TICKS = 12; // lines in the project index; the bulge travels down them as you scroll the projects
 ---
 
-<Base title="Piyush Bhayekar — Product designer & HCI researcher" description="Piyush designs mobile and web experiences through research, design and code." preloadFonts={["GoogleSansFlex-wght", "Geist-Variable"]}>
+<Base title="Piyush Bhayekar — Product designer & HCI researcher" description="Piyush designs mobile and web experiences through research, design and code." preloadFonts={["GoogleSansFlex-wght"]}>
 	<HomeNav />
 	<main class="home">
 		<!-- Color Reveal: keep the text back until its paint arrives (5s at most), so it never flashes first.
@@ -94,8 +108,12 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 						<a class="card" href={w.href} data-snap>
 							{MORII_REEL && w.reel ? (
 								<div class="thumb reel-thumb"><HeroReel images={w.reel} /></div>
+							) : w.frame ? (
+								<SiteFrameThumb {...w.frame} label={w.alt} />
+							) : w.film ? (
+								<DashboardFilm />
 							) : (
-								<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} sizes={HOME_LAYOUT === "grid" && i > 0 ? "(max-width: 809.98px) 100vw, min(548px, 42vw)" : sections.work.sizes} />
+								<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} pos={w.pos} sizes={HOME_LAYOUT === "grid" && i > 0 ? "(max-width: 809.98px) 100vw, min(548px, 42vw)" : sections.work.sizes} />
 							)}
 							<div class="meta">
 								<h3>{w.title}</h3>
@@ -105,7 +123,7 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 						</a>
 					</li>
 				))}
-				{HOME_LAYOUT === "grid" && (
+				{SHOW_DRAFT && HOME_LAYOUT === "grid" && (
 					<li class="draft">
 						<div class="draft-thumb" aria-hidden="true"></div>
 						<div class="meta">

@@ -1,0 +1,113 @@
+---
+// /dashboard-explorations: the fifth project (2026-12-22). A UI showcase: a short summary, then the dashboard live in light
+// and in dark. Same column and type as /morii. Each screen is public/desk/index.html in a frame, laid out at SCREEN size
+// and scaled to fit; it waits until it is scrolled into view, then plays its loading sequence.
+// data-no-glass: this page keeps the flat white nav (no WebGL), to be as light as possible. Remove it to get the glass back.
+// Under 900px one recording (it shows both themes) takes their place.
+import CaseLayout from "../layouts/CaseLayout.astro";
+import NextProject from "../components/case/NextProject.astro";
+import ScrollLoupe from "../components/case/ScrollLoupe.astro";
+import DashboardFilm from "../components/DashboardFilm.astro";
+import { dashboard as d } from "../content/dashboard";
+
+const sections: [string, string][] = [["dash_hero", "Overview"], ...d.screens.map((s): [string, string] => [s.id, s.name])];
+const SCREEN = { w: 1366, h: 880 }; // the size the dashboard is laid out at before it is scaled to the page
+const embed = (src: string) => src + (src.includes("?") ? "&" : "?") + "embed";
+---
+
+<CaseLayout title={`${d.title} · Piyush Bhayekar`} description={d.description} preloadFonts={["GoogleSansFlex-wght"]} scrollSpeed={0.8} scrollCatch={0.08}>
+	<main class="mo" data-no-glass style={`--sw:${SCREEN.w};--sh:${SCREEN.h}`}>
+		<ScrollLoupe sections={sections} />
+
+		<header class="col hero" id="dash_hero">
+			<h1>{d.title}</h1>
+			<p class="dek">{d.summary}</p>
+			<dl class="details">
+				{d.details.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}
+			</dl>
+		</header>
+
+		{d.screens.map((s) => (
+			<section class="demo" id={s.id} aria-labelledby={`${s.id}-h`}>
+				<div class="bar">
+					<h2 id={`${s.id}-h`}>{s.name}</h2>
+					<a href={s.src} target="_blank" rel="noopener" data-astro-prefetch="false" aria-label={`Open the ${s.name.toLowerCase()} dashboard full screen`}>Full screen</a>
+				</div>
+				<div class="frame" data-frame data-theme={s.id} data-w={SCREEN.w}><iframe title={`Payments dashboard, ${s.name.toLowerCase()} theme, live with sample data`} data-src={embed(s.src)} width={SCREEN.w} height={SCREEN.h}></iframe></div>
+			</section>
+		))}
+		<div class="phone-film"><DashboardFilm /></div>
+	</main>
+	<NextProject top="#dash_hero" next={d.next} />
+</CaseLayout>
+
+<script>
+	// Starting a dashboard takes the browser a moment, so it never happens while the page is being scrolled (that was the
+	// hitch, 2026-12-22): light starts once the page is up, dark right after it, each in a quiet moment. On phones the frames
+	// are hidden (no width), so nothing loads.
+	const boxes = [...document.querySelectorAll<HTMLElement>("[data-frame]")];
+	for (const box of boxes) new ResizeObserver(() => box.style.setProperty("--k", String(box.clientWidth / Number(box.dataset.w)))).observe(box);
+	const QUIET = 180; // ms without scrolling
+	let moved = -QUIET;
+	addEventListener("scroll", () => (moved = performance.now()), { passive: true });
+	const start = (i: number) => {
+		const box = boxes[i];
+		if (!box) return;
+		if (!box.clientWidth) return void addEventListener("resize", () => start(i), { once: true });
+		if (performance.now() - moved < QUIET) return void setTimeout(() => start(i), QUIET);
+		const frame = box.querySelector("iframe")!;
+		frame.addEventListener("load", () => setTimeout(() => start(i + 1), 100), { once: true });
+		frame.src = frame.dataset.src!;
+	};
+	if (document.readyState === "complete") start(0);
+	else addEventListener("load", () => start(0), { once: true });
+</script>
+
+<style>
+	/* spacing and type: the same steps as /morii */
+	.mo {
+		--sp-1: 4px; --sp-2: 8px; --sp-3: 16px; --sp-4: 24px; --sp-5: 32px; --sp-6: 48px; --sp-7: 64px; --sp-8: 96px; --sp-9: 128px;
+		--col: 720px; --pad: var(--sp-4);
+		--t-dek: var(--t-body);
+		--s-section: var(--sp-9);
+		font-family: "Google Sans Flex", system-ui, sans-serif;
+		color: var(--ink);
+		padding: var(--sp-9) var(--pad) var(--s-section);
+	}
+	:global(.case:has(.mo)) { font-family: "Google Sans Flex", system-ui, sans-serif; }
+	.mo :where(h1, h2, p, dl, dd) { margin: 0; }
+	.col { max-width: var(--col); margin-inline: auto; }
+
+	h1 { font-size: var(--t-h1); line-height: var(--lh-h1); font-weight: var(--w-medium); letter-spacing: -0.04em; text-wrap: pretty; }
+	.hero { scroll-margin-top: var(--sp-9); }
+	.mo .dek { margin-top: var(--sp-3); max-width: 32em; font-size: var(--t-dek); line-height: 1.45; color: var(--ink-2); }
+	.mo .details { margin-top: var(--sp-5); display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-6); font-size: var(--t-ui); line-height: var(--lh-ui); font-weight: var(--w-medium); }
+	.mo .details dd { margin-top: var(--sp-2); color: #4f4f4e; }
+	@media (prefers-reduced-motion: no-preference) {
+		.hero > *, .demo, .phone-film { animation: up 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+		.hero > :nth-child(2) { animation-delay: 70ms; }
+		.hero > :nth-child(3) { animation-delay: 140ms; }
+		.demo, .phone-film { animation-delay: 220ms; }
+		@keyframes up { from { opacity: 0; transform: translateY(20px); } }
+	}
+
+	/* the live screens, wider than the text */
+	.demo { max-width: 1274px; margin: var(--sp-6) auto 0; scroll-margin-top: var(--sp-4); }
+	.demo + .demo { margin-top: var(--sp-8); }
+	.bar { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); font-size: var(--t-ui); line-height: var(--lh-ui); }
+	.bar h2 { margin-right: auto; font-size: inherit; line-height: inherit; font-weight: var(--w-medium); }
+	.bar a { color: var(--ink); text-underline-offset: 3px; }
+	.bar a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+	.frame { position: relative; content-visibility: auto; /* skipped entirely while off screen */ aspect-ratio: var(--sw) / var(--sh); overflow: hidden; border-radius: 12px; background: #f7f7f7; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 12px 40px rgb(0 0 0 / 0.07); }
+	.frame[data-theme="dark"] { background: #0e0e0e; }
+	.frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; transform: scale(var(--k, 1)); }
+	.phone-film { display: none; margin-top: var(--sp-6); }
+	@media (max-width: 899.98px) {
+		.demo { display: none; }
+		.phone-film { display: block; }
+	}
+
+	@media (max-width: 809.98px) {
+		.mo { --s-section: var(--sp-8); --t-dek: var(--t-ui); }
+	}
+</style>

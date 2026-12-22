@@ -287,7 +287,10 @@ const LINES = 12; // starting count; the script recounts for the page
 		/* while open, the hover area reaches over the names so moving to one doesn't close it */
 		.loupe:is(:hover, :focus-within)::before { content: ""; position: absolute; top: -16px; bottom: -16px; right: 0; width: 200px; }
 		@supports (animation-timeline: scroll()) {
-			.loupe { animation: loupe-scroll linear both; animation-timeline: scroll(root); }
+			.loupe { animation: loupe-scroll linear both; }
+			/* its own rule, with a different selector, on purpose: in one rule the build merges it into `animation: … scroll(root)`,
+			   which browsers reject, and the lens stops following the scroll on the live site only (2026-12-22) */
+			nav.loupe { animation-timeline: scroll(root); }
 			@keyframes loupe-scroll { from { --t: 0; } to { --t: 1; } }
 		}
 

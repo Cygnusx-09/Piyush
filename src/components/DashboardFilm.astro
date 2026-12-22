@@ -1,0 +1,55 @@
+---
+// The dashboard recorded as a loop (loads, moves in, clears 39, moves out; light, then dark). Used by the Home card and,
+// on phones, by /dashboard-explorations, where the live version is too wide to use.
+import { Image } from "astro:assets";
+import poster from "../assets/case/dashboard/film-still.webp";
+import { dashboard } from "../content/dashboard";
+---
+<div class="thumb dash-film" role="img" aria-label={dashboard.film.label} data-dash-film>
+	<div class="screen">
+		<Image src={poster} alt="" widths={[600, 1200]} sizes="(max-width: 809.98px) 90vw, min(500px, 40vw)" />
+		<video muted loop playsinline preload="none" data-src={dashboard.film.src} aria-hidden="true"></video>
+	</div>
+</div>
+
+<script>
+	// the film loads when it is near the screen and plays only while it is on it; under reduced motion the still stays
+	if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+		for (const host of document.querySelectorAll<HTMLElement>("[data-dash-film]")) {
+			const v = host.querySelector("video")!;
+			v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+			new IntersectionObserver(([e]) => {
+				if (!e.isIntersecting) return v.pause();
+				if (!v.src) v.src = v.dataset.src!;
+				v.play().catch(() => {});
+			}, { rootMargin: "200px 0px" }).observe(host);
+		}
+</script>
+
+<style>
+	.dash-film {
+		--inset: 6cqmin; /* grey left around the screen */
+		position: relative;
+		container-type: size;
+		display: grid;
+		place-items: center;
+		aspect-ratio: var(--shape, 1366 / 1280);
+		overflow: hidden;
+		border-radius: var(--radius, 12px);
+		background: #f1f1f1;
+		transition: transform 160ms var(--ease-out, ease-out);
+	}
+	.screen {
+		position: relative;
+		/* as large as fits, whichever side runs out first (the phone card is wider than it is tall) */
+		width: min(100cqw - 2 * var(--inset), (100cqh - 2 * var(--inset)) * 1366 / 1280);
+		aspect-ratio: 1366 / 1280;
+		overflow: hidden;
+		border-radius: 8px;
+		background: #fff;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+	}
+	.screen :global(img), video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+	video { opacity: 0; transition: opacity 300ms; }
+	video:global(.on) { opacity: 1; }
+</style>
