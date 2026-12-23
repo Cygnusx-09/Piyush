@@ -7,6 +7,8 @@ import HomeNav from "../components/HomeNav.astro";
 import SoftImage from "../components/SoftImage.astro";
 import ScrollLoupe from "../components/case/ScrollLoupe.astro";
 import LabStrip from "../components/LabStrip.astro";
+import { LAB_URL, LAB_EXTERNAL } from "../content/lab";
+const labLink = LAB_EXTERNAL ? { target: "_blank", rel: "noopener" } : {};
 import HeroReel from "../components/case/HeroReel.astro";
 import DashboardFilm from "../components/DashboardFilm.astro";
 import { morii } from "../content/morii";
@@ -150,18 +152,18 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 			<div class="sec-head">
 				<h2 class="label" id="lab-h">Check out my experiments at Lab</h2>
 				<span class="lab-open-swell">
-				<a class="lab-open" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener" data-glass-host data-glass-chip data-nav="open-lab" data-icon-play draggable="false">
+				<a class="lab-open" href={LAB_URL} {...labLink} data-glass-host data-glass-chip data-nav="open-lab" data-icon-play draggable="false">
 					<i class="lab-open-pill" data-chip-pill data-glass-host aria-hidden="true"></i>
 					<span class="lab-open-icon" aria-hidden="true" set:html={navIcons.lab} />
-					<span>Open lab</span><span class="sr-only"> (opens in new tab)</span>
+					<span>Open lab</span>{LAB_EXTERNAL && <span class="sr-only"> (opens in new tab)</span>}
 				</a>
 				</span>
 			</div>
 			{LAB_TEASER === "strip" ? (
 				<LabStrip />
 			) : (
-				<a class="panel wide" href="https://piyush-lab.vercel.app/" target="_blank" rel="noopener">
-					<span class="panel-label">Open Lab<span class="sr-only"> (opens in new tab)</span></span>
+				<a class="panel wide" href={LAB_URL} {...labLink}>
+					<span class="panel-label">Open Lab{LAB_EXTERNAL && <span class="sr-only"> (opens in new tab)</span>}</span>
 				</a>
 			)}
 		</section>

@@ -29,7 +29,45 @@ export const GLASS = {
 	pillEdge: 0.6, // the bright line round it
 	pillShadow: 1.1, // under it
 };
-export type Glass = typeof GLASS;
+export type Glass = typeof GLASS & { line?: number; lineWidth?: number } & Partial<typeof GLASS_DARK.pill>; // dark pages only: the bar's rim line, the Play pill
+
+// Dark pages (a page marks itself data-glass-dark: /lab, 2026-12-23 "render glass in black background"). The kit has its
+// own dark glass: on a dark surface it tints itself black instead of white and marks the host data-glass-tone="dark", and
+// optics.dark sets that glass's tint and the line inside its rim. Its own Contact popup uses the same preset
+// (glass-popup.tsx SURFACE_CARD: black tint, a 0.3 px white line at 79%). So here the white tint is simply not forced.
+const DARK = !!document.querySelector("[data-glass-dark]");
+// Look on dark pages (2026-12-23). "play" = the kit's "Play" button on its dark grid (<GlassButton size="xl" tint={0}>):
+// clear, no tint, every optic at the kit's default (rim light, inner shade, light, a little colour split, drop shadow).
+// "preset" = black tint + the popup's 0.3 px white rim line. His pick: the Play glass on the travelling pill only
+// ("use it for the pill, not the whole nav"), the bar and the other pills stay "preset".
+export const GLASS_DARK = {
+	look: "preset" as "play" | "preset", // the bar, Piyush, Back, Contact
+	pillLook: "play" as "play" | "tinted", // the pill that follows the cursor. "tinted" = a solid dark-grey pill (pillWhite)
+	pillWhite: 0.22, // pillLook "tinted": dark grey, a step lighter than the bar (light pages: 1 = white)
+	// The bar, Piyush, Back and Contact on dark pages ("preset"): its own numbers, so tuning it never moves the light
+	// pages'. Same meanings as GLASS, except tint = how much BLACK covers the page behind it. Tune with the localhost
+	// sliders ("Copy numbers" there gives this line).
+	// his final numbers, 2026-12-23 (before: tint 0.35, frost 2, bend 0.7, depth 1.1, edge 1.5, line 0.79, lineWidth 0.3)
+	bar: { tint: 0, line: 0, lineWidth: 0, frost: 0.5, bend: 1, depth: 0.5, rainbow: 0, shine: 0, edge: 0.3, shadow: 0 },
+	// The Play pill (pillLook "play"): starts at the kit's own defaults, which is exactly the Play button. p = pill.
+	// his final numbers, 2026-12-23 (before: the kit's defaults, pFrost 0, pBend 1, pShine 1, pInner 1, pEdge 1)
+	pill: { pTint: 0, pFrost: 1, pBend: 0.6, pDepth: 1, pRainbow: 0.12, pShine: 2, pInner: 0.25, pEdge: 1.3, pShadow: 1 },
+};
+const START: Glass = DARK ? { ...GLASS, ...GLASS_DARK.bar, ...GLASS_DARK.pill, pillWhite: GLASS_DARK.pillWhite } : GLASS;
+const PLAY = DARK && GLASS_DARK.look === "play";
+const PLAY_PILL = DARK && GLASS_DARK.pillLook === "play";
+/** the clear glass (bar, Piyush, Back, Contact, chips): tint, frost and optics */
+const clearGlass = (g: Glass) =>
+	PLAY
+		? { tint: 0, blur: 0, optics: {} } // the kit's defaults, as GlassButton draws them
+		: {
+				tint: g.tint,
+				blur: g.frost,
+				optics: {
+					...(DARK ? { borderWidth: g.lineWidth, dark: { tint: g.tint, tintColor: "#000000", borderColor: "#ffffff", borderAlpha: g.line } } : { tintColor: "#fff" }),
+					refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow,
+				},
+			};
 
 const bar = document.querySelector<HTMLElement>("[data-nav-bar]");
 const pill = document.querySelector<HTMLElement>("[data-nav-pill]");
@@ -79,7 +117,7 @@ const show = (g: Glass) => {
 };
 
 function NavGlass() {
-	const [g, setGlass] = useState<Glass>(GLASS);
+	const [g, setGlass] = useState<Glass>(START);
 	set = setGlass;
 	// "unfold" = the kit's Popover motion (the button's glass becomes the box), "stretch" = its Select's: NavContact.astro
 	const unfold = contactBox?.closest("[data-contact]")?.getAttribute("data-stretch") === "unfold";
@@ -92,9 +130,7 @@ function NavGlass() {
 				host &&
 				createPortal(
 					<GlassLayer
-						tint={g.tint}
-						blur={g.frost}
-						optics={{ tintColor: "#fff", refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow }}
+						{...clearGlass(g)}
 						swell={false}
 					/>,
 					host,
@@ -103,9 +139,7 @@ function NavGlass() {
 			{chips.map((host) =>
 				createPortal(
 					<GlassLayer
-						tint={g.tint}
-						blur={g.frost}
-						optics={{ tintColor: "#fff", refraction: g.bend, bendDepth: g.depth, dispersion: g.rainbow, light: g.shine, inner: g.shine, rim: g.edge, shadow: g.shadow }}
+						{...clearGlass(g)}
 						swell={CHIP_WOBBLE}
 						pull={CHIP_WOBBLE}
 						// what the chip's glass pictures: only its own heading row (white). Default was the whole page, and
@@ -116,16 +150,16 @@ function NavGlass() {
 				),
 			)}
 			{/* tinted: takes its colour from the pills' own CSS background */}
-			{pills.map((p) => p && createPortal(<GlassLayer material="tinted" optics={{ light: g.pillShine, rim: g.pillEdge, inner: g.pillInner, shadow: g.pillShadow }} swell={false} />, p))}
+			{pills.map((p) => p && createPortal(PLAY_PILL ? <GlassLayer tint={g.pTint} blur={g.pFrost} optics={{ refraction: g.pBend, bendDepth: g.pDepth, dispersion: g.pRainbow, light: g.pShine, inner: g.pInner, rim: g.pEdge, shadow: g.pShadow }} swell={false} /> : <GlassLayer material="tinted" optics={{ light: g.pillShine, rim: g.pillEdge, inner: g.pillInner, shadow: g.pillShadow }} swell={false} />, p))}
 		</>
 	);
 }
-paintPill(GLASS);
+paintPill(START);
 // Contact's pill waits unseen: have its glass drawn afresh as it appears
 for (const type of ["pointerenter", "focus"]) contact?.addEventListener(type, () => pills[1]?.dispatchEvent(new Event("glass-measure")));
 createRoot(document.createElement("div")).render(<NavGlass />);
 
 // Sliders: localhost only, left out of the built site. Not inside Home's live /about card.
 if (GLASS_PANEL && window.top === window) {
-	void import("./glass-panel").then(({ glassPanel }) => glassPanel(GLASS, (g) => show(g)));
+	void import("./glass-panel").then(({ glassPanel }) => glassPanel(START, (g) => show(g), DARK));
 }

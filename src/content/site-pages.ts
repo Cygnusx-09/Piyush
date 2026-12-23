@@ -8,6 +8,7 @@ export type SitePage = { path: string; title: string; about: string; group: "Mai
 export const PAGES: SitePage[] = [
 	{ path: "/", title: "Home", about: "Selected work, research and Lab experiments.", group: "Main" },
 	{ path: "/about", title: "About", about: "Who Piyush is and how he works.", group: "Main" },
+	{ path: "/lab", title: "Lab", about: "Creative-coding and design experiments: TouchDesigner, p5.js, GLSL, Blender and vibe-coded tools, each with a short write-up.", group: "Main" },
 	{ path: "/morii", title: "Morii Design", about: "A design tool that makes traditional Tangaliya weaving easier to design for. Creative tech, craft design tool.", group: "Work" },
 	{ path: "/okcupid", title: "OkCupid", about: "UX case study: rebuilding trust in OkCupid's compatibility matching through user research, mental-model research and a redesigned onboarding and discovery flow.", group: "Work" },
 	{ path: "/sukhisoul", title: "SukhiSoul", about: "UX case study: redesigning a habit app after an honest audit, usability testing and user research.", group: "Work" },

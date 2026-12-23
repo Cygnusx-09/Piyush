@@ -1,6 +1,6 @@
 // Lab experiments for the Home teaser strip (LabStrip). Copy + media from the Lab site (piyush-lab.vercel.app,
 // projects.js + index.html, 2026-12-21). Stills: one frame per experiment, made with ffmpeg, in src/assets/lab/.
-// Videos stay on the Lab site and only load for the card you hover. Add more: a still in src/assets/lab/ + a row here.
+// Videos (public/lab/m/ since 2026-12-23) only load for the card you hover. Add more: a still in src/assets/lab/ + a row here.
 // E-120 on: his own screen recordings, not on the Lab site yet, so their videos are served from this site (public/lab/,
 // ffmpeg: 1280 wide, H.264 CRF 27, no sound, no metadata).
 import type { ImageMetadata } from "astro";
@@ -27,9 +27,18 @@ import e120 from "../assets/lab/e-120.webp";
 import e121 from "../assets/lab/e-121.webp";
 import e122 from "../assets/lab/e-122.webp";
 import e122b from "../assets/lab/e-122-b.webp";
+import e123 from "../assets/lab/e-123.webp";
 
-export const LAB_URL = "https://piyush-lab.vercel.app/";
-const media = (file: string) => LAB_URL + "assets_optimized/" + encodeURIComponent(file);
+import { LAB_MEDIA } from "./lab-dossier";
+
+// Where the Lab lives. "/lab" = the page on this site (ported 2026-12-23, src/pages/lab.astro, media in public/lab/m/).
+// One-line switch back to the separate Lab site: LAB_LOCAL = false (its links then open in a new tab, as before).
+const LAB_LOCAL = true;
+const LAB_SITE = "https://piyush-lab.vercel.app/";
+export const LAB_URL = LAB_LOCAL ? "/lab" : LAB_SITE;
+/** true while the Lab is the other site: links to it open in a new tab */
+export const LAB_EXTERNAL = !LAB_LOCAL;
+const media = (file: string) => (LAB_LOCAL ? LAB_MEDIA[file] : LAB_SITE + "assets_optimized/" + encodeURIComponent(file));
 
 export interface Experiment {
 	id: string;
@@ -47,6 +56,10 @@ export const experiments: Experiment[] = [
 	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
 	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
 	// the newest, right after the first three (his call, 2026-12-21)
+	// Glow Bars (2026-12-23): the take with the camera off, so no face/room ("without me in the background"):
+	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
+	// ../versions/lab-e-123-with-camera-2026-12-23/.
+	{ id: "E-123", title: "Glowing bars you play with your fingers", tools: "p5.js · MediaPipe · Tone.js", still: e123, video: "/lab/e-123.mp4" },
 	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
 	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
 	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)

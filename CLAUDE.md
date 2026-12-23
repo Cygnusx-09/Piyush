@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
-Astro rebuild of Piyush's Framer portfolio (live: work-piyush.framer.website, Framer project `Portfolio--TYbVFoqupMNceQw99BVA`, reachable via the Framer MCP), page by page. Framer ports: `/about`, 404, `/branding`, `/sukhisoul`, `/crd`, `/okcupid`. Built new from his own designs: `/` (Home), `/morii`, `/sleep-debt`. Check pages: `/canvas` (localhost only), `/research-map`, `/diagram-review`. Home uses `Base` + `HomeNav` + `src/styles/home.css` tokens; the header comment of `src/pages/index.astro` names its current design source and the saved earlier versions. Progress log and next micro-task: `SESSIONS.md`.
+Astro rebuild of Piyush's Framer portfolio (live: work-piyush.framer.website, Framer project `Portfolio--TYbVFoqupMNceQw99BVA`, reachable via the Framer MCP), page by page. Framer ports: `/about`, 404, `/branding`, `/sukhisoul`, `/crd`, `/okcupid`. Built new from his own designs: `/` (Home), `/morii`, `/sleep-debt`. Ported from his separate Lab site (2026-12-23): `/lab` (see its header comment; `LAB_LOCAL` in `src/content/lab.ts` switches links back to piyush-lab.vercel.app). Check pages: `/canvas` (localhost only), `/research-map`, `/diagram-review`. Home uses `Base` + `HomeNav` + `src/styles/home.css` tokens; the header comment of `src/pages/index.astro` names its current design source and the saved earlier versions. Progress log and next micro-task: `SESSIONS.md`.
 
 ## Commands
 - `npx astro dev --background` starts the dev server on :4321 (see AGENTS.md). Manage it with `npx astro dev status|stop|logs`.

@@ -3,8 +3,13 @@
 // Three columns on the 12-column content zone (4 each): Site (Work, Research, Lab), Elsewhere (socials), Contact
 // (email + Copy). Then one closing line with Back to top. Was: per-project lists + a big email row (same day). Type and colour: the scale in global.css. No phone number, no student email (privacy).
 // Explored on /canvas ("Footer · B index"). Old Framer footer: components/case/Footer.astro (/canvas "Footer (old)").
-import { LAB_URL } from "../content/lab";
+import { LAB_URL, LAB_EXTERNAL } from "../content/lab";
 
+interface Props {
+	/** black sheet, light text: for black pages (/lab, 2026-12-23: "make the footer black too here") */
+	dark?: boolean;
+}
+const { dark = false } = Astro.props;
 const EMAIL = "bhayekarpiyush@gmail.com";
 // "centred" = a quiet centred close, from his reference (2026-12-21): one line, the email, a row of links, lots of white.
 // "index" = the three columns (Site · Elsewhere · Contact) + the © line. Saved copy: ../versions/SiteFooter-index-2026-12-21.astro
@@ -26,7 +31,7 @@ const columns: { head: string; items: Item[] }[] = [
 		items: [
 			{ label: "Work", href: "/#work" },
 			{ label: "Research", href: "/#research" },
-			{ label: "Lab", href: LAB_URL, external: true },
+			{ label: "Lab", href: LAB_URL, external: LAB_EXTERNAL },
 		],
 	},
 	{
@@ -45,7 +50,7 @@ const year = new Date().getFullYear();
 
 {FOOTER_STYLE === "centred" ? (
 <>
-<footer class:list={["site-footer centred", { sheet: FOOTER_REVEAL }]} id="site-footer" data-site-footer aria-labelledby="footer-h">
+<footer class:list={["site-footer centred", { sheet: FOOTER_REVEAL, dark }]} id="site-footer" data-site-footer aria-labelledby="footer-h">
 	<h2 class="sr-only" id="footer-h">Contact</h2>
 	<p class="sign" set:html={SIGN_OFF} />
 	<p class="mail-line">
@@ -404,6 +409,22 @@ const year = new Date().getFullYear();
 		margin-top: calc(-1 * var(--sheet-r)); /* the lawn runs under the corners */
 		clip-path: inset(0);
 		background: #fff; /* the lawn grows out of this: BARE in garden-strip.ts (was the flat green #3b6e2a; GREEN_BASE there) */
+	}
+	/* dark: the same footer on black (the lawn is unchanged; its ground behind the canvas goes black too) */
+	.site-footer.dark {
+		--ink: #f5f5f5;
+		--ink-2: #a3a3a3; /* 8:1 on black */
+		--ink-3: #8c8c8c; /* 6:1 on black */
+		border-top-color: #222;
+	}
+	.site-footer.dark.sheet,
+	.dark .garden {
+		background: #000;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.dark .copy:hover {
+			background: #1f1f1f;
+		}
 	}
 	.garden-layer {
 		position: fixed;

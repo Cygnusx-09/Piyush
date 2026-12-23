@@ -21,12 +21,14 @@ interface Props {
 	nav?: boolean;
 	/** Fonts to preload (files in /public/fonts, no extension). Default: Google Sans Flex (was Satoshi until 2026-12-21). */
 	preloadFonts?: string[];
+	/** the site footer in black (black pages: /lab) */
+	footerDark?: boolean;
 	/** Lenis wheel distance per notch (1 = the browser's own). Lower = slower scroll. */
 	scrollSpeed?: number;
 	/** Lenis lerp: how quickly the page catches up with the wheel (Lenis default 0.1). Lower = floatier. */
 	scrollCatch?: number;
 }
-const { title, description, stackGap, footer = false, siteFooter = true, nav = true, preloadFonts = ["GoogleSansFlex-wght"], scrollSpeed, scrollCatch } = Astro.props;
+const { title, description, stackGap, footer = false, siteFooter = true, nav = true, preloadFonts = ["GoogleSansFlex-wght"], scrollSpeed, scrollCatch, footerDark = false } = Astro.props;
 const USE_OLD_NAV = false; // true = back to the Framer logo nav on every case study
 const Nav = USE_OLD_NAV ? OldNav : SiteNav;
 ---
@@ -36,7 +38,7 @@ const Nav = USE_OLD_NAV ? OldNav : SiteNav;
 		{nav && <Nav />}
 		<slot />
 		{footer && <Footer />}
-		{siteFooter && <SiteFooter />}
+		{siteFooter && <SiteFooter dark={footerDark} />}
 	</div>
 </Base>
 

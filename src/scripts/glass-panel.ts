@@ -3,7 +3,6 @@
 // What you set is kept in this browser (localStorage) until Reset; the site itself only changes when GLASS in nav-glass.tsx does.
 import type { Glass } from "./nav-glass";
 
-const KEY = "nav-glass";
 type Slider = [keyof Glass, string, number, number, number]; // key, label, min, max, step
 const PILL: Slider[] = [
 	["pillWhite", "Black to white", 0, 1, 0.01],
@@ -23,7 +22,25 @@ const BAR: Slider[] = [
 	["edge", "Edge line", 0, 2, 0.05],
 	["shadow", "Shadow", 0, 2, 0.05],
 ];
-const SLIDERS = [...PILL, ...BAR];
+// dark pages (data-glass-dark, /lab): the bar's own numbers (GLASS_DARK.bar in nav-glass.tsx), kept under their own key
+const BAR_DARK: Slider[] = [
+	["tint", "Black", 0, 1, 0.01],
+	["line", "Rim line", 0, 1, 0.01],
+	["lineWidth", "Rim line width (px)", 0, 2, 0.05],
+	...BAR.slice(1),
+];
+// dark pages: the Play pill's own numbers (GLASS_DARK.pill)
+const PILL_DARK: Slider[] = [
+	["pTint", "Black", 0, 1, 0.01],
+	["pFrost", "Frost", 0, 12, 0.5],
+	["pBend", "Edge bend", 0, 5, 0.1],
+	["pDepth", "Bend depth", 0.2, 3, 0.1],
+	["pRainbow", "Rainbow", 0, 0.6, 0.01],
+	["pShine", "Light", 0, 2, 0.05],
+	["pInner", "Inner shade", 0, 2, 0.05],
+	["pEdge", "Edge light", 0, 2, 0.05],
+	["pShadow", "Shadow", 0, 2, 0.05],
+];
 const PRESETS: Record<string, Partial<Glass>> = {
 	Clear: { pillWhite: 1, pillSolid: 1, pillShine: 1.15, pillInner: 1.15, pillEdge: 1.15, pillShadow: 1 },
 	Grey: { pillWhite: 0.88, pillSolid: 1, pillShine: 0.3, pillInner: 0.2, pillEdge: 0.3, pillShadow: 0.2 },
@@ -192,7 +209,11 @@ function bottomMist(box: HTMLElement) {
 	draw();
 }
 
-export function glassPanel(start: Glass, apply: (g: Glass) => void) {
+export function glassPanel(start: Glass, apply: (g: Glass) => void, dark = false) {
+	const KEY = dark ? "nav-glass-dark" : "nav-glass";
+	const bar = dark ? BAR_DARK : BAR;
+	const pill = dark ? PILL_DARK : PILL;
+	const SLIDERS = [...pill, ...bar];
 	let g: Glass = { ...start };
 	try {
 		g = { ...g, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
@@ -218,8 +239,8 @@ export function glassPanel(start: Glass, apply: (g: Glass) => void) {
 			#glass-panel :focus-visible { outline: 2px solid #111; outline-offset: 2px; }
 		</style>
 		<summary>Sliders</summary>
-		${group("Pill", ["Clear", "Grey", "Black"], PILL, true)}
-		${group("Bar and Contact", ["Flat", "Soft", "Glassy"], BAR, false)}
+		${dark ? group("Pill (dark page)", [], pill, true) : group("Pill", ["Clear", "Grey", "Black"], pill, true)}
+		${group(dark ? "Bar (dark page)" : "Bar and Contact", ["Flat", "Soft", "Glassy"], bar, dark)}
 		<div><button type="button" data-reset>Reset</button><button type="button" data-copy>Copy numbers</button></div>`;
 	document.body.append(box);
 	cardEdges(box);
@@ -250,7 +271,8 @@ export function glassPanel(start: Glass, apply: (g: Glass) => void) {
 			localStorage.removeItem(KEY);
 		}
 		if ("copy" in el.dataset) {
-			const text = SLIDERS.map(([k]) => `${k}: ${g[k]}`).join(", ");
+			// dark: the bar's line for GLASS_DARK.bar; light: every number, for GLASS
+			const text = dark ? `bar: { ${bar.map(([k]) => `${k}: ${g[k]}`).join(", ")} },\n\tpill: { ${pill.map(([k]) => `${k}: ${g[k]}`).join(", ")} },` : SLIDERS.map(([k]) => `${k}: ${g[k]}`).join(", ");
 			const ok = await navigator.clipboard.writeText(text).then(() => true, () => false);
 			if (!ok) prompt("Copy these numbers", text);
 			el.textContent = "Copied";

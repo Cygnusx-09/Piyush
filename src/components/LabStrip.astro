@@ -11,7 +11,7 @@
 // - Reduced motion: no drift; the row scrolls sideways by hand and cards open without the stretch.
 // - Phones (no hover): it drifts; touching it pauses; a tap opens the Lab.
 import { Image } from "astro:assets";
-import { experiments, LAB_URL } from "../content/lab";
+import { experiments, LAB_URL, LAB_EXTERNAL } from "../content/lab";
 
 const set = [0, 1]; // the real set, then the copy that makes the loop seamless
 ---
@@ -22,7 +22,7 @@ const set = [0, 1]; // the real set, then the copy that makes the loop seamless
 			<ul class="lab-set" aria-hidden={copy ? "true" : undefined}>
 				{experiments.map((e) => (
 					<li class="lab-item" style={`--a:${(e.still.width / e.still.height).toFixed(3)}`}>
-						<a class="lab-card" href={LAB_URL} target="_blank" rel="noopener" tabindex={copy ? -1 : undefined}>
+						<a class="lab-card" href={LAB_EXTERNAL ? LAB_URL : `${LAB_URL}#${e.id}`} {...(LAB_EXTERNAL ? { target: "_blank", rel: "noopener" } : {})} tabindex={copy ? -1 : undefined}>
 							<div class="lab-media">
 								<Image src={e.still} alt="" widths={[320, 640, 960]} sizes="(max-width: 809.98px) 60vw, 720px" loading="lazy" decoding="async" />
 								{e.more?.map((m, k) => (
@@ -33,7 +33,7 @@ const set = [0, 1]; // the real set, then the copy that makes the loop seamless
 							<p class="lab-title">{e.title}</p>
 							<p class="lab-tools">
 								{e.tools}
-								{!copy && <span class="sr-only"> ({e.id}, opens the Lab in a new tab)</span>}
+								{!copy && <span class="sr-only"> ({e.id}{LAB_EXTERNAL ? ", opens the Lab in a new tab" : ", opens its page in the Lab"})</span>}
 							</p>
 						</a>
 					</li>

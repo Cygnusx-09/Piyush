@@ -2,10 +2,11 @@
 // Port of Framer component navbar_2
 import BlurMark from "./BlurMark.astro";
 import logo from "../../assets/case/marks/nav-logo.svg";
+import { LAB_URL, LAB_EXTERNAL } from "../../content/lab";
 
 const links = [
 	{ label: "Work", href: "/#work" },
-	{ label: "Lab.", href: "https://piyush-lab.vercel.app/", external: true },
+	{ label: "Lab.", href: LAB_URL, external: LAB_EXTERNAL },
 	{ label: "About", href: "/about" },
 	{ label: "Contact", href: "mailto:piyush.bhayekar@nift.ac.in" },
 ];

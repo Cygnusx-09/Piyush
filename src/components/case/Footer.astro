@@ -5,6 +5,7 @@ import BlurMark from "./BlurMark.astro";
 import signature from "../../assets/case/marks/signature.svg";
 // labo.svg (621 KB of traced brush paths) is kept as the master; the page ships a pixel-exact 4× lossless WebP (43 KB)
 import labo from "../../assets/case/marks/labo.webp";
+import { LAB_URL, LAB_EXTERNAL } from "../../content/lab";
 
 const buttons = [
 	{ label: "CV", href: "https://drive.google.com/file/d/1KDOmXTpC73Uf4tyW02-u0Xtp9o_119vK/view?usp=sharing", w: "14%" },
@@ -15,6 +16,7 @@ const buttons = [
 	{ label: "Github", href: "https://github.com/Cygnusx-09", w: "16%" },
 ];
 const ext = { target: "_blank", rel: "noopener" };
+const labExt = LAB_EXTERNAL ? ext : {};
 ---
 
 <footer class="case-footer">
@@ -46,8 +48,8 @@ const ext = { target: "_blank", rel: "noopener" };
 
 	<section class="sign">
 		<div class="lab-side">
-			<a class="small-link lab-link" href="https://piyush-lab.vercel.app/" {...ext}>check out my experiments @ /LAB<Arrow dir="up-right" size="1.2em" /><span class="sr-only"> (opens in new tab)</span></a>
-			<a class="labo" href="https://piyush-lab.vercel.app/" {...ext} aria-label="Lab (ラボ), opens in new tab"><BlurMark src={labo} alt="" blur={8} glitch={8} /></a>
+			<a class="small-link lab-link" href={LAB_URL} {...labExt}>check out my experiments @ /LAB<Arrow dir="up-right" size="1.2em" />{LAB_EXTERNAL && <span class="sr-only"> (opens in new tab)</span>}</a>
+			<a class="labo" href={LAB_URL} {...labExt} aria-label={LAB_EXTERNAL ? "Lab (ラボ), opens in new tab" : "Lab (ラボ)"}><BlurMark src={labo} alt="" blur={8} glitch={8} /></a>
 		</div>
 		<div class="home-side">
 			<a class="small-link" href="/"><Arrow dir="up-left" size="1.2em" />Home</a>
