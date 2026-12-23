@@ -20,7 +20,7 @@ export const morii = {
 	dek: "Built an interactive design tool that translates Tangaliya's visual and structural rules into a space for creative exploration and production-ready pattern making.",
 	details: [
 		{ label: "Role", value: "Creative tech intern" },
-		{ label: "Skills", value: "Research · Interaction design · Agentic coding (Claude Code, MCP)" },
+		{ label: "Skills", value: "Research · Interaction design · Prototyping · Agentic coding (Claude Code, MCP)" },
 	],
 	context: {
 		lead: "Morii Design creates contemporary textile work rooted in traditional craft. As the team explored more Crafts and techniques, translating visual ideas into production-ready instructions became slow and difficult to verify.",

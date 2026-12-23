@@ -12,18 +12,23 @@
 // Once per tab session (sessionStorage), never for reduced motion. Off: LOADER = false in src/pages/index.astro.
 // Fires "loader-done" on window as it fades; index.astro starts the Color Reveal on it.
 
+// Also on /lab (2026-12-23, "same as the portfolio loader, the dot one"): dark = white dots on black; seenKey = its own
+// once-per-tab flag, so the Lab still shows it after Home's.
+interface Props { dark?: boolean; seenKey?: string }
+const { dark = false, seenKey = "loader-seen" } = Astro.props;
+
 // a 5×5 grid, the ripple starts at cell (2,2) and spreads in rings (Manhattan distance)
 const ORIGIN = [1, 1];
 const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floor(i / 5) - ORIGIN[0]) + Math.abs((i % 5) - ORIGIN[1])));
 ---
 
-<div class="page-loader" data-page-loader aria-hidden="true">
+<div class:list={["page-loader", { dark }]} data-page-loader aria-hidden="true">
 	<div class="dmx" style="--dmx-speed: 0.7407">
 		{dots.map((ring) => <span style={`--ring: ${ring}`}></span>)}
 	</div>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ seenKey }}>
 	(() => {
 		// eye-tunable
 		const MIN_MS = 1200; // stays at least this long, so it never just flashes
@@ -33,13 +38,13 @@ const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floo
 		const root = document.documentElement;
 		const el = document.querySelector("[data-page-loader]");
 		let seen = false;
-		try { seen = sessionStorage.getItem("loader-seen") === "1"; } catch {}
+		try { seen = sessionStorage.getItem(seenKey) === "1"; } catch {}
 		if (!el || seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
 			el?.remove();
 			return;
 		}
 		root.classList.add("loading");
-		try { sessionStorage.setItem("loader-seen", "1"); } catch {}
+		try { sessionStorage.setItem(seenKey, "1"); } catch {}
 
 		let gone = false;
 		const leave = () => {
@@ -72,6 +77,10 @@ const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floo
 		background: #fff;
 		color: var(--black-900, #111);
 		transition: opacity var(--loader-out) cubic-bezier(.4, 0, .2, 1);
+	}
+	.page-loader.dark {
+		background: #000;
+		color: #f5f5f5;
 	}
 	.page-loader.out {
 		opacity: 0;

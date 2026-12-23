@@ -12,8 +12,11 @@ import { getImage } from "astro:assets";
 import CaseLayout from "../layouts/CaseLayout.astro";
 import { experiments } from "../content/lab";
 import { dossiers, type LabMedia } from "../content/lab-dossier";
+import PageLoader from "../components/PageLoader.astro";
 
-const LOADER = true; // the odometer loader (first visit per tab). false = never
+const LOADER = true; // a loader on the first visit per tab. false = never
+// "dots" = the portfolio's dot ripple (PageLoader, dark), his pick 2026-12-23; "odometer" = the Lab site's 000 → 100 counter
+const LOADER_LOOK = "dots" as "dots" | "odometer";
 const FOOTER = true; // the site footer under the grid. false = the page ends with the grid
 const FOOTER_DARK = true; // black footer, like the page (his ask, 2026-12-23). false = the white sheet every other page has
 const DESCRIPTION = "A collection of things piyush has built while figuring stuff out"; // his line from the Lab site
@@ -32,7 +35,8 @@ const digits = "0123456789".split("");
 ---
 
 <CaseLayout title="Lab · Piyush Bhayekar" description="An archival collection of digital experiments and technical studies by Piyush Bhayekar." siteFooter={FOOTER} footerDark={FOOTER_DARK}>
-	{LOADER && (
+	{LOADER && LOADER_LOOK === "dots" && <PageLoader dark seenKey="lab-seen" />}
+	{LOADER && LOADER_LOOK === "odometer" && (
 		<div class="lab-loader" id="lab-loader" aria-hidden="true">
 			<div class="odo">
 				<div class="odo-col"><div class="odo-strip" data-odo="100"><span>0</span><span>1</span></div></div>
@@ -42,8 +46,9 @@ const digits = "0123456789".split("");
 			</div>
 		</div>
 	)}
-	<!-- seen this tab already: no loader (runs before the page paints) -->
+	<!-- odometer: seen this tab already = no loader (runs before the page paints). The dots loader does this itself. -->
 	<script is:inline>
+		if (document.getElementById("lab-loader"))
 		try { if (sessionStorage.getItem("lab-seen")) document.getElementById("lab-loader")?.remove(); sessionStorage.setItem("lab-seen", "1"); } catch {}
 	</script>
 
@@ -151,7 +156,9 @@ const digits = "0123456789".split("");
 		cue();
 		if (location.hash) open(location.hash.slice(1), false);
 	}
-	if (!loader) queueMicrotask(entrance); // after this whole script has run: entrance() uses what is defined below it
+	// the dots loader (PageLoader) is up: the entrance starts as it fades
+	if (!loader && document.documentElement.classList.contains("loading")) addEventListener("loader-done", () => entrance(), { once: true });
+	else if (!loader) queueMicrotask(entrance); // after this whole script has run: entrance() uses what is defined below it
 	else {
 		const strips = [...loader.querySelectorAll<HTMLElement>("[data-odo]")];
 		const odo = { value: 0 };
