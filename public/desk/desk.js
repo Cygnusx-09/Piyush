@@ -274,7 +274,7 @@ function drawDetail() {
 		const bulk = canBulk(c) && r.fit.length;
 		if (r.unsure) act = btn("reject", "Choose a reason", { cls: "main", key: "R" }) + (canBulk(c) ? `<span class="note">Never accepted in bulk, because it doesn't fit</span>` : "");
 		else act = (bulk ? btn("accept-all", `Accept this and ${r.fit.length} similar`, { cls: "main", key: "A" }) + btn("accept", "Accept only this", { ic: null }) : btn("accept", "Accept reason", { cls: "main", key: "A" })) + btn("reject", "Reject", { cls: "quiet", ic: "x", key: "R" })
-			+ (state.feed === "late" ? "" : bulk && r.odd.length ? `<span class="note">${r.odd.length} that ${r.odd.length === 1 ? "doesn't" : "don't"} fit will stay open</span>` : "");
+			+ (state.feed === "late" ? "" : bulk && r.odd.length ? `<span class="note">${r.odd.length} that ${r.odd.length === 1 ? "doesn't fit stays" : "don't fit stay"} open</span>` : "");
 	}
 	if (state.feed === "late" && c.status === "open" && !state.rejecting) act += `<span class="note">Accept unlocks when the bank is in</span>${btn("retry", "Check again", { ic: null })}`;
 	detailEl.innerHTML = `<header>${tile(queueOf(c))}<div><h2><span>${esc(c.merchant)}</span>${reasonTag(queueOf(c))}${c.status === "cleared" ? status("good", "Cleared") : rowNote(c)}</h2><p class="dim"><span>${c.id} · ${routeOf(c.route).from} to India</span></p></div><p class="gap"><span>${headline(c)}</span></p></header>

@@ -12,6 +12,6 @@ export const dashboard = {
 		{ id: "light", name: "Light", src: "/desk/index.html" },
 		{ id: "dark", name: "Dark", src: "/desk/index.html?theme=dark" },
 	],
-	film: { src: "/video/dashboard-explorations.mp4", label: "The payments dashboard loading and clearing matched payments, in light and then dark" },
+	film: { src: "/video/dashboard-explorations.mp4?v=2" /* v=2: new font; browsers keep the old file for a week */, label: "The payments dashboard loading and clearing matched payments, in light and then dark" },
 	next: "/branding",
 };

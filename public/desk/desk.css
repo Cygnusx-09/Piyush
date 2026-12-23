@@ -1,7 +1,8 @@
 /* Two looks, each taken from its own reference image.
    Light = Synapse API: Geist + Geist Mono, white panel on grey, hairlines, outline icons, tinted icon tiles.
    Dark  = Walbox: near-black cards, solid icons, grey chips with a coloured square, spaced capitals for labels.
-   Fonts matched to the images: Geist + Geist Mono (light), Red Hat Display (dark). Satoshi overrides both, see FONT below. */
+   Fonts matched to the images: Geist + Geist Mono (light), Red Hat Display (dark). Google Sans Flex overrides both, see FONT below. */
+@font-face{font-family:"Google Sans Flex";src:url(/fonts/GoogleSansFlex-wght.woff2) format("woff2");font-weight:100 1000;font-display:block}
 @font-face{font-family:"Satoshi";src:url(/fonts/Satoshi-Regular.woff2) format("woff2");font-weight:400;font-display:block}
 @font-face{font-family:"Satoshi";src:url(/fonts/Satoshi-Medium.woff2) format("woff2");font-weight:500;font-display:block}
 @font-face{font-family:"Satoshi";src:url(/fonts/Satoshi-Bold.woff2) format("woff2");font-weight:700;font-display:block}
@@ -45,9 +46,10 @@
 .k-fee{--k:#1F63D6;--k-bg:#E4F0FF}.k-fx{--k:#9A2F94;--k-bg:#FAEAF8}.k-refund{--k:#A84A08;--k-bg:#FFEBDB}.k-dup{--k:#B8325C;--k-bg:#FEEDF1}.k-part{--k:#0B7268;--k-bg:#DFF5F1}.k-none{--k:#5C5C5C;--k-bg:#F0F0F0}
 [data-theme=dark] .k-fee{--k:#5B9DFF}[data-theme=dark] .k-fx{--k:#E58BE0}[data-theme=dark] .k-refund{--k:#FFC67E}[data-theme=dark] .k-dup{--k:#FF8FB0}[data-theme=dark] .k-part{--k:#6FD6E8}[data-theme=dark] .k-none{--k:#8A8A8A}
 
-/* FONT: Satoshi everywhere (Piyush's pick, 2026-12-22). Delete this block to go back to the fonts matched to the images. */
-:root,:root[data-theme=dark]{--sans:"Satoshi",system-ui,sans-serif;--num:var(--sans);--label:var(--sans)}
-:root[data-theme=dark]{--w-mid:500;--w-title:700} /* Satoshi has no 600. Bold is for titles only */
+/* FONT: Google Sans Flex everywhere (Piyush, 2026-12-23: the live site cannot have the Satoshi files).
+   Delete the two rules to go back to the fonts matched to the images. For Satoshi: put "Satoshi" in --sans and --w-title:700. */
+:root,:root[data-theme=dark]{--sans:"Google Sans Flex",system-ui,sans-serif;--num:var(--sans);--label:var(--sans)}
+:root[data-theme=dark]{--w-mid:500;--w-title:600}
 
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
