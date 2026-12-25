@@ -26,10 +26,10 @@ import e119 from "../assets/lab/e-119.webp";
 import e120 from "../assets/lab/e-120.webp";
 import e121 from "../assets/lab/e-121.webp";
 import e122 from "../assets/lab/e-122.webp";
-import e122b from "../assets/lab/e-122-b.webp";
 import e123 from "../assets/lab/e-123.webp";
 import e124 from "../assets/lab/e-124.webp";
 import e125 from "../assets/lab/e-125.webp";
+import e126 from "../assets/lab/e-126.webp";
 
 import { LAB_MEDIA } from "./lab-dossier";
 
@@ -63,13 +63,15 @@ export const experiments: Experiment[] = [
 	// ../versions/lab-e-123-with-camera-2026-12-23/.
 	{ id: "E-123", title: "Glowing bars you play with your fingers", tools: "p5.js · MediaPipe · Tone.js", still: e123, video: "/lab/e-123.mp4" },
 	// two screen recordings (2026-12-25). E-124 = 2026-05-26 215455, title = the line on its screen. E-125 = 2026-06-07 155556:
-	// its two blooms only (4.4-16.6 s and 66.2-76.2 s, joined on black), cropped to the artwork: no settings panel, no file name.
+	// its two blooms only (4.4-16.6 s and 66.2-76.2 s, joined on black), full frame with its sliders (his call); the downloader name in the song's file name is painted over.
 	// Titles are drafts; no tools line until he names them.
 	{ id: "E-124", title: "Are we under constant surveillance?", tools: "", still: e124, video: "/lab/e-124.mp4" },
 	{ id: "E-125", title: "Lines that bloom with music", tools: "", still: e125, video: "/lab/e-125.mp4" },
+	// recording 2026-06-11 161932, cropped to the plate, with its sound (plays on hover after the first click, like the older cards)
+	{ id: "E-126", title: "Audio-reactive Chladni plate", tools: "", still: e126, video: "/lab/e-126.mp4" },
 	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
 	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
-	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)
+	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, video: "/lab/e-122.mp4" }, // video since 2026-12-25 (recording 2026-06-24 171304: 0-14.8 s + 39.5-60.4 s, the parts where the camera turns to another person are cut out, no sound). Before: two stills taking turns, more: [e-122-b.webp]
 	// titles: his "keep the drafts" (2026-12-21); no tools line
 	{ id: "E-120", title: "Hatched lettering brush", tools: "", still: e120, video: "/lab/e-120.mp4" },
 	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },

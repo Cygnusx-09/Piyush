@@ -19,6 +19,7 @@
 - Work and Research cards on Home: the description is the heading, the project name sits below it, tags stay last (his ask). Toggle `LINE_FIRST` in index.astro. Checked at 1440/1024/390: no errors, no sideways scroll, build passes. Pushed live 2026-12-25 as 1fed06c (his "push it live").
 - Project type beside the name on Work cards (`note` in the `work` list): Morii + SukhiSoul "Internship project", OkCupid + Surabhi "Academic project", Dashboard "Concept". Dashboard line is now "Making payment mismatches easy to find and explain" (his pick).
 - Lab: added E-124 "Are we under constant surveillance?" and E-125 "Lines that bloom with music" (two of his screen recordings, after E-123; 25 cards now). Titles are drafts, tools unknown (ask him). Silent. Checked at 1440/390, build passes. Pushed live 2026-12-25 (his "push them live").
+- Lab, later the same day (pushed live, his "yes, push them"; he confirmed the NDA question): E-122 thermal card plays a video now (camera turns to the other person cut out, silent); E-125 is full frame with its sliders again (downloader name in the file name painted over); new E-126 "Audio-reactive Chladni plate" WITH sound. 26 cards.
 - Next micro-task: he looks at it on localhost:4321; optional copy trims so SukhiSoul fits one line and OkCupid is not named twice.
 
 ## 2026-12-23 - Lab ported into the site (/lab)
