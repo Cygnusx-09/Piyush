@@ -41,11 +41,11 @@ const LOADER = true;
 const ENTRANCE = true;
 const FRAMER_THUMBS = true;
 const work = [
-	{ href: "/morii", title: "Morii Design", line: "Making traditional craft easier to design for", tags: "Product design · Prototyping · Agentic coding · User testing" /* skills a product reviewer scans for (PhonePe internship, 2026-12-23); was "Creative tech · Craft design tool" */, img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain", reel: morii.hero },
-	{ href: "/okcupid", title: "OkCupid", line: "Rebuilding trust in discovery profiles for OkCupid" /* his line, 2026-12-23; was "Rebuilding trust in compatibility matching" */, tags: "UX design · Redesign" /* his pick, 2026-12-23; was "UX research · Mobile" */, ...(FRAMER_THUMBS ? { img: fxOkcupid, alt: "Two OkCupid screens: a discovery profile and the must-haves picker", fit: "contain" } : { img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" }) },
-	{ href: "/sukhisoul", title: "SukhiSoul", line: "Taking a wellness startup's app from MVP to research-led redesign" /* his pick, 2026-12-23; before: "Creating person-first solutions for habit tracking", "This one mistake changed our design process" */, tags: "Product design · Mobile", ...(FRAMER_THUMBS ? { img: fxSukhi, alt: "SukhiSoul check-in screen in front of its website", fit: "contain", frame: { phone: fxSukhiPhone, bar: fxBar, poster: fxSukhiPoster, video: "/video/sukhisoul-site.mp4" } } : { img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" }) },
-	{ href: "/dashboard-explorations", title: "Dashboard explorations", line: "A payments dashboard in light and dark", tags: "UI design · Interaction · AI prototyping", film: true },
-	{ href: "/branding", title: "Surabhi Bakery", line: "Identity design of an old bakery for a younger audience" /* his line, 2026-12-23; was "Brand identity for a 55-year-old bakery" */, tags: "Brand identity", ...(FRAMER_THUMBS ? { img: fxBakery, alt: "A Surabhi Bakery delivery van in the new identity", fit: "cover", pos: "22% 50%" /* shifted right: the back of the van and "Fresh Bakes" in view */ } : { img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" }) },
+	{ href: "/morii", title: "Morii Design", note: "Internship project" /* shown beside the name on the card (2026-12-25) */, line: "Making traditional craft easier to design for", tags: "Product design · Prototyping · Agentic coding · User testing" /* skills a product reviewer scans for (PhonePe internship, 2026-12-23); was "Creative tech · Craft design tool" */, img: moriiTool, alt: "The Tangaliya design tool, a dotted star motif drawn on the craft's grid", fit: "contain", reel: morii.hero },
+	{ href: "/okcupid", title: "OkCupid", note: "Academic project", line: "Rebuilding trust in discovery profiles for OkCupid" /* his line, 2026-12-23; was "Rebuilding trust in compatibility matching" */, tags: "UX design · Redesign" /* his pick, 2026-12-23; was "UX research · Mobile" */, ...(FRAMER_THUMBS ? { img: fxOkcupid, alt: "Two OkCupid screens: a discovery profile and the must-haves picker", fit: "contain" } : { img: okDiscovery, alt: "Redesigned OkCupid discovery screen", fit: "contain" }) },
+	{ href: "/sukhisoul", title: "SukhiSoul", note: "Internship project", line: "Taking a wellness startup's app from MVP to research-led redesign" /* his pick, 2026-12-23; before: "Creating person-first solutions for habit tracking", "This one mistake changed our design process" */, tags: "Product design · Mobile", ...(FRAMER_THUMBS ? { img: fxSukhi, alt: "SukhiSoul check-in screen in front of its website", fit: "contain", frame: { phone: fxSukhiPhone, bar: fxBar, poster: fxSukhiPoster, video: "/video/sukhisoul-site.mp4" } } : { img: sukhiHome, alt: "SukhiSoul home screen", fit: "contain" }) },
+	{ href: "/dashboard-explorations", title: "Dashboard explorations", note: "Concept", line: "Making payment mismatches easy to find and explain" /* his pick, 2026-12-25; was "Finance payment dashboard exploration", "A payments dashboard in light and dark" */, tags: "UI design · Interaction · AI prototyping", film: true },
+	{ href: "/branding", title: "Surabhi Bakery", note: "Academic project", line: "Identity design of an old bakery for a younger audience" /* his line, 2026-12-23; was "Brand identity for a 55-year-old bakery" */, tags: "Brand identity", ...(FRAMER_THUMBS ? { img: fxBakery, alt: "A Surabhi Bakery delivery van in the new identity", fit: "cover", pos: "22% 50%" /* shifted right: the back of the van and "Fresh Bakes" in view */ } : { img: brandSign, alt: "Surabhi Bakery shop sign", fit: "cover" }) },
 ];
 const research = [
 	{ href: "/sleep-debt", title: "Sleep debt", line: "A systems map of student sleep", tags: "Design research · Systems thinking", img: sleepCover, alt: "Illustration of two children asleep under red and green quilts", fit: "cover" },
@@ -56,6 +56,9 @@ const sections = { work: { items: work, sizes: "(max-width: 809.98px) 100vw, min
 // Work layout: "grid" = his Figma 381:124 (2026-12-21): one featured project, then two a row, plus a draft slot
 // for the next project. "slots" = one project a screen, as before (2026-12-17).
 const HOME_LAYOUT: "grid" | "slots" = "grid";
+// Card text: true = what the project does is the heading and its name sits below (2026-12-25, "that's more important than
+// what platform it is for"); false = name first, as before.
+const LINE_FIRST = true;
 // Project pictures: true = edges melt into the page (blur + fade, 2026-12-17); false = plain, rounded (2026-12-21 "remove the blur for now")
 const SOFT_EDGES = false;
 // Morii's card plays its case-study hero reel (the screens gliding into the centre) instead of a still (2026-12-21). false = the still.
@@ -127,8 +130,8 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 								<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} pos={w.pos} sizes={HOME_LAYOUT === "grid" && i > 0 ? "(max-width: 809.98px) 100vw, min(548px, 42vw)" : sections.work.sizes} />
 							)}
 							<div class="meta">
-								<h3>{w.title}</h3>
-								<p>{w.line}</p>
+								<h3>{LINE_FIRST ? w.line : w.title}</h3>
+								<p>{LINE_FIRST ? (w.note ? `${w.title} · ${w.note}` : w.title) : w.line}</p>
 								<p class="muted">{w.tags}</p>
 							</div>
 						</a>
@@ -180,8 +183,8 @@ const TICKS = 12; // lines in the project index; the bulge travels down them as 
 						<a class="card" href={w.href}>
 							<SoftImage soft={SOFT_EDGES} src={w.img} alt={w.alt} fit={w.fit} sizes={sections.research.sizes} />
 							<div class="meta">
-								<h3>{w.title}</h3>
-								<p>{w.line}</p>
+								<h3>{LINE_FIRST ? w.line : w.title}</h3>
+								<p>{LINE_FIRST ? w.title : w.line}</p>
 								<p class="muted">{w.tags}</p>
 							</div>
 						</a>
