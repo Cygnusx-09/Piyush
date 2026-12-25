@@ -28,6 +28,8 @@ import e121 from "../assets/lab/e-121.webp";
 import e122 from "../assets/lab/e-122.webp";
 import e122b from "../assets/lab/e-122-b.webp";
 import e123 from "../assets/lab/e-123.webp";
+import e124 from "../assets/lab/e-124.webp";
+import e125 from "../assets/lab/e-125.webp";
 
 import { LAB_MEDIA } from "./lab-dossier";
 
@@ -60,6 +62,11 @@ export const experiments: Experiment[] = [
 	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
 	// ../versions/lab-e-123-with-camera-2026-12-23/.
 	{ id: "E-123", title: "Glowing bars you play with your fingers", tools: "p5.js · MediaPipe · Tone.js", still: e123, video: "/lab/e-123.mp4" },
+	// two screen recordings (2026-12-25). E-124 = 2026-05-26 215455, title = the line on its screen. E-125 = 2026-06-07 155556:
+	// its two blooms only (4.4-16.6 s and 66.2-76.2 s, joined on black), cropped to the artwork: no settings panel, no file name.
+	// Titles are drafts; no tools line until he names them.
+	{ id: "E-124", title: "Are we under constant surveillance?", tools: "", still: e124, video: "/lab/e-124.mp4" },
+	{ id: "E-125", title: "Lines that bloom with music", tools: "", still: e125, video: "/lab/e-125.mp4" },
 	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
 	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
 	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, more: [e122b] }, // the two frames take turns ("keep changing", 2026-12-21)

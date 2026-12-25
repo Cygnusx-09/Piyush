@@ -16,8 +16,9 @@
 - **Older open items (from before 2026-12-22, still unasked/undone):** Lab strip long titles E-104/E-107 and a separate Lab page; Home draft card copy; Back pill on case studies; delete old toggled code (HOME_INDEX "projects", sleep-debt OLD_RAIL, SectionIndex playground) once he's happy; /diagram-review keep or kill; LinkedIn + CV links; sleep-debt cover rights, "My role" line; Polimi wording into okcupid / sleep-debt; Morii audits (#1 rail sr-only links on focus, #7 Next Project spacing off the 4/8 scale); site-wide type pass on /okcupid and the Framer ports; unreferenced slider-panel chunks in dist (~15 KB). Full wording: `../versions/SESSIONS-before-cleanup-2026-12-23.md` and the archive.
 
 ## 2026-12-25 - Home cards: description first
-- Work and Research cards on Home: the description is the heading, the project name sits below it, tags stay last (his ask). Toggle `LINE_FIRST` in index.astro. Checked at 1440/1024/390: no errors, no sideways scroll, build passes. Not committed or deployed.
+- Work and Research cards on Home: the description is the heading, the project name sits below it, tags stay last (his ask). Toggle `LINE_FIRST` in index.astro. Checked at 1440/1024/390: no errors, no sideways scroll, build passes. Pushed live 2026-12-25 as 1fed06c (his "push it live").
 - Project type beside the name on Work cards (`note` in the `work` list): Morii + SukhiSoul "Internship project", OkCupid + Surabhi "Academic project", Dashboard "Concept". Dashboard line is now "Making payment mismatches easy to find and explain" (his pick).
+- Lab: added E-124 "Are we under constant surveillance?" and E-125 "Lines that bloom with music" (two of his screen recordings, after E-123; 25 cards now). Titles are drafts, tools unknown (ask him). Silent. Checked at 1440/390, build passes. Pushed live 2026-12-25 (his "push them live").
 - Next micro-task: he looks at it on localhost:4321; optional copy trims so SukhiSoul fits one line and OkCupid is not named twice.
 
 ## 2026-12-23 - Lab ported into the site (/lab)
