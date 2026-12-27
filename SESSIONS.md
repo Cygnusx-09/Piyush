@@ -15,6 +15,12 @@
 - **Moving a tag needs a force push, which the settings block for Claude:** tag new releases as v3.2, v4… or he moves a tag himself.
 - **Older open items (from before 2026-12-22, still unasked/undone):** Lab strip long titles E-104/E-107 and a separate Lab page; Home draft card copy; Back pill on case studies; delete old toggled code (HOME_INDEX "projects", sleep-debt OLD_RAIL, SectionIndex playground) once he's happy; /diagram-review keep or kill; LinkedIn + CV links; sleep-debt cover rights, "My role" line; Polimi wording into okcupid / sleep-debt; Morii audits (#1 rail sr-only links on focus, #7 Next Project spacing off the 4/8 scale); site-wide type pass on /okcupid and the Framer ports; unreferenced slider-panel chunks in dist (~15 KB). Full wording: `../versions/SESSIONS-before-cleanup-2026-12-23.md` and the archive.
 
+## 2026-12-27 - Dot glyph maker as a home screen app (/dot-glyphs/, unlisted)
+- New folder `public/dot-glyphs/`: one self-contained page, manifest, service worker (only covers that folder) and icons. Not linked anywhere, `noindex`, not in the sitemap or llms files. Uses the site's Google Sans Flex. On branch `claude/keen-einstein-i9kwy0`, NOT live until he merges it.
+- `index.html` is generated from his Claude artifact of the same name; change it there, not by hand.
+- Checked headless on the built site: trailing slash, offline reopening with the photo kept, share sheet (stubbed), desktop download; build passes. Not tested on a real iPhone.
+- Next micro-task: merge, open /dot-glyphs/ in Safari on his iPhone, Share > Add to Home Screen, save one JPG and one video.
+
 ## 2026-12-25 - Home cards: description first
 - Work and Research cards on Home: the description is the heading, the project name sits below it, tags stay last (his ask). Toggle `LINE_FIRST` in index.astro. Checked at 1440/1024/390: no errors, no sideways scroll, build passes. Pushed live 2026-12-25 as 1fed06c (his "push it live").
 - Project type beside the name on Work cards (`note` in the `work` list): Morii + SukhiSoul "Internship project", OkCupid + Surabhi "Academic project", Dashboard "Concept". Dashboard line is now "Making payment mismatches easy to find and explain" (his pick).

@@ -1,0 +1,29 @@
+{
+	"id": "/dot-glyphs/",
+	"name": "Dot glyph maker",
+	"short_name": "Dot glyphs",
+	"start_url": "/dot-glyphs/",
+	"scope": "/dot-glyphs/",
+	"display": "standalone",
+	"background_color": "#ffffff",
+	"theme_color": "#ffffff",
+	"icons": [
+		{
+			"src": "/dot-glyphs/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/dot-glyphs/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/dot-glyphs/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}
