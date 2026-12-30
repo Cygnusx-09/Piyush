@@ -47,6 +47,8 @@
 - Project type beside the name on Work cards (`note` in the `work` list): Morii + SukhiSoul "Internship project", OkCupid + Surabhi "Academic project", Dashboard "Concept". Dashboard line is now "Making payment mismatches easy to find and explain" (his pick).
 - Lab: added E-124 "Are we under constant surveillance?" and E-125 "Lines that bloom with music" (two of his screen recordings, after E-123; 25 cards now). Titles are drafts, tools unknown (ask him). Silent. Checked at 1440/390, build passes. Pushed live 2026-12-25 (his "push them live").
 - Lab, later the same day (pushed live, his "yes, push them"; he confirmed the NDA question): E-122 thermal card plays a video now (camera turns to the other person cut out, silent); E-125 is full frame with its sliders again (downloader name in the file name painted over); new E-126 "Audio-reactive Chladni plate" WITH sound. 26 cards.
+- E-122 redone full screen, not cropped (his ask): code, file list and both slider panels in view; user name + folder lines painted over; still = e-122-full.webp. Pushed live 2026-12-30 with E-127.
+- 2026-12-30: added E-127 "Body scanner, one organ at a time" (Cold plate, `GP project/cold-plate`; 4th card, 27 now) with a silent 24 s clip recorded frame by frame from the page (head scan, heart, brain, lungs, eyes) and a short write-up in lab-dossier.ts. Title, tools and copy are drafts. Checked at 1440/390, build passes. Pushed live 2026-12-30 (his "push it live").
 - Next micro-task: he looks at it on localhost:4321; optional copy trims so SukhiSoul fits one line and OkCupid is not named twice.
 
 ## 2026-12-23 - Lab ported into the site (/lab)

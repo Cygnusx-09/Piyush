@@ -38,6 +38,12 @@ export const dossiers: Record<string, LabDossier> = {
 			{ type: "video", src: "/lab/m/flower-e103--flower-port-video.mp4" },
 		],
 	},
+	"E-127": {
+		description: "A made-up scanner for the human body. It scans the head first, then a lens moves in on one organ at a time: heart, brain, eyes, blood, DNA, lungs, liver, kidneys or stomach.\n\nThe organs are drawn live in code, with no photos or downloaded models.",
+		process: [
+			{ type: "video", src: "/lab/e-127.mp4" },
+		],
+	},
 	"E-104": {
 		description: "Vibecoded",
 		process: [

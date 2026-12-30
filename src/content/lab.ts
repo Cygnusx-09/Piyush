@@ -25,11 +25,12 @@ import e118 from "../assets/lab/e-118.webp";
 import e119 from "../assets/lab/e-119.webp";
 import e120 from "../assets/lab/e-120.webp";
 import e121 from "../assets/lab/e-121.webp";
-import e122 from "../assets/lab/e-122.webp";
+import e122 from "../assets/lab/e-122-full.webp"; // the full screen; e-122.webp = the cropped still
 import e123 from "../assets/lab/e-123.webp";
 import e124 from "../assets/lab/e-124.webp";
 import e125 from "../assets/lab/e-125.webp";
 import e126 from "../assets/lab/e-126.webp";
+import e127 from "../assets/lab/e-127.webp";
 
 import { LAB_MEDIA } from "./lab-dossier";
 
@@ -58,6 +59,9 @@ export const experiments: Experiment[] = [
 	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
 	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
 	// the newest, right after the first three (his call, 2026-12-21)
+	// Cold plate (2026-12-30), GP project/cold-plate: recorded frame by frame from the page itself (head scan, heart, brain,
+	// lungs, eyes), silent, no camera. Title and tools are drafts. Write-up in lab-dossier.ts.
+	{ id: "E-127", title: "Body scanner, one organ at a time", tools: "WebGL · GLSL · MediaPipe", still: e127, video: "/lab/e-127.mp4" },
 	// Glow Bars (2026-12-23): the take with the camera off, so no face/room ("without me in the background"):
 	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
 	// ../versions/lab-e-123-with-camera-2026-12-23/.
@@ -71,7 +75,7 @@ export const experiments: Experiment[] = [
 	{ id: "E-126", title: "Audio-reactive Chladni plate", tools: "", still: e126, video: "/lab/e-126.mp4" },
 	// screenshot (2026-08-19 085444, the arms-out frame), cropped to the thermal window: no code, paths or browser bar.
 	// One card for the experiment (his call, 2026-12-21). Tools read off the screen (torch, yolo11n-pose, RVM, CUDA)
-	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, video: "/lab/e-122.mp4" }, // video since 2026-12-25 (recording 2026-06-24 171304: 0-14.8 s + 39.5-60.4 s, the parts where the camera turns to another person are cut out, no sound). Before: two stills taking turns, more: [e-122-b.webp]
+	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, video: "/lab/e-122.mp4" }, // video since 2026-12-25 (recording 2026-06-24 171304: 0-14.8 s + 39.5-60.4 s, the parts where the camera turns to another person are cut out, no sound; full screen with code and sliders, his call; the terminal lines with the user name and folder are painted over). Before: two stills taking turns, more: [e-122-b.webp]
 	// titles: his "keep the drafts" (2026-12-21); no tools line
 	{ id: "E-120", title: "Hatched lettering brush", tools: "", still: e120, video: "/lab/e-120.mp4" },
 	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },
