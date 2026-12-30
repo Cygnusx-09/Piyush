@@ -74,7 +74,8 @@ const links = [
 		}
 		pill.refresh();
 	};
-	addEventListener("scroll", follow, { passive: true });
+	let following = 0; // once a frame at most, however many scroll events come
+	addEventListener("scroll", () => (following ||= requestAnimationFrame(() => ((following = 0), follow()))), { passive: true });
 	follow();
 
 	// Every page: once the site footer's top has come up past mid-screen, Contact is where you are (pill rests on it)

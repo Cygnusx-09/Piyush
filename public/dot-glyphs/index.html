@@ -431,7 +431,7 @@ async function masks(m){for(const p of m.pcs){if(!p.dx||p.area==='all'||!m.lab||
  if(d.length!==m.w*m.h)continue;const c=mk(m.w,m.h),x=c.getContext('2d'),g=x.createImageData(m.w,m.h);for(let i=0;i<n;i++)g.data[i*4+3]=d[i]?255:0;x.putImageData(g,0,0);p.mask={key,sub,c,any:d.includes(1)}}}
 // two canvases are kept and used again, so dragging does not fill a phone's memory
 const pads=[mk(1,1),mk(1,1)];function pad(i,W,H){const c=pads[i],x=c.getContext('2d');if(c.width!==W||c.height!==H){c.width=W;c.height=H}else{x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H)}return c}
-function drawDx(x,p,src,W,H){if(!src)return;const L=pad(0,W,H),y=L.getContext('2d'),k=Math.max(W/src.width,H/src.height)*p.z,sw=W/k,sh=H/k;y.imageSmoothingQuality='high';if(p.fx){y.translate(W,0);y.scale(-1,1)}y.drawImage(src,(src.width-sw)*p.px,(src.height-sh)*p.py,sw,sh,0,0,W,H);y.setTransform(1,0,0,1,0,0);
+function drawDx(x,p,src,W,H){if(!src)return;const fast=(drag||pinch)&&x.canvas===$('view'),L=pad(0,W,H),y=L.getContext('2d'),k=Math.max(W/src.width,H/src.height)*p.z,sw=W/k,sh=H/k;y.imageSmoothingQuality=fast?'low':'high';if(p.fx){y.translate(W,0);y.scale(-1,1)}y.drawImage(src,(src.width-sw)*p.px,(src.height-sh)*p.py,sw,sh,0,0,W,H);y.setTransform(1,0,0,1,0,0);
  let M=null;if(p.area!=='all'&&p.mask){const key=[p.mask.key,W,H,p.sf].join();if(p.mk?.key!==key||p.mk.m!==p.mask)p.mk={key,m:p.mask,c:soften(p.mask.c,W,H,Math.max(W,H)*(.002+.06*(p.sf||0)/100))};M=p.mk.c}
  const cut=c=>{if(M){c.globalCompositeOperation=p.area==='in'?'destination-in':'destination-out';c.drawImage(M,0,0)}};cut(y);
  x.save();if(p.dk){const D=pad(1,W,H),z=D.getContext('2d');z.fillStyle='#000';z.fillRect(0,0,W,H);cut(z);x.globalAlpha=p.dk/100;x.drawImage(D,0,0)}
@@ -514,7 +514,7 @@ top.onpointermove=e=>{if(cp)return cropMove(e);if(lu)return lineMove(e);if(arr)r
   else{q.x=clamp(o.x+dx,-o.w*.8,1-o.w*.2);q.y=clamp(o.y+dy,-o.h*.8,1-o.h*.2)}draw(1);outline();return}
  if(drag.k==='move'){drag.mx=p[0]-drag.p[0][0];drag.my=p[1]-drag.p[0][1];$('marks').style.transform=`translate(${drag.mx*cvW}px,${drag.my*cvH}px)`;return}
  const l=drag.p.at(-1);if(Math.hypot((p[0]-l[0])*cvW,(p[1]-l[1])*cvH)*vz.s<2)return;drag.k==='ink'?ink(l,p,drag.v):trailSeg(l,p);drag.p.push(p)};
-const lift=e=>{if(cp)return cropUp(e);if(lu)return lineUp(e);if(arr)return arrUp(e);if(!tp.delete(e.pointerId))return;if(pinch){if(!tp.size){if(pinch.z&&P()?.dx)piecePanel();pinch=null;outline();saveImg(cur)}return}if(e.type==='pointercancel')return drop();if(!drag)return;const g=drag;drag=null;
+const lift=e=>{if(cp)return cropUp(e);if(lu)return lineUp(e);if(arr)return arrUp(e);if(!tp.delete(e.pointerId))return;if(pinch){if(!tp.size){if(pinch.z&&P()?.dx)piecePanel();pinch=null;outline();if(P()?.dx)draw(1);saveImg(cur)}return}if(e.type==='pointercancel')return drop();if(!drag)return;const g=drag;drag=null;if(P()?.dx)draw(1);
  if(g.k==='frame'){if(g.was)saveImg(cur);return}
  if(g.k==='piece'){if(g.was){saveImg(cur);sharp()}return}
  if(g.k==='area')return areaAdd(g.p);

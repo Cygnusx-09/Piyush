@@ -7,7 +7,7 @@
 // inside a product, not republishing it as a component). Ported from React to plain markup + its CSS: an opacity-only
 // CSS animation, so it keeps going while scripts are busy.
 //
-// It stays until the page has loaded and the nav's glass is ready (HomeNav fires "glass-ready" once its shaders are
+// It stays until the page and its scripts are in and the nav's glass is ready (HomeNav fires "glass-ready" once its shaders are
 // built in the background, scripts/glass-warmup.ts), at least MIN_MS, at most MAX_MS.
 // Once per tab session (sessionStorage), never for reduced motion. Off: LOADER = false in src/pages/index.astro.
 // Fires "loader-done" on window as it fades; index.astro starts the Color Reveal on it.
@@ -31,9 +31,9 @@ const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floo
 <script is:inline define:vars={{ seenKey }}>
 	(() => {
 		// eye-tunable
-		const MIN_MS = 1200; // stays at least this long, so it never just flashes
+		const MIN_MS = 700; // stays at least this long, so it never just flashes (was 1200 until 2026-12-30)
 		const HOLD_MS = 150; // once everything is ready, this much more before it fades
-		const MAX_MS = 5000; // leaves by then whatever happens (slow phone, no WebGL)
+		const MAX_MS = 3000; // leaves by then whatever happens (slow phone, no WebGL) (was 5000 until 2026-12-30)
 
 		const root = document.documentElement;
 		const el = document.querySelector("[data-page-loader]");
@@ -56,7 +56,8 @@ const dots = Array.from({ length: 25 }, (_, i) => Math.min(6, Math.abs(Math.floo
 			setTimeout(() => el.remove(), 600);
 		};
 		const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-		const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise((r) => addEventListener("load", r, { once: true }));
+		// the page and its scripts, not every picture: those below the screen can arrive while you read (2026-12-30; was "load")
+		const loaded = document.readyState !== "loading" ? Promise.resolve() : new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
 		const glass = new Promise((r) => addEventListener("glass-ready", r, { once: true }));
 		Promise.all([wait(MIN_MS), loaded, glass]).then(() => setTimeout(leave, HOLD_MS));
 		setTimeout(leave, MAX_MS);

@@ -129,7 +129,7 @@ const year = new Date().getFullYear();
 	// the footer; it only animates while seen. Building holds the browser ~0.1 s, so it still waits for a pause in scrolling
 	// (2026-12-22: it was a visible hitch). EARLY = false → built only when the footer is about a screen away, as before.
 	const EARLY = true;
-	const SETTLE = 800; // ms after the page is done (load + nav glass ready) before the lawn is built
+	const SETTLE = 2500; // ms after the page is done (load + nav glass ready) before the lawn is built (was 800: it landed on Home's intro (2026-12-30). Scrolling down builds it sooner anyway)
 	const QUIET = 150, LONGEST = 1500; // ms without scrolling; ms it waits at most
 	let moved = -QUIET;
 	addEventListener("scroll", () => (moved = performance.now()), { passive: true });
@@ -150,7 +150,7 @@ const year = new Date().getFullYear();
 			const fresh = document.createElement("canvas"), old = host.querySelector("canvas")!;
 			for (const a of old.attributes) fresh.setAttribute(a.name, a.value); // incl. Astro's scoped-style attribute
 			old.replaceWith(fresh); // a new canvas each build (the old one's WebGL context is given back)
-			garden = m.startGarden(fresh, word);
+			garden = await m.startGarden(fresh, word); // in short steps, so the page never stops
 			if (!garden) return void (host.hidden = true);
 			garden.run(seen);
 			// dev server only: sliders for the grass (bottom left, "Tune grass")
@@ -184,7 +184,7 @@ const year = new Date().getFullYear();
 			clearTimeout(later);
 			later = window.setTimeout(() => {
 				const r = host.querySelector("canvas")!.getBoundingClientRect();
-				if (garden && Math.abs(r.width / r.height / garden.aspect - 1) > 0.08) (garden.destroy(), (garden = null), boot());
+				if (garden && r.height && Math.abs(r.width / r.height / garden.aspect - 1) > 0.08) (garden.destroy(), (garden = null), boot());
 			}, 250);
 		});
 	}

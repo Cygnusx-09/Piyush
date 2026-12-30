@@ -147,6 +147,8 @@ const LINES = 12; // starting count; the script recounts for the page
 			const next = words(text);
 			name.append(next);
 			if (!old) return;
+			// not on screen (phones and tablets): nobody sees the roll, so just change the name (2026-12-30: it cost a tenth of a phone's time while scrolling)
+			if (!rail.getClientRects().length) return void old.remove();
 			if (reduce) {
 				tl = gsap.timeline({ onComplete: () => old.remove() })
 					.to(old, { opacity: 0, duration: REST_REDUCED, ease: "none" })
