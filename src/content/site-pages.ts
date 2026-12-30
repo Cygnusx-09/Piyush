@@ -2,7 +2,7 @@
 // Working pages (/canvas, /canvas-parts, /diagram-review, /research-map) stay out: Base.astro marks them noindex.
 export const SITE_NAME = "Piyush Bhayekar";
 export const SITE_SUMMARY =
-	"Piyush Bhayekar is a product designer and HCI researcher from India. He designs mobile and web experiences with research and builds them with code: case studies in product design, UX research, systems thinking, ethnographic field work, creative technology and brand identity.";
+	"Piyush Bhayekar is a product designer from India. He designs mobile and web experiences with research and builds them with code: case studies in product design, UX research, systems thinking, ethnographic field work, creative technology and brand identity.";
 
 export type SitePage = { path: string; title: string; about: string; group: "Main" | "Work" | "Research" };
 export const PAGES: SitePage[] = [

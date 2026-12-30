@@ -24,7 +24,7 @@ const person = {
 	"@type": "Person",
 	name: "Piyush Bhayekar",
 	url: Astro.site?.href,
-	jobTitle: "Product designer and HCI researcher",
+	jobTitle: "Product designer",
 	description: "Designs mobile and web experiences with research, and builds them with code.",
 	sameAs: [
 		"https://github.com/Cygnusx-09",
@@ -49,7 +49,7 @@ const person = {
 		{ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
 		{ogImageUrl && !ogImage && <meta property="og:image:width" content="1200" />}
 		{ogImageUrl && !ogImage && <meta property="og:image:height" content="630" />}
-		{ogImageUrl && <meta property="og:image:alt" content="Piyush Bhayekar, product designer and HCI researcher" />}
+		{ogImageUrl && <meta property="og:image:alt" content="Piyush Bhayekar, product designer" />}
 		<meta name="twitter:card" content={ogImageUrl ? "summary_large_image" : "summary"} />
 		<meta name="twitter:title" content={title} />
 		{description && <meta name="twitter:description" content={description} />}
