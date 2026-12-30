@@ -15,13 +15,10 @@
 - **Moving a tag needs a force push, which the settings block for Claude:** tag new releases as v3.2, v4… or he moves a tag himself.
 - **Older open items (from before 2026-12-22, still unasked/undone):** Lab strip long titles E-104/E-107 and a separate Lab page; Home draft card copy; Back pill on case studies; delete old toggled code (HOME_INDEX "projects", sleep-debt OLD_RAIL, SectionIndex playground) once he's happy; /diagram-review keep or kill; LinkedIn + CV links; sleep-debt cover rights, "My role" line; Polimi wording into okcupid / sleep-debt; Morii audits (#1 rail sr-only links on focus, #7 Next Project spacing off the 4/8 scale); site-wide type pass on /okcupid and the Framer ports; unreferenced slider-panel chunks in dist (~15 KB). Full wording: `../versions/SESSIONS-before-cleanup-2026-12-23.md` and the archive.
 
-## 2026-12-30 - Speed pass on the whole site
-- Measured headless on a 4x slowed phone (no graphics chip, so frame rates read worse than on a real phone). Home: first content 1.8 s -> 1.3 s, scrolling 24-28 -> 42 fps. Dashboard explorations 13 -> 43 fps. The freeze after opening went from about 0.9 s to under 0.25 s on every page but Home.
-- Footer lawn (`garden-strip.ts`): built in short steps; blades only drawn once seen; steps down on slow devices (`lighter`: fewer blades, fewer pixels, fewer frames, then a still lawn), level kept per tab (`lawn-level`). Phones start at 70% of the blades. Built 2.5 s after load, was 0.8 s (`SETTLE` in SiteFooter).
-- Loader: at least 0.7 s (was 1.2), at most 3 s (was 5), and no longer waits for pictures below the screen.
-- ScrollLoupe no longer animates its name where it is hidden (phones). HomeNav checks the section once a frame.
-- Dot glyph maker: moving a double exposure draws a quick version, then the fine one on lifting.
-- Left alone: Home's intro painting, the nav glass, the bottom blur.
+## 2026-12-30 - Portfolio speed pass: taken back, waiting for his check
+- A speed pass on the portfolio pages (footer lawn, loader, ScrollLoupe, HomeNav) went live in b591b9e without his check. He asked to look first, so `src/` is back to 0f76e85. The work and its measurements are in b591b9e; don't put it back without his OK.
+- Kept: Dot glyph maker, moving a double exposure draws a quick version, then the fine one on lifting.
+- The daily improvement round is for the Dot glyph maker only.
 
 ## 2026-12-30 - Dot glyph maker: double exposure, and round 1 of UX work
 - Double exposure (Pieces step): a second photo over the picture, 7 blend styles, everywhere / inside the subject / around it, soft edge, move, zoom, flip. Works on photos, collages and stop motion. Pushed live 2026-12-30 (his "make it live on web").

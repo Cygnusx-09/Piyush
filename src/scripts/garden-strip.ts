@@ -101,14 +101,8 @@ export function webgl2() {
 	}
 }
 
-// Lets the page draw and react between two steps of the build, so building never holds it (2026-12-30: it was one
-// block of ~0.1 s, 4 to 6 times that on a phone, on every page).
-const breathe = () => new Promise<void>((r) => setTimeout(r, 0));
-// How much this device can take, kept for the tab, so the next page's lawn starts at the right level
-const LEVEL = "lawn-level";
-
-/** Starts the lawn on `canvas` (sized by CSS). Returns { run(on), aspect, destroy() }, or null without WebGL 2. Built in short steps. */
-export async function startGarden(canvas: HTMLCanvasElement, word: string) {
+/** Starts the lawn on `canvas` (sized by CSS). Returns { run(on), aspect, destroy() }, or null without WebGL 2. */
+export function startGarden(canvas: HTMLCanvasElement, word: string) {
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 	const rect = canvas.getBoundingClientRect();
 	const W = clamp(rect.width / Math.max(1, rect.height), 1, 10);
@@ -121,7 +115,7 @@ export async function startGarden(canvas: HTMLCanvasElement, word: string) {
 	if (!gl) return null;
 
 	// ---- leaf shadows (same two layers as the original, spread over the wider strip) ----
-	const leafLayers = await (async () => {
+	const leafLayers = (() => {
 		const draw = (seed, paint) => {
 			const g = sheet(SW, SH), r = random(seed), k = SH / (1 + 2 * SM);
 			g.setTransform(SW / (W + 2 * SM), 0, 0, k, (SM * SW) / (W + 2 * SM), SM * k);
@@ -160,7 +154,6 @@ export async function startGarden(canvas: HTMLCanvasElement, word: string) {
 			for (let i = 0; i < 6; i++) twig(W + 0.17, 0.02 + r() * 0.75, 2.7 + r() * 0.7, 0.35 + r() * 0.5, 0.1, 0.25, 0.6);
 			for (let i = 0; i < 6 * WIDER; i++) twig((0.65 + r() * 0.6) * WIDER, 0.32 + r() * 0.3, 1.0 + r() * 1.6, 0.22 + r() * 0.25, 0.08, 0.25, 0.6);
 		});
-		await breathe();
 		const spray = draw(29, (twig, leaf, r) => {
 			for (let i = 0; i < 6; i++) leaf(0.62 * WIDER, -0.06 + i * 0.065, 2.95 + r() * 0.3, (0.5 + r() * 0.3) * WIDER, 0.055);
 			for (let i = 0; i < 8 * WIDER; i++) twig((0.35 + r() * 0.85) * WIDER, 0.3 + r() * 0.35, 0.9 + r() * 1.5, 0.22 + r() * 0.25, 0.085, 0.22, 0.7);
@@ -319,20 +312,16 @@ void main() {
   vCol = vec4(mix(BARE, col, grown), .9); gl_Position = place(p);
 }`;
 
-	await breathe();
-	// asked for first, checked later: where the browser can, the shaders are built off the page's own thread
-	const ask = (vs, fs) => {
+	const make = (vs, fs) => {
 		const p = gl.createProgram();
 		for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
 			const s = gl.createShader(type);
 			gl.shaderSource(s, src);
 			gl.compileShader(s);
 			gl.attachShader(p, s);
+			if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(s));
 		}
 		gl.linkProgram(p);
-		return p;
-	};
-	const make = (p) => {
 		if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p));
 		const u = {};
 		for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) {
@@ -341,13 +330,7 @@ void main() {
 		}
 		return { p, u };
 	};
-	const parallel = gl.getExtension("KHR_parallel_shader_compile");
-	const asked = [ask(GROUND, GROUND_F), ask(BLADE, FLAT)];
-	if (parallel)
-		for (let i = 0; i < 100 && !gl.isContextLost() && !asked.every((p) => gl.getProgramParameter(p, parallel.COMPLETION_STATUS_KHR)); i++)
-			await new Promise((r) => setTimeout(r, 30));
-	const prog = { ground: make(asked[0]), blade: make(asked[1]) };
-	await breathe();
+	const prog = { ground: make(GROUND, GROUND_F), blade: make(BLADE, FLAT) };
 	gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 	const texture = (inner, w, h, fmt, type) => {
 		const t = gl.createTexture();
@@ -371,7 +354,6 @@ void main() {
 		}
 		return d;
 	})();
-	await breathe();
 	const bladeBuf = gl.createBuffer();
 	gl.bindBuffer(gl.ARRAY_BUFFER, bladeBuf);
 	gl.bufferData(gl.ARRAY_BUFFER, bladeData, gl.STATIC_DRAW);
@@ -386,8 +368,8 @@ void main() {
 	gl.bindVertexArray(null);
 	gl.enable(gl.BLEND);
 	gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-	const soft = (i) => blur(leafLayers[i], SW, SH, Math.max(1, Math.round(CFG.shadowSoft * (i ? 0.8 : 1))));
-	const uploadLeaves = (a = soft(0), b = soft(1)) => {
+	const uploadLeaves = () => {
+		const [a, b] = leafLayers.map((l, i) => blur(l, SW, SH, Math.max(1, Math.round(CFG.shadowSoft * (i ? 0.8 : 1)))));
 		const d = new Uint8Array(SW * SH * 2);
 		for (let i = 0; i < a.length; i++) {
 			d[i * 2] = a[i] * 255;
@@ -396,39 +378,15 @@ void main() {
 		gl.bindTexture(gl.TEXTURE_2D, tex.leaf);
 		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SW, SH, gl.RG, gl.UNSIGNED_BYTE, d);
 	};
-	{
-		await breathe();
-		const a = soft(0);
-		await breathe();
-		const b = soft(1);
-		await breathe();
-		uploadLeaves(a, b);
-		await breathe();
-	}
+	uploadLeaves();
 	const uploadCut = () => {
 		gl.bindTexture(gl.TEXTURE_2D, tex.cut);
 		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CW, CH, gl.RED, gl.UNSIGNED_BYTE, cutBytes);
 	};
 	uploadCut();
 
-	// quality: share of the blades drawn. sharp: most device pixels per CSS pixel. every: draw one frame in this many.
-	// A slow device goes down these one by one, within half a second or so, until scrolling is smooth.
-	let quality = matchMedia("(pointer: coarse)").matches ? 0.7 : 1, sharp = 2, every = 1, still = false, thin = 1, time = 8;
-	try {
-		const l = JSON.parse(sessionStorage.getItem(LEVEL) || "null");
-		if (l) [quality, sharp, every, still] = l;
-	} catch {}
-	const lighter = (avg) => {
-		if (still) return;
-		if (avg > 120) (quality = 0.35), (still = true), (dirty = true);
-		else if (quality > 0.35) quality = Math.max(0.35, quality * 0.65);
-		else if (avg > 40 && sharp > 1) (sharp = sharp > 1.5 ? 1.5 : 1), fit();
-		else if (avg > 40 && every < 4) every++;
-		else if (avg > 40) (still = true), (dirty = true);
-		else return;
-		try { sessionStorage.setItem(LEVEL, JSON.stringify([quality, sharp, every, still])); } catch {}
-	};
-	function draw(groundOnly = false) {
+	let quality = 1, thin = 1, time = 8;
+	function draw() {
 		gl.bindTexture(gl.TEXTURE_2D, tex.wind);
 		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, GW, GH, gl.RGBA, gl.FLOAT, windData);
 		[tex.cut, tex.wind, tex.leaf].forEach((t, i) => {
@@ -452,7 +410,6 @@ void main() {
 		use(prog.ground);
 		gl.bindVertexArray(vaoNone);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-		if (groundOnly) return;
 		const u = use(prog.blade);
 		gl.uniform1f(u.uLen, CFG.bladeLength);
 		gl.uniform1f(u.uWid, CFG.bladeWidth / share);
@@ -464,7 +421,7 @@ void main() {
 	// ---- size, pointer, loop ----
 	let dirty = true;
 	function fit() {
-		const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, sharp);
+		const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
 		canvas.width = Math.max(1, Math.round(r.width * dpr));
 		canvas.height = Math.max(1, Math.round(r.height * dpr));
 		thin = clamp(1.05 / (CFG.bladeWidth * canvas.height), 1, 2.5); // a blade is never much under one pixel
@@ -481,32 +438,18 @@ void main() {
 	canvas.addEventListener("pointermove", onMove);
 	canvas.addEventListener("pointerleave", onLeave);
 
-	let raf = 0, before = 0, slow = 0, frames = 0, turnNo = 0, running = false;
+	let raf = 0, before = 0, slow = 0, frames = 0, running = false;
 	function frame(now) {
 		raf = requestAnimationFrame(frame);
-		const gapMs = now - before, dt = Math.min((gapMs * every) / 1000, 0.05);
+		const gapMs = now - before, dt = Math.min(gapMs / 1000, 0.05);
 		before = now;
 		if (gl.isContextLost()) return;
-		// judged every 12 frames, or sooner when they are very long (a gap from a hidden tab doesn't count: see onShow)
-		if (gapMs < 5000) {
+		if (gapMs < 200) {
 			slow += gapMs;
-			if (++frames >= 12 || (frames > 1 && slow > 300)) {
-				if (slow / frames > 26) lighter(slow / frames);
+			if (++frames === 50) {
+				if (slow / 50 > 26 && quality > 0.35) quality *= 0.75;
 				slow = frames = 0;
 			}
-		}
-		if (++turnNo % every) return;
-		if (still) {
-			// no usable graphics chip: a still lawn with its word, drawn again only when its size changes
-			if (progress < letters + 1 && writing) {
-				progress = letters + 1;
-				for (let i = 0; i < cut.length; i++) cutBytes[i] = (cut[i] = wordInk[i]) * 255;
-				cutBusy = false;
-				uploadCut();
-				dirty = true;
-			}
-			if (dirty) (draw(), (dirty = false));
-			return;
 		}
 		if (easeCut(dt)) {
 			uploadCut();
@@ -528,14 +471,10 @@ void main() {
 		}
 	}
 	const resize = () => fit();
-	const onShow = () => (before = performance.now());
-	document.addEventListener("visibilitychange", onShow);
 	addEventListener("resize", resize);
 	fit();
 	setWord();
-	await breathe();
-	draw(true); // a first picture, only the ground, so the canvas is never empty. The blades come with the first frame that is seen
-	dirty = true;
+	draw(); // a first picture (still the flat green), so the canvas is never shown empty
 	if (calm.matches) canvas.animate([{ opacity: 0 }, { opacity: 1 }], 400); // reduced motion: a plain fade, nothing travels
 
 	return {
@@ -562,7 +501,6 @@ void main() {
 			cancelAnimationFrame(raf);
 			running = false;
 			removeEventListener("resize", resize);
-			document.removeEventListener("visibilitychange", onShow);
 			canvas.removeEventListener("pointermove", onMove);
 			canvas.removeEventListener("pointerleave", onLeave);
 			gl.getExtension("WEBGL_lose_context")?.loseContext();
