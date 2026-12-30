@@ -61,7 +61,7 @@ export const experiments: Experiment[] = [
 	// the newest, right after the first three (his call, 2026-12-21)
 	// Cold plate (2026-12-30), GP project/cold-plate: recorded frame by frame from the page itself (head scan, heart, brain,
 	// lungs, eyes), silent, no camera. Title and tools are drafts. Write-up in lab-dossier.ts.
-	{ id: "E-127", title: "Body scanner, one organ at a time", tools: "WebGL · GLSL · MediaPipe", still: e127, video: "/lab/e-127.mp4" },
+	{ id: "E-127", title: "Body vital scanner", tools: "WebGL · GLSL · MediaPipe", still: e127, video: "/lab/e-127.mp4" },
 	// Glow Bars (2026-12-23): the take with the camera off, so no face/room ("without me in the background"):
 	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
 	// ../versions/lab-e-123-with-camera-2026-12-23/.
