@@ -110,6 +110,12 @@ body[data-tab=motion] [data-sec=motion]{display:flex}
 body.busy header,body.busy aside,body.busy nav,body.busy #stage{pointer-events:none}body.busy header,body.busy aside{opacity:.5}
 .th b{position:absolute;left:4px;bottom:3px;background:#000b;color:#fff;border-radius:7px;padding:0 5px;font-size:11px;line-height:16px;font-weight:600}
 #phs button{font-size:14px;padding:0 3px}
+.rq button{border-radius:99px;font-size:14px;padding:0 13px;display:flex;align-items:center;gap:7px}.rq i{border:1.500px solid;border-radius:2px;opacity:.75}
+.rq label{display:flex;align-items:center;gap:6px;font-size:15px}.rq input{width:52px;height:44px;border:0;border-radius:9px;background:var(--soft);text-align:center;font-size:16px;-webkit-user-select:text;user-select:text}
+.two.cq{grid-template-columns:118px minmax(0,1fr)}.cq .rq{margin:0 -12px 0 0;padding:0 12px 0 0;flex-wrap:nowrap;overflow-x:auto}
+.th .todo{opacity:.45}.cropping #top{cursor:move}#arr .five button{font-size:14px;padding:0 2px}
+#phs .rt{grid-auto-columns:minmax(max-content,1fr)}@media(max-width:350px){#arr .five button,#phs button{font-size:13px}}
+@media(min-width:800px),(min-width:600px) and (max-height:480px){.l3>span{display:none}}
 </style></head><body class="start" data-tab="glyphs">
 <header><button class="ar" id="cancel">Cancel</button><button id="undo" aria-label="Undo" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h9a4.500 4.500 0 010 9H8"/></svg></button><button id="redo" aria-label="Redo" disabled><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l4 4-4 4M17 8H8a4.500 4.500 0 000 9h4"/></svg></button><h1>Dot glyph maker</h1>
 
@@ -120,7 +126,7 @@ body.busy header,body.busy aside,body.busy nav,body.busy #stage{pointer-events:n
 <div id="start"><h2>Turn photos into dots and glyphs</h2><p>Swipe over any part to fill it with dots.</p><button class="go" data-go="one">Add a photo</button><div class="duo"><button data-go="many"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.500" width="14" height="17" rx="2.500"/><path d="M4 8.200h14M4 13.800h14"/></svg>Combine<small>2 to 4 in one</small></button><button data-go="reel"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6.500" width="12.500" height="12.500" rx="2.500"/><path d="M4.800 15.500A2.300 2.300 0 012.500 13.200V5A2.500 2.500 0 015 2.500h8.200a2.300 2.300 0 012.300 2.300"/><path d="M12 10.300l4 2.450-4 2.450z" fill="currentColor"/></svg>Stop motion<small>A series that plays</small></button></div><button class="q" data-go="try">Try it on this flower</button><p id="hometip" hidden>To keep this as an app, tap Share, then Add to Home Screen.</p></div>
 <dialog id="ready"><p>Your file is ready</p><button class="go" id="rgo">Save or share</button><button id="rno">Cancel</button></dialog>
 <aside id="panel">
-<section data-sec="photos"><h2>Photos</h2><div id="phs"><div class="seg nr"><button data-go="one">Add photo</button><button data-go="many">Combine</button><button data-go="reel">Stop motion</button><button id="relay" hidden>Edit layout</button></div><div class="seg rt"><button data-m="line">Line up</button><button data-m="add">Add frames</button><button data-m="all">Other photos</button></div></div><div class="line"><div class="row" id="tray"></div><button class="ib" id="rm" aria-label="Remove this photo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11M8.300 8.800v4.600M11.700 8.800v4.600"/></svg></button></div></section>
+<section data-sec="photos"><h2>Photos</h2><div id="phs"><div class="seg nr"><button data-go="one">Add photo</button><button data-go="many">Combine</button><button data-go="reel">Stop motion</button><button id="relay" hidden>Edit layout</button><button id="crop1" hidden>Crop</button></div><div class="seg rt"><button data-m="crop">Crop</button><button data-m="line">Line up</button><button data-m="add">Add frames</button><button data-m="all">Other photos</button></div></div><div class="line"><div class="row" id="tray"></div><button class="ib" id="rm" aria-label="Remove this photo"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11M8.300 8.800v4.600M11.700 8.800v4.600"/></svg></button></div></section>
 <section data-sec="pieces"><h2>Pieces</h2><div id="pcs" style="display:contents"></div></section>
 <section data-sec="glyphs"><h2>Glyphs</h2><div class="pick" id="tools"><button data-t="add">Pick</button><button data-t="draw">Draw</button><button data-t="cut">Erase</button><button data-t="move">Move</button></div><div class="line"><div class="slim" id="brush"></div><button id="clear">Clear</button></div><p id="help"></p></section>
 <section data-sec="look"><h2>Look</h2><div id="looks"></div><div class="row sw" id="cols"></div></section>
@@ -170,7 +176,7 @@ let imgs=[],cur=null,db=null,arr=null;
 const store=(m,...a)=>new Promise(r=>{if(!db)return r();try{const q=db.transaction('i','readwrite').objectStore('i')[m](...a);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}});
 const bare=({blob,x,y,z,w,h,px,py,blend,op,rd})=>({blob,x,y,z,w,h,px,py,blend,op,rd});
 let st=0;const saveImg=m=>{if(m.reel){m.reel.fr=m.fr;m.reel.t=Date.now()}clearTimeout(st);st=setTimeout(()=>putImg(m),300)};
-const putImg=m=>(m.blob||m.col)&&store('put',{id:m.id,ops:m.ops,thumb:m.thumb,pcs:m.pcs.map(bare),fr:m.fr,...(m.reel?{reel:m.reel,ix:m.ix,al:m.al}:{}),...(m.col?{col:{shape:m.col.shape,h:m.col.h,slots:m.col.slots.map(bare)}}:{blob:m.blob})});
+const putImg=m=>(m.blob||m.col)&&store('put',{id:m.id,ops:m.ops,...(m.cr?{cr:m.cr}:{}),thumb:m.thumb,pcs:m.pcs.map(bare),fr:m.fr,...(m.reel?{reel:m.reel,ix:m.ix,al:m.al}:{}),...(m.col?{col:{shape:m.col.shape,h:m.col.h,slots:m.col.slots.map(bare)}}:{blob:m.blob})});
 async function decode(blob){try{return await createImageBitmap(blob,{imageOrientation:'from-image'})}catch{
   try{return await new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(blob);i.onload=()=>ok(i);i.onerror=no;i.src=u})}catch{return null}}}
 function fitTo(src,max){const w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w,h)),c=mk(w*k,h*k),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);src.close?.();return c}
@@ -179,9 +185,9 @@ const entry=o=>({ops:[],pcs:[],fr:{r:'off',bg:'#ffffff',s:88,x:.5,y:.5},hist:[],
 async function ensure(m){ // decode on demand
  if(!m.mid){
   if(m.col){for(const b of m.col.slots)if(!b.src){const s=await decode(b.blob);if(!s)return false;b.src=fitTo(s,B);b.th||=thumb(b.src,88)}
-   [m.W,m.H]=size(SHAPES[m.col.shape][1]);m.mid=mk(m.W,m.H);bands(m.mid.getContext('2d'),m.W,m.H,m.col)}
-  else if(m.reel){const s=await decode(m.blob);if(!s)return false;[m.W,m.H]=size(m.reel.q);const c=mk(m.W,m.H);reelPaint(c.getContext('2d'),m.W,m.H,fitTo(s,2000),m.al,m.reel.crop);m.mid=c}
-  else{const s=await decode(m.blob);if(!s)return false;m.mid=fitTo(s,B);const k=B/Math.max(m.mid.width,m.mid.height);m.W=Math.round(m.mid.width*k);m.H=Math.round(m.mid.height*k)}
+   [m.W,m.H]=size(shapeQ(m.col.shape));m.mid=mk(m.W,m.H);bands(m.mid.getContext('2d'),m.W,m.H,m.col)}
+  else if(m.reel){const s=await decode(m.blob);if(!s)return false;[m.W,m.H]=size(m.reel.q);const c=mk(m.W,m.H);reelPaint(c.getContext('2d'),m.W,m.H,fitTo(s,sharpAt(m.cr,2000)),m.al,m.reel.crop,m.cr);m.mid=c}
+  else{const s=await decode(m.blob);if(!s)return false;m.mid=fitTo(cutOut(s,m.cr),B);const k=B/Math.max(m.mid.width,m.mid.height);m.W=Math.round(m.mid.width*k);m.H=Math.round(m.mid.height*k)}
   m.thumb||=thumb(m.mid);prep(m)}
  for(const p of m.pcs)if(p.blob&&!p.src){const s=await decode(p.blob);if(s)p.src=fitTo(s,1000)}
  return true}
@@ -191,7 +197,7 @@ async function pick(m,h){const n=++pickN;if(!m.mid)say('Opening…',1);if(!await
  for(const o of imgs)if(o!==m&&!o.busy&&(o.blob||o.col)){o.mid=o.sm=o.eg=o.ln=null;o.pcs.forEach(p=>p.blob&&(p.src=null));o.col?.slots.forEach(b=>b.src=null)}
  stopPlay();if(m.reel)m.fr={...(cur?.reel===m.reel?cur.fr:m.reel.fr||m.fr)};cur=m;ps=-1;allv=false;body.classList.toggle('reel',!!m.reel);if(tab==='motion'&&!m.reel)setTab('glyphs');still();motionPanel();reelBar();{const w=$('cols').querySelector('.ph');if(w)w.style.backgroundImage=`url(${m.thumb||''})`}zoomTo(1);tray();fit();compose(m);if(tab==='pieces')piecePanel();framePanel();say(h||'');return true}
 async function addFiles(fs){
- if(lu){want=null;return lineAdd(fs)}if(arr)return fillSlots(fs);if(want){const w=want;want=null;return w(fs[0],fs)}
+ if(cp&&!cp.reel)return;if(lu){want=null;return lineAdd(fs)}if(arr)return fillSlots(fs);if(want){const w=want;want=null;return w(fs[0],fs)}
  let last,bad=0;for(const f of fs){const m=entry({id:Date.now()+Math.random(),blob:f});if(!await ensure(m)){bad++;continue}if(last)last.mid=null;imgs.push(m);putImg(m);last=m}
  if(last){body.classList.remove('start');imgs=imgs.filter(m=>m.id!=='sample');setTab('glyphs');setTool('add');await pick(last)}
  if(bad)say('Some files could not be opened. Try JPG, PNG or WebP.')}
@@ -392,7 +398,7 @@ function outline(){wipe();const p=P();if(!p||tab!=='pieces'||arr)return;const W=
 /* ---------- stage: photo, marks and handles are separate layers, and only what changed is redrawn ---------- */
 let raf=0,dp=false,dm=false,reg=null,cost=0,low=false;
 function draw(photo,marks,r){if(pl?.on)stopPlay();if(photo)dp=true;if(marks){if(!r){dm=true;reg=null}else if(!dm){reg=reg?[Math.min(reg[0],r[0]),Math.min(reg[1],r[1]),Math.max(reg[2],r[2]),Math.max(reg[3],r[3])]:r}}if(!raf)raf=requestAnimationFrame(frame)}
-function frame(){raf=0;if(lu){lineDraw();return}if(arr){drawArr();return}if(!cur?.mid)return;const c=C(),v=$('view'),k=$('marks'),t=performance.now();
+function frame(){raf=0;if(cp){cropDraw();return}if(lu){lineDraw();return}if(arr){drawArr();return}if(!cur?.mid)return;const c=C(),v=$('view'),k=$('marks'),t=performance.now();
  if((sl||drag?.k==='piece'&&drag.was)&&(cost>7||coarse)){low=true;const f=Math.min(1,560/Math.max(cvW,cvH)),w=Math.round(cvW*f),h=Math.round(cvH*f);for(const[on,q]of[[dp,v],[dm,k]])if(on&&q.width>w){q.width=w;q.height=h}} // lighter preview while something is being dragged on a slow device
  if(dp){dp=false;paintPhoto(v.getContext('2d'),cur,low&&Math.max(v.width,v.height)<=561?(cur.sm||=soften(cur.mid,cur.W*.35,cur.H*.35,0)):cur.mid,c,true)}
  if(dm||reg){paintMarks(k.getContext('2d'),cur,c,k.width/cur.W,dm?null:reg);dm=false;reg=null}cost=Math.max(performance.now()-t,cost*.9)}
@@ -404,7 +410,7 @@ const FR={off:['Original'],story:['Story',1080,1920],post:['Post',1080,1350],squ
 function seat(m,W,H){const k=Math.min(W/m.W,H/m.H)*m.fr.s/100,w=m.W*k,h=m.H*k;return[(W-w)*m.fr.x,(H-h)*m.fr.y,w,h]}
 function backdrop(x,m,src,W,H){if(m.fr.bg!=='blur'){x.fillStyle=m.fr.bg;x.fillRect(0,0,W,H);return}const f=360/Math.max(W,H),a=mk(W*f,H*f),k=Math.max(a.width/src.width,a.height/src.height),y=a.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(src,(a.width-src.width*k)/2,(a.height-src.height*k)/2,src.width*k,src.height*k);x.drawImage(soften(a,W,H,Math.max(W,H)*.025),0,0)}
 let bgk='',fW=0,fH=0;
-function lay(){if(pl?.on)stopPlay();const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return false;const on=!arr&&!lu&&cur.fr&&cur.fr.r!=='off',F=on&&FR[cur.fr.r],bw=on?F[1]:cur.W,bh=on?F[2]:cur.H,g=on&&!wideQ.matches?20:0,k=Math[body.classList.contains('start')?'max':'min']((r.width-g)/bw,(r.height-g)/bh);fW=bw*k;fH=bh*k;const L=(r.width-fW)/2,T=(r.height-fH)/2;
+function lay(){if(pl?.on)stopPlay();const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return false;const on=!arr&&!lu&&cur.fr&&cur.fr.r!=='off',F=on&&FR[cur.fr.r],bw=on?F[1]:cur.W,bh=on?F[2]:cur.H,g=cp?28:on&&!wideQ.matches?20:0,k=Math[body.classList.contains('start')?'max':'min']((r.width-g)/bw,(r.height-g)/bh);fW=bw*k;fH=bh*k;const L=(r.width-fW)/2,T=(r.height-fH)/2;
  [cvL,cvT,cvW,cvH]=on?seat(cur,fW,fH).map((v,i)=>i===0?v+L:i===1?v+T:v):[L,T,fW,fH];$('frame').hidden=!on;
  $('cv').style.cssText=`width:${cvW}px;height:${cvH}px;left:${cvL}px;top:${cvT}px;border-radius:${arr?0:(cur.fr?.c||0)/100*Math.min(cvW,cvH)}px`;
  if(on){const f=$('frame'),key=[cur.id,cur.rev,cur.fr.r].join();f.style.cssText=`width:${fW}px;height:${fH}px;left:${L}px;top:${T}px;transform-origin:${cvL-L}px ${cvT-T}px;background:${cur.fr.bg==='blur'?'none':cur.fr.bg}`;const c=$('bgc');c.hidden=cur.fr.bg!=='blur';if(!c.hidden&&bgk!==key&&cur.mid){bgk=key;c.width=F[1]/4;c.height=F[2]/4;backdrop(c.getContext('2d'),cur,cur.mid,c.width,c.height)}}
@@ -429,7 +435,7 @@ function ink(a,b,v){stamp(cur,{p:[under(a),under(b)],r:rad()},cur.mask,v,1);cons
 let drag=null,pinch=null;const tp=new Map;
 const mid2=()=>{const[a,b]=[...tp.values()],r=$('stage').getBoundingClientRect();return{x:(a[0]+b[0])/2-r.left-cvL,y:(a[1]+b[1])/2-r.top-cvT,d:Math.hypot(a[0]-b[0],a[1]-b[1])||1}};
 function drop(){if(!drag)return;const g=drag;drag=null;if(g.k==='frame'&&g.was){cur.fr=g.was;cur.hist.pop();lay()}if(g.k==='piece'&&g.was){Object.assign(P(),g.was);cur.hist.pop();draw(1)}if(g.k==='ink'){fold(cur);draw(0,1)}$('marks').style.transform='';outline()}
-top.onpointerdown=e=>{if(lu)return lineDown(e);if(arr)return arrDown(e);if(!cur?.mid||e.button||body.classList.contains('start'))return;top.setPointerCapture(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);
+top.onpointerdown=e=>{if(cp)return cropDown(e);if(lu)return lineDown(e);if(arr)return arrDown(e);if(!cur?.mid||e.button||body.classList.contains('start'))return;top.setPointerCapture(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);
  if(tp.size===2){drop();const m=mid2();pinch={...m,s:vz.s,vx:vz.x,vy:vz.y,z:tab==='pieces'&&inside&&P()?.z};return}if(tp.size>1)return;
  const p=pos(e);$('hint').hidden=true;
  if(tab==='frame'){if(cur.fr.r!=='off')drag={k:'frame',x:e.clientX,y:e.clientY,o:{...cur.fr}};return}
@@ -440,7 +446,7 @@ top.onpointerdown=e=>{if(lu)return lineDown(e);if(arr)return arrDown(e);if(!cur?
  if(tab!=='glyphs'&&!wideQ.matches){ // drawing only happens on the Glyphs step on a phone
   return}
  const k=tool==='move'?'move':tool==='add'?'pick':'ink';drag={k,p:[p],v:tool==='draw'?1:0,x:e.clientX,y:e.clientY};if(k==='ink')ink(p,p,drag.v);if(k==='pick'){wipe();top.style.opacity=.6;trailSeg(p,p)}};
-top.onpointermove=e=>{if(lu)return lineMove(e);if(arr)return arrMove(e);
+top.onpointermove=e=>{if(cp)return cropMove(e);if(lu)return lineMove(e);if(arr)return arrMove(e);
  if(!tp.has(e.pointerId)){if(e.pointerType==='mouse'&&(tab==='glyphs'||wideQ.matches)&&tab!=='pieces'&&tab!=='frame'&&tool!=='move'&&!body.classList.contains('start')){top.style.opacity='';ring(e)}return}
  tp.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinch){if(tp.size<2)return;const m=mid2();if(pinch.z){P().z=clamp(pinch.z*m.d/pinch.d,1,6);draw(1);return}const s=clamp(pinch.s*m.d/pinch.d,1,6);zoomTo(s,m.x-(pinch.x-pinch.vx)/pinch.s*s,m.y-(pinch.y-pinch.vy)/pinch.s*s);return}
@@ -454,16 +460,16 @@ top.onpointermove=e=>{if(lu)return lineMove(e);if(arr)return arrMove(e);
   else{q.x=clamp(o.x+dx,-o.w*.8,1-o.w*.2);q.y=clamp(o.y+dy,-o.h*.8,1-o.h*.2)}draw(1);outline();return}
  if(drag.k==='move'){drag.mx=p[0]-drag.p[0][0];drag.my=p[1]-drag.p[0][1];$('marks').style.transform=`translate(${drag.mx*cvW}px,${drag.my*cvH}px)`;return}
  const l=drag.p.at(-1);if(Math.hypot((p[0]-l[0])*cvW,(p[1]-l[1])*cvH)*vz.s<2)return;drag.k==='ink'?ink(l,p,drag.v):trailSeg(l,p);drag.p.push(p)};
-const lift=e=>{if(lu)return lineUp(e);if(arr)return arrUp(e);if(!tp.delete(e.pointerId))return;if(pinch){if(!tp.size){pinch=null;outline();saveImg(cur)}return}if(e.type==='pointercancel')return drop();if(!drag)return;const g=drag;drag=null;
+const lift=e=>{if(cp)return cropUp(e);if(lu)return lineUp(e);if(arr)return arrUp(e);if(!tp.delete(e.pointerId))return;if(pinch){if(!tp.size){pinch=null;outline();saveImg(cur)}return}if(e.type==='pointercancel')return drop();if(!drag)return;const g=drag;drag=null;
  if(g.k==='frame'){if(g.was)saveImg(cur);return}
  if(g.k==='piece'){if(g.was){saveImg(cur);sharp()}return}
  if(g.k==='move'){$('marks').style.transform='';if(g.mx||g.my)act({t:'move',x:g.mx,y:g.my})}
  else act({t:tool,p:g.k==='pick'?g.p:g.p.map(under),r:rad()})};
-top.onpointerup=top.onpointercancel=lift;top.onpointerleave=()=>lu||arr||drag||tab==='pieces'||tab==='frame'||wipeUnlessBusy();
-top.addEventListener('wheel',e=>{if(lu){const f=lu.frames[lu.sel];if(!f)return;e.preventDefault();lineTurn(f.al,top.getBoundingClientRect(),e.clientX,e.clientY,Math.exp(-e.deltaY*.0015),0);draw(1);return}if(arr){const b=arr.slots[arr.sel];if(!b)return;e.preventDefault();b.z=clamp(b.z*Math.exp(-e.deltaY*.002),1,3);draw(1);return}if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left-cvL,y=e.clientY-r.top-cvT,s=clamp(vz.s*Math.exp(-e.deltaY*.01),1,6);zoomTo(s,x-(x-vz.x)/vz.s*s,y-(y-vz.y)/vz.s*s)},{passive:false});
+top.onpointerup=top.onpointercancel=lift;top.onpointerleave=()=>cp||lu||arr||drag||tab==='pieces'||tab==='frame'||wipeUnlessBusy();
+top.addEventListener('wheel',e=>{if(cp){e.preventDefault();cropZoom(Math.exp(e.deltaY*.0015));return}if(lu){const f=lu.frames[lu.sel];if(!f)return;e.preventDefault();lineTurn(f.al,top.getBoundingClientRect(),e.clientX,e.clientY,Math.exp(-e.deltaY*.0015),0);draw(1);return}if(arr){const b=arr.slots[arr.sel];if(!b)return;e.preventDefault();b.z=clamp(b.z*Math.exp(-e.deltaY*.002),1,3);draw(1);return}if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left-cvL,y=e.clientY-r.top-cvT,s=clamp(vz.s*Math.exp(-e.deltaY*.01),1,6);zoomTo(s,x-(x-vz.x)/vz.s*s,y-(y-vz.y)/vz.s*s)},{passive:false});
 function act(o){snap();cur.ops.push(o);top.style.opacity=o.t==='add'?.6:'';hap(o.t==='add'||o.t==='draw'?'medium':'light');compose(cur).then(()=>{top.style.opacity=''});saveImg(cur);$('hint').hidden=true}
 function restore(h){for(const p of h.pcs)if(p.blob&&!p.src)p.src=cur.pcs.find(q=>q.blob===p.blob)?.src;cur.ops=h.ops;cur.pcs=h.pcs;cur.fr=h.fr;if(h.st){look=h.st.look;S[look]=h.st.s;panel();glowCss();keep()}}
-function step(back){if(!cur||arr||lu)return;const h=(back?cur.hist:cur.redo||[]).pop(),to=back?cur.redo||=[]:cur.hist;if(!h&&!back)return;to.push(state(!!h?.st));if(h)restore(h);else cur.ops.pop();fit();framePanel();ps=Math.min(ps,cur.pcs.length-1);sk='';hap('light');compose(cur);draw(1,1);if(tab==='pieces'||wideQ.matches)piecePanel();histBtns();saveImg(cur)}
+function step(back){if(!cur||arr||lu||cp)return;const h=(back?cur.hist:cur.redo||[]).pop(),to=back?cur.redo||=[]:cur.hist;if(!h&&!back)return;to.push(state(!!h?.st));if(h)restore(h);else cur.ops.pop();fit();framePanel();ps=Math.min(ps,cur.pcs.length-1);sk='';hap('light');compose(cur);draw(1,1);if(tab==='pieces'||wideQ.matches)piecePanel();histBtns();saveImg(cur)}
 $('undo').onclick=()=>step(1);$('redo').onclick=()=>step(0);
 $('clear').onclick=()=>act({t:'clear'});
 addEventListener('keydown',e=>{const typing=e.target.matches('input:not([type=range]):not([type=checkbox])');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}if((e.key==='Delete'||e.key==='Backspace')&&!typing&&tab==='pieces'&&P())pieceAct('del');if(e.key==='Escape')menu(false)});
@@ -558,8 +564,8 @@ panelEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b
  const sec=b.closest('section').dataset.sec;if(wideQ.matches&&sec!==tab&&['pieces','frame'].includes(sec)){tab=sec;body.dataset.tab=sec;top.className=sec;if(sec==='frame'){ps=-1;piecePanel()}}
  if(d.fr){snap();cur.fr.r=d.fr;zoomTo(1);fit();framePanel();if(d.fr!=='off')say('Drag the picture to place it');saveImg(cur);return}
  if(d.bg){snap();cur.fr.bg=d.bg;bgk='';lay();const l=b.parentNode.scrollLeft;framePanel();$('frp').querySelector('.row').scrollLeft=l;saveImg(cur);return}
- if(d.l2)return lineAct(d.l2,+d.i);
- if(d.m){if(d.m==='line')return startLine(cur.reel);if(d.m==='add'){const r=cur.reel;return ask((_,fs)=>startLine(r,fs),1)}if(d.m==='all'){allv=true;return tray()}return motionAct(d.m)}
+ if(d.q)return ratioPick(d.q);if(d.cr)return cropAct(d.cr,+d.i);if(d.l2)return lineAct(d.l2,+d.i);
+ if(d.m){if(d.m==='line')return startLine(cur.reel);if(d.m==='crop')return startLine(cur.reel,null,1);if(d.m==='add'){const r=cur.reel;return ask((_,fs)=>startLine(r,fs),1)}if(d.m==='all'){allv=true;return tray()}return motionAct(d.m)}
  if(d.a)return arrAct(d.a,+d.i);if(d.pc)return pieceAct(d.pc);
  if(d.b){snap();P().blend=d.b;press(b,b.parentNode);draw(1);saveImg(cur);return}
  if(d.t){setTool(d.t);return}
@@ -570,6 +576,7 @@ panelEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b
  else if(d.v){snap(1);c[b.parentNode.dataset.g]=d.v;press(b,b.parentNode);keep();draw(0,1)}
  else if(b.id==='reset'){snap(1);say('Look reset',0,()=>step(1));S[look]=def(look);panel();glowCss();keep();draw(1,1)}
  else if(b.id==='relay')startArr(cur);
+ else if(b.id==='crop1')cropOne(cur);
  else if(b.id==='rm')removeCur();
  else if(d.i)pick(imgs[+d.i])});
 const ic={outline:[-18,-6,6,18].map((y,j)=>[...'......'].map((c,i)=>c==='#'?`<path d="M${20+i*12+j*3} ${y*.8+13}l-2 8m5-8l-2 8m-5-5.500h9m-10 3h9"/>`:`<circle cx="${22+i*12+j*3}" cy="${y*.8+17}" r="1"/>`).join('')).join(''),
@@ -582,7 +589,7 @@ async function removeCur(){const m=cur,all=m.reel&&allv,go=all?reelOf(m.reel):[m
  const back=async()=>{imgs=was;for(const o of go)putImg(o);body.classList.remove('start');await pick(m)};
  const F=!all&&m.reel?reelOf(m.reel):[];if(F.length)await pick(F.find(o=>o.ix>m.ix)||F.at(-1));else if(imgs.length)await pick(imgs.at(-1));else await begin();say(all?'Stop motion removed':m.reel?'Frame removed':'Photo removed',0,back)}
 function tray(){const rv=!!cur?.reel&&!allv;body.classList.toggle('rtray',rv);const seen=new Set,q=$('tray').scrollLeft;
- $('tray').innerHTML=imgs.map((m,i)=>{const R=m.reel;if(rv?R!==cur.reel:R&&seen.has(R))return'';seen.add(R);const on=R&&!rv?R===cur?.reel:m===cur,n=R?rv?reelOf(R).indexOf(m)+1:reelOf(R).length+' frames':'';return`<div class="th"><button data-i="${i}" aria-label="${R?rv?'Frame '+n:'Stop motion, '+n:(m.col?'Collage ':m.id==='sample'?'Drawn sample ':'Photo ')+(i+1)}" aria-pressed="${on}" style="background-image:url(${m.thumb||''})">${n?`<b>${n}</b>`:''}</button></div>`}).join('');$('tray').scrollLeft=q;histBtns();$('rm').disabled=!cur||cur.id==='sample';$('rm').setAttribute('aria-label',rv?'Remove this frame':cur?.reel?'Remove this stop motion':'Remove this photo');$('relay').hidden=!cur?.col;arm()}
+ $('tray').innerHTML=imgs.map((m,i)=>{const R=m.reel;if(rv?R!==cur.reel:R&&seen.has(R))return'';seen.add(R);const on=R&&!rv?R===cur?.reel:m===cur,n=R?rv?reelOf(R).indexOf(m)+1:reelOf(R).length+' frames':'';return`<div class="th"><button data-i="${i}" aria-label="${R?rv?'Frame '+n:'Stop motion, '+n:(m.col?'Collage ':m.id==='sample'?'Drawn sample ':'Photo ')+(i+1)}" aria-pressed="${on}" style="background-image:url(${m.thumb||''})">${n?`<b>${n}</b>`:''}</button></div>`}).join('');$('tray').scrollLeft=q;histBtns();$('rm').disabled=!cur||cur.id==='sample';$('rm').setAttribute('aria-label',rv?'Remove this frame':cur?.reel?'Remove this stop motion':'Remove this photo');$('relay').hidden=!cur?.col;$('crop1').hidden=!cur?.blob||!!cur.reel;arm()}
 
 /* ---------- arrange two to four photos ---------- */
 const SHAPES={story:['Story',9/16],post:['Post',4/5],square:['Square',1]};
@@ -598,12 +605,12 @@ function startArr(m){if(m&&m.col.slots.some(b=>!b.src))return;const prev=cur,fir
 function count(n){const q=arr.slots,sp=arr.spare||=[];if(n===q.length)return;
  while(q.length>n){const e=q.lastIndexOf(null),[b]=q.splice(e<0?q.length-1:e,1);if(b)sp.push(b)}while(q.length<n)q.push(sp.pop()||null);
  arr.h=even(n);const e=q.indexOf(null);arr.sel=e<0?Math.min(arr.sel,n-1):e}
-function shapeArr(){const[W,H]=size(SHAPES[arr.shape][1]);cur={W,H,ops:[],pcs:[]};arrPanel();fit()}
+function shapeArr(quiet){const[W,H]=size(shapeQ(arr.shape));cur={W,H,ops:[],pcs:[]};if(!quiet)arrPanel();fit()}
 function endArr(m){const back=arr.start&&!m.col;arr=null;pts.clear();ad=null;top.style.cursor='';body.classList.remove('arr');document.querySelector('h1').textContent='Dot glyph maker';if(back)return begin();pick(m,'')}
 function arrPanel(){const N=arr.slots.length,n=arr.slots.filter(Boolean).length,s=arr.sel;$('next').disabled=n<N;
  $('arr').innerHTML=`<div class="row">${arr.slots.map((b,i)=>`<div class="th"><button class="n" data-a="sel" data-i="${i}" aria-label="${b?'Photo ':'Add photo '}${i+1}" aria-pressed="${s===i}" ${b?`style="background-image:url(${b.th})"`:''}>${b?'':'+'}</button></div>`).join('')}${n<N?`<p style="align-self:center">${N-n===1?'One more photo':N-n+' more photos'} to add</p>`:''}</div>
- <div class="seg"><button data-a="up" data-i="${s}" ${s&&arr.slots[s]?'':'disabled'}>Up</button><button data-a="down" data-i="${s}" ${s<N-1&&arr.slots[s]?'':'disabled'}>Down</button><button data-a="swap" ${arr.slots[s]?'':'disabled'}>Replace</button><button data-a="even">Equal</button></div>
- <div class="two"><div class="pick">${[2,3,4].map(i=>`<button data-a="count" data-i="${i}" aria-label="${i} photos" aria-pressed="${N===i}">${i}</button>`).join('')}</div><div class="pick">${Object.entries(SHAPES).map(([k,[t]],i)=>`<button data-a="shape" data-i="${i}" aria-pressed="${arr.shape===k}">${t}</button>`).join('')}</div></div>${arr.slots[s]?`<div class="wide">${rows(['zoom'])}</div>`:''}`;arm()}
+ <div class="seg five"><button data-a="crop" ${arr.slots[s]?'':'disabled'}>Crop</button><button data-a="up" data-i="${s}" ${s&&arr.slots[s]?'':'disabled'}>Up</button><button data-a="down" data-i="${s}" ${s<N-1&&arr.slots[s]?'':'disabled'}>Down</button><button data-a="swap" ${arr.slots[s]?'':'disabled'}>Replace</button><button data-a="even">Equal</button></div>
+ <div class="two cq"><div class="pick">${[2,3,4].map(i=>`<button data-a="count" data-i="${i}" aria-label="${i} photos" aria-pressed="${N===i}">${i}</button>`).join('')}</div>${ratioRow(shapeQ(arr.shape),arr.own?'custom':'')}</div>${arr.slots[s]?`<div class="wide">${rows(['zoom'])}</div>`:''}`;showRatio();arm()}
 let only=false;
 function arrAct(a,i){
  if(a==='swap'){only=true;ask()}
@@ -611,9 +618,9 @@ function arrAct(a,i){
  else if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1),q=arr.slots;[q[i],q[j]]=[q[j],q[i]];arr.sel=j;arrPanel();draw(1)}
  else if(a==='count'){count(i);arrPanel();draw(1)}
  else if(a==='even'){arr.h=even(arr.h.length);hap('light');draw(1)}
- else if(a==='shape'){arr.shape=Object.keys(SHAPES)[i];shapeArr()}}
-$('cancel').onclick=()=>lu?lineEnd():endArr(arr.prev);
-$('next').onclick=()=>{if(lu)return lineEnd(1);const col={shape:arr.shape,h:arr.h,slots:arr.slots},old=arr.m,m=old||entry({id:Date.now()+Math.random()});if(old){for(const o of old.ops)MK.delete(o);old.autoM=null}Object.assign(m,{col,pal:null,mid:null,sm:null,thumb:null,eg:null,ln:null,rev:m.rev+1});if(!old){imgs=imgs.filter(i=>i.id!=='sample');imgs.push(m)}hap('medium');setTab('glyphs');endArr(m);ensure(m).then(()=>putImg(m))};
+ else if(a==='crop')cropSlot()}
+$('cancel').onclick=()=>cp?cropEnd():lu?lineEnd():endArr(arr.prev);
+$('next').onclick=()=>{if(cp)return cropNext();if(lu)return lineEnd(1);const col={shape:arr.shape,h:arr.h,slots:arr.slots},old=arr.m,m=old||entry({id:Date.now()+Math.random()});if(old){for(const o of old.ops)MK.delete(o);old.autoM=null}Object.assign(m,{col,pal:null,mid:null,sm:null,thumb:null,eg:null,ln:null,rev:m.rev+1});if(!old){imgs=imgs.filter(i=>i.id!=='sample');imgs.push(m)}hap('medium');setTab('glyphs');endArr(m);ensure(m).then(()=>putImg(m))};
 const putAt=b=>{const e=arr.slots.indexOf(null),i=only||e<0?arr.sel:arr.slots[arr.sel]?e:arr.sel;arr.slots[i]=b;arr.sel=i;only=false;const n=arr.slots.indexOf(null);if(n>=0)arr.sel=n};
 async function fillSlots(fs){let bad=0;if(!only){const have=arr.slots.filter(Boolean).length,t=clamp(have+fs.length,2,4);if(have?t>arr.slots.length:fs.length>1)count(t)}
  for(const f of fs.slice(0,only?1:4)){const s=await decode(f);if(!arr)return;s?putAt(slot(s,f)):bad++}arrPanel();draw(1);if(bad)say('Some files could not be opened. Try JPG, PNG or WebP.');else if(fs.length>4)say('Four photos fit, so the first four were used.')}
@@ -634,7 +641,7 @@ function arrMove(e){if(!ad){const[,y]=pos(e),H=top.getBoundingClientRect().heigh
  const dx=e.clientX-ad.x,dy=e.clientY-ad.y;ad.x=e.clientX;ad.y=e.clientY;ad.far+=Math.abs(dx)+Math.abs(dy);if(!b)return;
  const[w,h]=place(b,r.width,arr.h[ad.i]*r.height),sx=r.width-w,sy=arr.h[ad.i]*r.height-h;if(sx<-.5)b.x=clamp(b.x+dx/sx,0,1);if(sy<-.5)b.y=clamp(b.y+dy/sy,0,1);draw(1)}
 function arrUp(e){if(!pts.delete(e.pointerId)||!ad)return;if(ad.k==='zoom'){arrPanel();ad={k:'done'}}if(!pts.size){tapEmpty=ad.k==='pan'&&ad.far<8&&!arr.slots[ad.i];ad=null}}
-let tapEmpty=false;top.onclick=()=>{if(arr&&tapEmpty){tapEmpty=false;only=false;ask()}};
+let tapEmpty=false;top.onclick=()=>{if(arr&&!cp&&tapEmpty){tapEmpty=false;only=false;ask()}};
 let dn=0;addEventListener('dragenter',e=>{e.preventDefault();dn++;$('stage').classList.add('drop')});addEventListener('dragleave',()=>{if(--dn<=0){dn=0;$('stage').classList.remove('drop')}});addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dn=0;want=null;$('stage').classList.remove('drop');const f=[...e.dataTransfer.files];if(f.length)addFiles(f)});
 addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length){want=null;addFiles(f)}});
@@ -642,7 +649,7 @@ $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length
 addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g==='one')ask();else if(g==='many')startArr();else if(g==='reel')ask((_,fs)=>startLine(null,fs),1);else{body.classList.remove('start');setTab('glyphs');fit()}});
 
 /* ---------- saving: decoded again at full size ---------- */
-async function fullSrc(m){if(m.reel){const d=await decode(m.blob);if(!d)return m.mid;const c=mk(m.W*1.5,m.H*1.5);reelPaint(c.getContext('2d'),c.width,c.height,fitTo(d,4000),m.al,m.reel.crop);return c}if(m.col){const s=[];for(const b of m.col.slots){const d=b.blob&&await decode(b.blob);s.push({...b,src:d?fitTo(d,2600):b.src})}const c=mk(m.W*1.5,m.H*1.5);bands(c.getContext('2d'),c.width,c.height,{...m.col,slots:s});return c}const d=m.blob&&await decode(m.blob);return d?fitTo(d,4096):m.mid}
+async function fullSrc(m){if(m.reel){const d=await decode(m.blob);if(!d)return m.mid;const c=mk(m.W*1.5,m.H*1.5);reelPaint(c.getContext('2d'),c.width,c.height,fitTo(d,4000),m.al,m.reel.crop,m.cr);return c}if(m.col){const s=[];for(const b of m.col.slots){const d=b.blob&&await decode(b.blob);s.push({...b,src:d?fitTo(d,2600):b.src})}const c=mk(m.W*1.5,m.H*1.5);bands(c.getContext('2d'),c.width,c.height,{...m.col,slots:s});return c}const d=m.blob&&await decode(m.blob);return d?fitTo(cutOut(d,m.cr),4096):m.mid}
 async function output(m,x,w){const c=C(),src=x==='marks'||w?m.mid:await fullSrc(m),F=x!=='marks'&&m.fr.r!=='off'&&FR[m.fr.r],at=F&&seat(m,F[1],F[2]).map(Math.round),z=F?at[2]/m.W:w?w/m.W:Math.min(Math.max(src.width,src.height,2400)/B,Math.sqrt(16e6/(m.W*m.H))),o=mk(m.W*z,m.H*z),g=o.getContext('2d');
  if(x!=='marks'){const f=new Map;for(const p of m.pcs)if(p.blob){const d=await decode(p.blob);if(d)f.set(p,fitTo(d,2000))}paintPhoto(g,m,src,c,false,f);sc={}}
  const l=mk(o.width,o.height),y=l.getContext('2d');y.scale(z,z);for(const[k,q]of vector(m,c)){pen(y,c,k);if(q.fill.length)y.fill(new Path2D(q.fill.join('')));if(q.line.length)y.stroke(new Path2D(q.line.join('')));for(const t of q.text)y.fillText(...t)}
@@ -662,39 +669,41 @@ $('menu').onclick=async e=>{const x=e.target.closest('button')?.dataset.x;if(!x|
 /* ---------- stop motion: a reel is a run of photos that share one size, one crop and one look ---------- */
 const reelOf=r=>imgs.filter(m=>m.reel===r).sort((a,b)=>a.ix-b.ix);
 // each photo covers the picture, then takes its own shift, zoom and turn. crop trims every frame alike, so no bare edges show and nothing jumps
-function reelPaint(x,W,H,src,a,crop){const k=Math.max(W/src.width,H/src.height)*a.z;x.save();x.imageSmoothingQuality='high';x.translate(W/2,H/2);x.scale(1/crop,1/crop);x.translate(a.x*W,a.y*H);x.rotate(a.r);x.scale(k,k);x.drawImage(src,-src.width/2,-src.height/2);x.restore()}
-function room(f,W,H){const{al:a,ls:s}=f,k=Math.max(W/s.width,H/s.height)*a.z,co=Math.cos(-a.r),si=Math.sin(-a.r);
- const ok=t=>[[1,1],[1,-1],[-1,1],[-1,-1]].every(([i,j])=>{const x=i*W/2*t-a.x*W,y=j*H/2*t-a.y*H;return Math.abs(x*co-y*si)<=s.width*k/2+.01&&Math.abs(x*si+y*co)<=s.height*k/2+.01});
+// b is the part of the photo that fills the picture. What lies outside it is kept, so lining up a frame uncovers more photo, not a bare edge
+function reelPaint(x,W,H,src,a,crop,cr){const b=cr||cover(src.width/src.height,W/H),k=Math.max(W/(b.w*src.width),H/(b.h*src.height))*a.z;x.save();x.imageSmoothingQuality='high';x.translate(W/2,H/2);x.scale(1/crop,1/crop);x.translate(a.x*W,a.y*H);x.rotate(a.r);x.scale(k,k);x.drawImage(src,-(b.x+b.w/2)*src.width,-(b.y+b.h/2)*src.height);x.restore()}
+function room(f,W,H){const{al:a,ls:s}=f,b=f.cr||cover(s.width/s.height,W/H),k=Math.max(W/(b.w*s.width),H/(b.h*s.height))*a.z,cx=(b.x+b.w/2)*s.width*k,cy=(b.y+b.h/2)*s.height*k,co=Math.cos(-a.r),si=Math.sin(-a.r);
+ const ok=t=>[[1,1],[1,-1],[-1,1],[-1,-1]].every(([i,j])=>{const x=i*W/2*t-a.x*W,y=j*H/2*t-a.y*H;const u=x*co-y*si+cx,v=x*si+y*co+cy;return u>=-.05&&u<=s.width*k+.05&&v>=-.05&&v<=s.height*k+.05});
  if(ok(1))return 1;let lo=.3,hi=1;for(let i=0;i<16;i++){const m=(lo+hi)/2;ok(m)?lo=m:hi=m}return lo}
 const al0=()=>({x:0,y:0,z:1,r:0});
-let lu=null;const lp=new Map;
-async function startLine(reel,files){if(lu||arr)return;stopPlay();const me=lu={reel,frames:[],sel:0,first:false,prev:cur,start:body.classList.contains('start')};
+let lu=null,cp=null;const lp=new Map;
+async function startLine(reel,files,crop){if(lu||arr||cp)return;stopPlay();const me=lu={reel,frames:[],sel:0,first:false,prev:cur,start:body.classList.contains('start')};
  body.classList.remove('start');body.classList.add('arr','lining');document.querySelector('h1').textContent='Line up frames';zoomTo(1);wipe();
  const had=reel?reelOf(reel):[],at=had.indexOf(me.prev);cur={W:reel?size(reel.q)[0]:B,H:reel?size(reel.q)[1]:B,ops:[],pcs:[]};linePanel();fit();
- for(const m of had){say(`Opening ${me.frames.length+1} of ${had.length}`,1);const s=await decode(m.blob);if(lu!==me)return;if(s){const ls=fitTo(s,800);me.frames.push({m,blob:m.blob,ls,th:thumb(ls,88),al:{...m.al}})}}
- me.sel=clamp(at,0,Math.max(0,me.frames.length-1));linePanel();draw(1);if(files)await lineAdd(files);else lineTip()}
-async function lineAdd(fs){const me=lu;let bad=0,n=0;const first=me.frames.length;
+ for(const m of had){say(`Opening ${me.frames.length+1} of ${had.length}`,1);const s=await decode(m.blob);if(lu!==me)return;if(s){const ls=fitTo(s,800);me.frames.push({m,blob:m.blob,ls,th:thumb(ls,88),al:{...m.al},cr:m.cr?{...m.cr}:null,seen:1})}}
+ me.sel=clamp(at,0,Math.max(0,me.frames.length-1));linePanel();draw(1);if(files)await lineAdd(files);else if(crop)cropReel(me.sel,1);else lineTip()}
+async function lineAdd(fs){const me=lu;let bad=0,n=0;const first=me.frames.length;if(cp)cropBack();
  for(const f of fs){if(me.frames.length>=60)break;say(`Opening ${++n} of ${fs.length}`,1);const s=await decode(f);if(lu!==me)return;if(!s){bad++;continue}const ls=fitTo(s,800);
-  if(!me.frames.length&&!me.reel)[cur.W,cur.H]=size(clamp(ls.width/ls.height,.5,2));me.frames.push({blob:f,ls,th:thumb(ls,88),al:al0()})}
+  if(!me.frames.length&&!me.reel)[cur.W,cur.H]=size(clamp(ls.width/ls.height,.5,2));me.frames.push({blob:f,ls,th:thumb(ls,88),al:al0(),cr:null})}
+ if(lu!==me)return;if(me.frames.length>first){me.sel=first;fit();cropReel(first,0);if(bad)say('Some files could not be opened. Try JPG, PNG or WebP.');else if(n<fs.length)say('A stop motion holds up to 60 frames.');return}
  me.sel=clamp(first||1,0,Math.max(0,me.frames.length-1));linePanel();fit();if(bad)say('Some files could not be opened. Try JPG, PNG or WebP.');else if(n<fs.length)say('A stop motion holds up to 60 frames.');else lineTip()}
 const lineTip=()=>say(lu.frames.length<2?'Add at least 2 photos':lu.sel?`Drag frame ${lu.sel+1} over the faded one`:'Frame 1 is the guide. Tap frame 2.');
 const lineRef=()=>lu.sel?lu.frames[lu.first?0:lu.sel-1]:null;
 const lineCrop=()=>lu.frames.reduce((c,f)=>Math.min(c,room(f,cur.W,cur.H)),1);
 function lineDraw(){const v=$('view'),x=v.getContext('2d'),W=v.width,H=v.height,f=lu.frames[lu.sel],g=lineRef();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#777';x.fillRect(0,0,W,H);$('marks').getContext('2d').clearRect(0,0,W,H);if(!f)return;
- if(g){reelPaint(x,W,H,g.ls,g.al,1);x.globalAlpha=.5}reelPaint(x,W,H,f.ls,f.al,1);x.globalAlpha=1;
+ if(g){reelPaint(x,W,H,g.ls,g.al,1,g.cr);x.globalAlpha=.5}reelPaint(x,W,H,f.ls,f.al,1,f.cr);x.globalAlpha=1;
  const c=lineCrop();if(c<.998){const w=W*c,h=H*c,X=(W-w)/2,Y=(H-h)/2;x.fillStyle='#0007';x.beginPath();x.rect(0,0,W,H);x.rect(X,Y,w,h);x.fill('evenodd');x.strokeStyle='#fff';x.lineWidth=W/cvW*1.5;x.strokeRect(X,Y,w,h)}}
 function linePanel(){const F=lu.frames,s=lu.sel,ib=(a,t,off,d)=>`<button class="ib" data-l2="${a}" aria-label="${t}" ${off?'disabled':''}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,b=(a,t,off,on)=>`<button data-l2="${a}" ${off?'disabled':''} ${on===undefined?'':`aria-pressed="${on}"`}>${t}</button>`;$('next').disabled=F.length<2;const sl=$('arr').querySelector('.row')?.scrollLeft||0;
  $('arr').innerHTML=`<div class="row">${F.map((f,i)=>`<div class="th"><button class="n" data-l2="sel" data-i="${i}" aria-label="Frame ${i+1}" aria-pressed="${s===i}" style="background-image:url(${f.th})"><b>${i+1}</b></button></div>`).join('')}<div class="th"><button class="n" data-l2="add" aria-label="Add frames">+</button></div></div>
- <div class="seg">${b('auto','Line up for me',F.length<2)}${b('reset','Reset this frame',!s)}</div><div class="l3"><span>Match to</span><div class="pick"><button data-l2="prev" aria-pressed="${!lu.first}">Previous</button><button data-l2="first" aria-pressed="${lu.first}">First</button></div>${ib('up','Move earlier',!s,'M12 5l-5 5 5 5')}${ib('down','Move later',s>=F.length-1,'M8 5l5 5-5 5')}${ib('del','Remove frame',!F.length,'M3.500 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11')}</div>`;
+ <div class="seg">${b('auto','Line up for me',F.length<2)}${b('reset','Reset this frame',!s)}${b('crop','Crop',!F.length)}</div><div class="l3"><span>Match to</span><div class="pick"><button data-l2="prev" aria-pressed="${!lu.first}">Previous</button><button data-l2="first" aria-pressed="${lu.first}">First</button></div>${ib('up','Move earlier',!s,'M12 5l-5 5 5 5')}${ib('down','Move later',s>=F.length-1,'M8 5l5 5-5 5')}${ib('del','Remove frame',!F.length,'M3.500 5.500h13M8 5.500V3.500h4v2M5 5.500l.8 11h8.400l.8-11')}</div>`;
  const r=$('arr').querySelector('.row'),t=r.children[s];r.scrollLeft=sl;if(t){if(t.offsetLeft<r.scrollLeft+12||t.offsetLeft+t.offsetWidth>r.scrollLeft+r.clientWidth-12)r.scrollLeft=t.offsetLeft-r.clientWidth/2+30}arm()}
 async function lineAct(a,i){const F=lu.frames;
- if(a==='add')return ask((_,fs)=>lineAdd(fs),1);if(a==='auto')return lineAuto();
+ if(a==='add')return ask((_,fs)=>lineAdd(fs),1);if(a==='auto')return lineAuto();if(a==='crop')return cropReel(lu.sel,0);
  if(a==='sel'){lu.sel=i;lineTip()}else if(a==='first'||a==='prev')lu.first=a==='first';else if(a==='reset')F[lu.sel].al=al0();
  else if(a==='del'){const at=lu.sel,[f]=F.splice(at,1),me=lu;lu.sel=clamp(at,0,Math.max(0,F.length-1));say('Frame removed',0,()=>{if(lu!==me)return;F.splice(at,0,f);lu.sel=at;linePanel();draw(1)})}
  else{const j=lu.sel+(a==='up'?-1:1);[F[lu.sel],F[j]]=[F[j],F[lu.sel]];lu.sel=j}
  linePanel();draw(1)}
 // lining up by itself: slide each frame over frame 1 and keep the spot where the detail differs least, coarse first, then finer
-function detail(f,al,side){const k=side/Math.max(cur.W,cur.H),w=Math.round(cur.W*k),h=Math.round(cur.H*k),x=mk(w,h).getContext('2d',{willReadFrequently:true});reelPaint(x,w,h,f.ls,al,1);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),ok=new Uint8Array(w*h);for(let i=0;i<g.length;i++){g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];ok[i]=d[i*4+3]>250?1:0}
+function detail(f,al,side){const k=side/Math.max(cur.W,cur.H),w=Math.round(cur.W*k),h=Math.round(cur.H*k),x=mk(w,h).getContext('2d',{willReadFrequently:true});reelPaint(x,w,h,f.ls,al,1,f.cr);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),ok=new Uint8Array(w*h);for(let i=0;i<g.length;i++){g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];ok[i]=d[i*4+3]>250?1:0}
  const s=box(g.slice(),w,h,Math.max(2,Math.round(side/40)));for(let i=0;i<g.length;i++)g[i]-=s[i];return{w,h,g,ok}}
 function slideFit(A,Bb,cx,cy,R,st){const{w,h}=A,off=(dx,dy)=>{let s=0,n=0;for(let y=Math.max(0,dy);y<Math.min(h,h+dy);y+=st)for(let x=Math.max(0,dx);x<Math.min(w,w+dx);x+=st){const p=y*w+x,q=(y-dy)*w+x-dx;if(A.ok[p]&&Bb.ok[q]){s+=Math.min(60,Math.abs(A.g[p]-Bb.g[q]));n++}}return n>w*h/st/st*.4?s/n:1e9};
  let b=[1e9,cx,cy];for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const e=off(cx+x,cy+y);if(e<b[0])b=[e,cx+x,cy+y]}
@@ -711,13 +720,100 @@ function lineMove(e){const o=lp.get(e.pointerId),f=lu.frames[lu.sel];if(!o||!f)r
  a.x=clamp(a.x,-.6,.6);a.y=clamp(a.y,-.6,.6);lp.set(e.pointerId,n);draw(1)}
 function lineTurn(a,r,ux,uy,s,da){const z=clamp(a.z*s,.5,3);s=z/a.z;const cx=r.left+r.width/2+a.x*r.width-ux,cy=r.top+r.height/2+a.y*r.height-uy,c=Math.cos(da)*s,d=Math.sin(da)*s;a.x=(ux+cx*c-cy*d-r.left-r.width/2)/r.width;a.y=(uy+cx*d+cy*c-r.top-r.height/2)/r.height;a.z=z;a.r+=da}
 const lineUp=e=>{lp.delete(e.pointerId)};
-addEventListener('keydown',e=>{if(!lu||e.target.matches('input'))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],f=lu.frames[lu.sel];if(!d||!f)return;e.preventDefault();const k=e.shiftKey?10:1;f.al.x+=d[0]*k/cvW;f.al.y+=d[1]*k/cvH;draw(1)});
+addEventListener('keydown',e=>{if(cp||!lu||e.target.matches('input'))return;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],f=lu.frames[lu.sel];if(!d||!f)return;e.preventDefault();const k=e.shiftKey?10:1;f.al.x+=d[0]*k/cvW;f.al.y+=d[1]*k/cvH;draw(1)});
 function lineEnd(done){const L=lu,p=L.prev;if(!done){leave();if(L.start)return begin();return pick(p)}
- const crop=lineCrop(),reel=L.reel||{id:Date.now(),q:cur.W/cur.H,fps:8,boom:false,crop},same=Math.abs(reel.crop-crop)<1e-4,keepM=new Set;reel.crop=crop;reel.t=Date.now();
- const out=L.frames.map((f,ix)=>{let m=f.m;const moved=!m||!same||['x','y','z','r'].some(k=>m.al[k]!==f.al[k]);if(!m)m=entry({id:Date.now()+Math.random(),blob:f.blob});else if(moved){for(const o of m.ops)MK.delete(o);m.autoM=null}
-  if(moved)Object.assign(m,{mid:null,sm:null,thumb:null,eg:null,ln:null,pal:null,rev:m.rev+1});Object.assign(m,{reel,ix,al:f.al});m.thumb||=(()=>{const c=mk(240,240*cur.H/cur.W);reelPaint(c.getContext('2d'),c.width,c.height,f.ls,f.al,crop);return thumb(c)})();keepM.add(m);return m});
+ const crop=lineCrop(),q=cur.W/cur.H,reel=L.reel||{id:Date.now(),q,fps:8,boom:false,crop},c0=reel.crop,q0=reel.q,same=Math.abs(c0-crop)<1e-4&&Math.abs(q0-q)<1e-3,keepM=new Set;reel.crop=crop;reel.q=q;reel.t=Date.now();
+ const out=L.frames.map((f,ix)=>{let m=f.m;const moved=!m||!same||['x','y','z','r'].some(k=>m.al[k]!==f.al[k])||JSON.stringify(m.cr||null)!==JSON.stringify(f.cr||null);if(!m)m=entry({id:Date.now()+Math.random(),blob:f.blob});else if(moved){const p=f.ls.width/f.ls.height;remap(m,spot(p,...size(q0),m.cr,m.al,c0),spot(p,...size(q),f.cr,f.al,crop));m.autoM=null}
+  if(moved)Object.assign(m,{mid:null,sm:null,thumb:null,eg:null,ln:null,pal:null,rev:m.rev+1});Object.assign(m,{reel,ix,al:f.al,cr:f.cr});m.thumb||=(()=>{const c=mk(240,240*cur.H/cur.W);reelPaint(c.getContext('2d'),c.width,c.height,f.ls,f.al,crop,f.cr);return thumb(c)})();keepM.add(m);return m});
  for(const m of imgs)if(m.reel===reel&&!keepM.has(m))store('delete',m.id);imgs=imgs.filter(m=>m.id!=='sample'&&m.reel!==reel).concat(out);for(const m of out)putImg(m);const to=out[L.sel]&&L.reel?out[L.sel]:out[0];leave();hap('medium');setTab('glyphs');setTool('add');pick(to,'Press play to see it move')}
-function leave(){lu=null;lp.clear();body.classList.remove('arr','lining');document.querySelector('h1').textContent='Dot glyph maker'}
+function leave(){lu=cp=null;lp.clear();body.classList.remove('arr','lining','cropping');$('next').textContent='Next';document.querySelector('h1').textContent='Dot glyph maker'}
+
+/* ---------- crop: a box locked to one ratio, dragged over the whole photo. Used by single photos, stop motion frames and photos in a collage ----------
+   a crop is {x,y,w,h}, each a share of the photo. No crop means the largest box in the middle. */
+const RATIO=['9:16','4:5','3:4','1:1','4:3','16:9'],ratioQ=s=>{const[a,b]=s.split(':').map(Number);return a/b},shapeQ=s=>SHAPES[s]?.[1]??ratioQ(s);
+function cover(p,q){const w=p>q?q/p:1,h=p>q?1:p/q;return{x:(1-w)/2,y:(1-h)/2,w,h}}
+const sharpAt=(cr,n)=>cr?Math.min(4096,n/Math.max(cr.w,cr.h)):n; // a small crop is taken from a larger copy, so it stays sharp
+function cutOut(s,cr){if(!cr)return s;const w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,k=Math.min(1,4096/Math.max(w*cr.w,h*cr.h)),c=mk(w*cr.w*k,h*cr.h*k),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(s,cr.x*w,cr.y*h,cr.w*w,cr.h*h,0,0,c.width,c.height);s.close?.();return c}
+// where a spot in the picture is in the photo, and back. This keeps glyphs on the same part of the photo when its crop changes
+function spot(p,W,H,cr,a,crop){const b=cr||cover(p,W/H),k=Math.max(W/(b.w*p),H/b.h)*a.z,c=Math.cos(a.r),s=Math.sin(a.r),X=(b.x+b.w/2)*p,Y=b.y+b.h/2;
+ return{W,H,k:k/crop,photo:([u,v])=>{const x=(u-.5)*W*crop-a.x*W,y=(v-.5)*H*crop-a.y*H;return[(x*c+y*s)/k+X,(y*c-x*s)/k+Y]},pic:([u,v])=>{const x=(u-X)*k,y=(v-Y)*k;return[(a.x*W+x*c-y*s)/crop/W+.5,(a.y*H+x*s+y*c)/crop/H+.5]}}}
+function remap(m,A,Z){const s=Z.k/A.k,go=o=>o.p?{...o,r:o.r*s,p:o.p.map(q=>Z.pic(A.photo(q)))}:o.t==='move'?{...o,x:o.x*A.W*s/Z.W,y:o.y*A.H*s/Z.H}:{...o},fx=A.W/Z.W,fy=A.H/Z.H,
+ pc=p=>{if(Math.abs(fx-1)+Math.abs(fy-1)<.004)return p;const w=clamp(p.w*fx,.015,1.2),h=clamp(p.h*fy,.01,1.2);return{...p,x:p.x+(p.w-w)/2,y:p.y+(p.h-h)/2,w,h}};
+ const all=h=>({...h,ops:h.ops.map(go),pcs:h.pcs.map(pc)});m.ops=m.ops.map(go);m.pcs=m.pcs.map(pc);m.hist=(m.hist||[]).map(all);m.redo=(m.redo||[]).map(all)}
+const photoQ=f=>f.ls.width/f.ls.height,boxOf=f=>f.cr||cover(photoQ(f),cp.q);
+const nameQ=(q,p)=>RATIO.find(k=>Math.abs(ratioQ(k)-q)<.004)||(p&&Math.abs(p-q)<.004?'orig':'custom');
+let typed=null;const asPair=q=>{if(typed&&Math.abs(clamp(typed[0]/typed[1],1/3,3)-q)<1e-6)return typed;for(let b=1;b<=32;b++)if(Math.abs(q*b-Math.round(q*b))<.012*Math.min(1,q))return[Math.round(q*b),b];return[+q.toFixed(2),1]};
+function ratioRow(q,key,orig){key||=nameQ(q);const ic=v=>{const w=v>1?15:15*v,h=v>1?15/v:15;return`<i style="width:${w}px;height:${h}px"></i>`},b=(k,t,v)=>`<button data-q="${k}" aria-pressed="${k===key}">${v?ic(v):''}${t}</button>`,[x,y]=asPair(q);
+ return`<div class="row rq">${orig?b('orig',orig[0],orig[1]):''}${RATIO.map(k=>b(k,k,ratioQ(k))).join('')}${b('custom','Custom')}${key==='custom'?`<label><input id="cqa" inputmode="decimal" autocomplete="off" aria-label="Ratio, width" value="${x}">:<input id="cqb" inputmode="decimal" autocomplete="off" aria-label="Ratio, height" value="${y}"></label>`:''}</div>`}
+function showRatio(){const r=$('arr').querySelector('.rq');if(!r)return;const o=r.querySelector('label')||r.querySelector('[aria-pressed=true]');if(o){const a=o.getBoundingClientRect(),z=r.getBoundingClientRect();if(a.left<z.left+8||a.right>z.right-8)r.scrollLeft+=a.left-z.left-z.width/2+a.width/2}}
+function ratioPick(k){const own=k==='custom';if(cp){cp.own=own;if(own)cropPanel();else setRatio(k==='orig'?cp.orig:ratioQ(k))}else if(arr){arr.own=own;if(own)arrPanel();else{arr.shape=k;shapeArr()}}
+ if(own&&!coarse)$('cqa')?.select()}
+// the row is not redrawn while someone types, so moving from one field to the other keeps the keyboard up
+panelEl.addEventListener('change',e=>{if(!['cqa','cqb'].includes(e.target.id))return;const v=i=>parseFloat($(i).value.replace(',','.')),a=v('cqa'),b=v('cqb');
+ if(!(a>0&&b>0)){[$('cqa').value,$('cqb').value]=asPair(cp?cp.q:shapeQ(arr.shape));return}const q=clamp(a/b,1/3,3);typed=[a,b];if(q!==a/b)say('The longest shape is 3:1');if(cp)setRatio(q,1);else{arr.shape=q===a/b?`${a}:${b}`:q>1?'3:1':'1:3';shapeArr(1)}});
+panelEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&['cqa','cqb'].includes(e.target.id))e.target.blur()});
+// a new ratio keeps the middle and the area of each box. It always starts from the last box set by hand, so trying ratios never shrinks it
+function reshape(b,q0,q){const r=Math.sqrt(q/q0);let w=b.w*r,h=b.h/r;const s=Math.min(1,1/w,1/h);w*=s;h*=s;return{x:clamp(b.x+b.w/2-w/2,0,1-w),y:clamp(b.y+b.h/2-h/2,0,1-h),w,h}}
+function setRatio(q,quiet){for(const f of cp.F){f.b||={cr:f.cr,q:cp.q};f.cr=f.b.cr?reshape(f.b.cr,f.b.q,q):null;f.th2=1}cp.q=q;if(!quiet)cropPanel();draw(1)}
+function openCrop(o){cp={i:0,back:()=>{},...o};body.classList.add('arr','cropping');zoomTo(1);wipe();cropShow(cp.i)}
+function cropShow(i){cp.i=i;const f=cp.F[i],p=photoQ(f);f.seen=1;cp.g=null;tp.clear();const[W,H]=size(p);cur={W,H,ops:[],pcs:[]};cropPanel();fit();say(cp.reel&&cp.F.length>1?`Photo ${i+1}: drag the box over the part you want`:'Drag the box over the part you want. Pull a corner to resize it.')}
+const todo=()=>cp.F.findIndex(f=>!f.seen);
+function cropPanel(){const F=cp.F,n=cp.i,R=cp.reel;document.querySelector('h1').textContent=R&&F.length>1?`Crop ${n+1} of ${F.length}`:'Crop photo';$('next').disabled=false;$('next').textContent=R&&todo()>=0?'Next':R&&!cp.save?'Line up':'Done';
+ const sl=$('arr').querySelector('.row')?.scrollLeft||0,rs=$('arr').querySelector('.rq')?.scrollLeft||0;
+ if(R)for(const f of F)if(f.th2){f.th=thumb(cutOut(f.ls,boxOf(f)),88);f.th2=0}
+ $('arr').innerHTML=(R?`<div class="row">${F.map((f,i)=>`<div class="th"><button class="n ${f.seen?'':'todo'}" data-cr="sel" data-i="${i}" aria-label="Photo ${i+1}${f.seen?'':', not set yet'}" aria-pressed="${n===i}" style="background-image:url(${f.th})"><b>${i+1}</b></button></div>`).join('')}</div>`:'')
+ +(cp.lock?'<p>The box has the shape of this photo’s place in the layout. Drag the dividers there to change it.</p>':ratioRow(cp.q,cp.own?'custom':nameQ(cp.q,cp.orig),[R?'Photo 1':'Original',cp.orig]))
+ +`<div class="seg"><button data-cr="max">Largest box</button>${R?`<button data-cr="same" ${n<F.length-1?'':'disabled'}>Same for the rest</button>`:''}</div>`+(cp.lock||R?'':'<p>Drag the box to move it. Pull a corner, or pinch, to resize it.</p>');
+ const r=$('arr').querySelector('.row:not(.rq)'),t=r?.children[n],q=$('arr').querySelector('.rq');if(q)q.scrollLeft=rs;showRatio();if(t){r.scrollLeft=sl;if(t.offsetLeft<r.scrollLeft+12||t.offsetLeft+t.offsetWidth>r.scrollLeft+r.clientWidth-12)r.scrollLeft=t.offsetLeft-r.clientWidth/2+30}arm()}
+function cropAct(a,i){const F=cp.F,f=F[cp.i];
+ if(a==='sel')return cropShow(i);
+ if(a==='max'){f.cr=null;f.b=null;f.th2=1;if(f.al)f.al=al0()}
+ else if(a==='same'){const b=boxOf(f),c=cover(photoQ(f),cp.q),t=b.w/c.w,me=cp,at=cp.i,was=F.map(o=>({cr:o.cr,al:o.al,b:o.b,seen:o.seen}));
+  for(const o of F.slice(at+1)){const z=cover(photoQ(o),cp.q),w=z.w*t,h=z.h*t;o.cr=f.cr?{x:clamp(b.x+b.w/2-w/2,0,1-w),y:clamp(b.y+b.h/2-h/2,0,1-h),w,h}:null;o.b=null;o.al=al0();o.seen=1;o.th2=1}
+  cropShow(F.length-1);return say(`Copied to ${F.length-1-at} more. Tap any photo to change it.`,0,()=>{if(cp!==me)return;F.forEach((o,j)=>{if(was[j]){Object.assign(o,was[j]);o.th2=1}});cropShow(at)})}
+ cropPanel();draw(1)}
+function cropDraw(){const v=$('view'),x=v.getContext('2d'),W=v.width,H=v.height,f=cp.F[cp.i],b=boxOf(f);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.imageSmoothingQuality='high';x.clearRect(0,0,W,H);x.drawImage(f.ls,0,0,W,H);$('marks').getContext('2d').clearRect(0,0,W,H);
+ top.style.opacity='';wipe();const d=W/cvW,X=b.x*W,Y=b.y*H,w=b.w*W,h=b.h*H,l=Math.min(22*d,w/3,h/3),o=2*d;tx.fillStyle='#000a';tx.beginPath();tx.rect(0,0,W,H);tx.rect(X,Y,w,h);tx.fill('evenodd');
+ tx.lineCap='butt';tx.lineJoin='miter';tx.lineWidth=d;tx.strokeStyle='#fff8';tx.beginPath();for(const t of[1/3,2/3]){tx.moveTo(X+w*t,Y);tx.lineTo(X+w*t,Y+h);tx.moveTo(X,Y+h*t);tx.lineTo(X+w,Y+h*t)}tx.stroke();tx.strokeStyle='#fff';tx.strokeRect(X+d/2,Y+d/2,w-d,h-d);
+ tx.lineWidth=4*d;tx.beginPath();for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){const u=i?-1:1,z=j?-1:1,p=X+i*w+u*o,q=Y+j*h+z*o;tx.moveTo(p+u*l,q);tx.lineTo(p,q);tx.lineTo(p,q+z*l)}tx.stroke()}
+const minBox=f=>cover(photoQ(f),cp.q).w/(cp.lock?3:10);
+// a box of width w around a middle point, kept inside the photo
+function boxAt(f,cx,cy,w){const c=cover(photoQ(f),cp.q);w=clamp(w,minBox(f),c.w);const h=w*c.h/c.w;f.cr={x:clamp(cx-w/2,0,1-w),y:clamp(cy-h/2,0,1-h),w,h};f.b=null;f.th2=1;if(f.al)f.al=al0();draw(1)}
+function cropZoom(s){const f=cp.F[cp.i],b=boxOf(f);boxAt(f,b.x+b.w/2,b.y+b.h/2,b.w*s)}
+function cropDown(e){if(e.button)return;top.setPointerCapture(e.pointerId);tp.set(e.pointerId,[e.clientX,e.clientY]);$('hint').hidden=true;const f=cp.F[cp.i],b=boxOf(f),r=top.getBoundingClientRect(),p=pos(e);
+ if(tp.size===2){const[m,n]=[...tp.values()];cp.g={k:'pinch',d:Math.hypot(m[0]-n[0],m[1]-n[1])||1,b,mx:(m[0]+n[0])/2,my:(m[1]+n[1])/2};return}if(tp.size>2)return;
+ let c=null,best=Math.min(e.pointerType==='mouse'?16:34,Math.max(12,Math.min(b.w*r.width,b.h*r.height)*.36));for(const i of[0,1])for(const j of[0,1]){const d=Math.hypot((p[0]-b.x-i*b.w)*r.width,(p[1]-b.y-j*b.h)*r.height);if(d<best){best=d;c=[i,j]}}
+ cp.g=c?{k:'size',i:c[0],j:c[1],ax:b.x+(c[0]?0:b.w),ay:b.y+(c[1]?0:b.h),ox:b.x+c[0]*b.w-p[0],oy:b.y+c[1]*b.h-p[1],b}:{k:'move',p,b}}
+function cropMove(e){const f=cp.F[cp.i],g=cp.g;if(!tp.has(e.pointerId)){if(e.pointerType==='mouse'){const b=boxOf(f),r=top.getBoundingClientRect(),p=pos(e);let c='move';for(const i of[0,1])for(const j of[0,1])if(Math.hypot((p[0]-b.x-i*b.w)*r.width,(p[1]-b.y-j*b.h)*r.height)<16)c=i===j?'nwse-resize':'nesw-resize';top.style.cursor=c}return}
+ tp.set(e.pointerId,[e.clientX,e.clientY]);if(!g)return;const b=g.b,r=top.getBoundingClientRect();
+ if(g.k==='pinch'){if(tp.size<2)return;const[m,n]=[...tp.values()];boxAt(f,b.x+b.w/2+((m[0]+n[0])/2-g.mx)/r.width,b.y+b.h/2+((m[1]+n[1])/2-g.my)/r.height,b.w*Math.hypot(m[0]-n[0],m[1]-n[1])/g.d);return}
+ const p=pos(e);
+ if(g.k==='move'){const w=b.w,h=b.h;let x=clamp(b.x+p[0]-g.p[0],0,1-w),y=clamp(b.y+p[1]-g.p[1],0,1-h);if(x===b.x&&y===b.y&&!g.on)return;g.on=1;boxAt(f,x+w/2,y+h/2,w);return}
+ const c=cover(photoQ(f),cp.q),s=c.w/c.h,dx=(p[0]+g.ox-g.ax)*(g.i?1:-1),dy=(p[1]+g.oy-g.ay)*(g.j?1:-1),room=Math.min(g.i?1-g.ax:g.ax,s*(g.j?1-g.ay:g.ay)),w=clamp(Math.max(dx,dy*s),Math.min(room,minBox(f)),room),h=w/s;boxAt(f,g.ax+(g.i?w:-w)/2,g.ay+(g.j?h:-h)/2,w)}
+function cropUp(e){if(!tp.delete(e.pointerId))return;if(tp.size===1&&cp.g?.k==='pinch'){const[x,y]=[...tp.values()][0];cp.g={k:'move',p:pos({clientX:x,clientY:y}),b:boxOf(cp.F[cp.i])};return}if(!tp.size){cp.g=null;if(cp.F[cp.i].th2){hap('light');if(cp.reel)cropPanel()}}}
+$('stage').addEventListener('pointerdown',e=>{if(cp&&e.target===$('stage'))cropDown(e)}); // a finger that lands just outside the photo still catches a corner
+addEventListener('keydown',e=>{if(!cp||e.target.matches('input'))return;const f=cp.F[cp.i],b=boxOf(f),k=e.shiftKey?10:1,d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(d){e.preventDefault();boxAt(f,b.x+b.w/2+d[0]*k/cvW,b.y+b.h/2+d[1]*k/cvH,b.w)}else if('+=-'.includes(e.key)&&e.key){e.preventDefault();cropZoom(e.key==='-'?.96:1.04)}});
+function cropNext(){hap('selection');if(cp.reel){const i=cp.F.findIndex((f,j)=>!f.seen&&j>cp.i),n=i<0?todo():i;if(n>=0)return cropShow(n)}cropEnd(1)}
+function cropShut(){tp.clear();top.style.cursor='';body.classList.remove('cropping');$('next').textContent='Next';$('hint').hidden=true;cp=null}
+function cropEnd(ok){const c=cp;cropShut();c.end(ok)}
+// stop motion. Lining up so far is folded into each box first, so what you see in the box is what the frame shows
+function cropReel(i,save){const L=lu,F=L.frames,W=cur.W,H=cur.H,was=F.map(f=>({f,cr:f.cr,al:f.al,th:f.th})),c=lineCrop(),first=F[0].ls;
+ if(c<.9999||F.some(f=>f.al.x||f.al.y||f.al.z!==1))for(const f of F){const p=photoQ(f),b=f.cr||cover(p,W/H),a=f.al,[x,y]=spot(p,W,H,f.cr,a,c).photo([.5,.5]),w=b.w*c/a.z,h=b.h*c/a.z;f.cr={x:x/p-w/2,y:y-h/2,w,h};f.al={...al0(),r:a.r};f.th2=1}
+ for(const f of F)f.b=null;const q=W/H,orig=clamp(first.width/first.height,.5,2);
+ openCrop({F,reel:1,i,q,orig,save,end(ok){const Q=ok?this.q:q;if(!ok)for(const o of was)Object.assign(o.f,{cr:o.cr,al:o.al,th:o.th});const[w,h]=size(Q);cur={W:w,H:h,ops:[],pcs:[]};
+  if(save||!ok&&!L.lined&&!L.reel)return lineEnd(ok);L.lined=1;L.sel=clamp(this.i,0,F.length-1);if(!L.reel&&!L.shown)L.sel=Math.min(1,F.length-1);L.shown=1;document.querySelector('h1').textContent='Line up frames';linePanel();fit();lineTip()}})}
+function cropBack(){const q=cp.q;cropShut();const[W,H]=size(q);cur={W,H,ops:[],pcs:[]}} // more photos dropped in while cropping
+// one photo
+async function cropOne(m){if(cp||lu||arr||!m?.blob)return;const s=await decode(m.blob);if(!s)return say('That file could not be opened. Try JPG, PNG or WebP.');if(cur!==m)return;stopPlay();const ls=fitTo(s,B),p=ls.width/ls.height,q=m.cr?p*m.cr.w/m.cr.h:p,W0=m.W,H0=m.H;
+ openCrop({F:[{ls,cr:m.cr?{...m.cr}:null}],q,orig:p,async end(ok){leave();const f=this.F[0],z=f.cr||cover(p,this.q),cr=z.w>.9995&&z.h>.9995?null:z;
+  if(!ok||JSON.stringify(cr)===JSON.stringify(m.cr||null))return pick(m);const was={cr:m.cr,ops:m.ops,pcs:m.pcs,hist:m.hist,redo:m.redo},old=m.cr,
+  set=async(v,after)=>{Object.assign(m,{cr:v,mid:null,sm:null,thumb:null,eg:null,ln:null,pal:null,autoM:null,rev:m.rev+1});after();await pick(m);panel();saveImg(m)};
+  await set(cr,()=>remap(m,spot(p,W0,H0,old,al0(),1),spot(p,...size(this.q),cr,al0(),1)));hap('medium');say('Cropped',0,()=>set(was.cr,()=>Object.assign(m,was)))}})}
+// one photo of a collage. Its own shift and zoom are the same thing as a box, so one turns into the other
+function cropSlot(){const i=arr.sel,b=arr.slots[i];if(!b?.src)return;const H=cur.H*arr.h[i],[w,h]=place(b,cur.W,H),bw=cur.W/w,bh=H/h;
+ openCrop({lock:1,q:cur.W/H,F:[{ls:b.src,cr:{x:(1-bw)*b.x,y:(1-bh)*b.y,w:bw,h:bh}}],end(ok){const z=this.F[0].cr;if(ok){const c=cover(b.src.width/b.src.height,this.q),n=z||c;b.z=clamp(c.w/n.w,1,3);b.x=n.w<.9999?clamp(n.x/(1-n.w),0,1):.5;b.y=n.h<.9999?clamp(n.y/(1-n.h),0,1):.5}
+  document.querySelector('h1').textContent='Arrange photos';shapeArr()}})}
 
 /* ---------- playing and saving a reel ---------- */
 let pl=null;const film=$('film'),fcx=film.getContext('2d');

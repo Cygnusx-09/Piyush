@@ -15,6 +15,12 @@
 - **Moving a tag needs a force push, which the settings block for Claude:** tag new releases as v3.2, v4… or he moves a tag himself.
 - **Older open items (from before 2026-12-22, still unasked/undone):** Lab strip long titles E-104/E-107 and a separate Lab page; Home draft card copy; Back pill on case studies; delete old toggled code (HOME_INDEX "projects", sleep-debt OLD_RAIL, SectionIndex playground) once he's happy; /diagram-review keep or kill; LinkedIn + CV links; sleep-debt cover rights, "My role" line; Polimi wording into okcupid / sleep-debt; Morii audits (#1 rail sr-only links on focus, #7 Next Project spacing off the 4/8 scale); site-wide type pass on /okcupid and the Framer ports; unreferenced slider-panel chunks in dist (~15 KB). Full wording: `../versions/SESSIONS-before-cleanup-2026-12-23.md` and the archive.
 
+## 2026-12-30 - Dot glyph maker: ratio picker and crop box
+- `/dot-glyphs/` now has a ratio picker (9:16, 4:5, 3:4, 1:1, 4:3, 16:9, original, custom) and a crop box for stop motion frames, single photos and photos in a collage. Pushed live 2026-12-30 (his "put this on my live portfolio too").
+- `index.html` comes from the Claude artifact plus the site's own changes (font, share sheet, offline, noindex). Raise the `KEEP` name in `sw.js` with every update.
+- Checked headless on the built site: a stop motion saved in the old version opens in the new one, JPG and GIF saving, offline reopening; build passes. Not tested on a real iPhone.
+- Next micro-task: open it on his iPhone and crop a few photos of different shapes.
+
 ## 2026-12-27 - Dot glyph maker as a home screen app (/dot-glyphs/, unlisted)
 - New folder `public/dot-glyphs/`: one self-contained page, manifest, service worker (only covers that folder) and icons. Not linked anywhere, `noindex`, not in the sitemap or llms files. Uses the site's Google Sans Flex. On branch `claude/keen-einstein-i9kwy0`, NOT live until he merges it.
 - `index.html` is generated from his Claude artifact of the same name; change it there, not by hand.
