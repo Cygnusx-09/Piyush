@@ -50,6 +50,7 @@
 - E-122 redone full screen, not cropped (his ask): code, file list and both slider panels in view; user name + folder lines painted over; still = e-122-full.webp. Pushed live 2026-12-30 with E-127.
 - 2026-12-30: added E-127 "Body scanner, one organ at a time" (Cold plate, `GP project/cold-plate`; 4th card, 27 now) with a silent 24 s clip recorded frame by frame from the page (head scan, heart, brain, lungs, eyes) and a short write-up in lab-dossier.ts. Title, tools and copy are drafts. Checked at 1440/390, build passes. Pushed live 2026-12-30 (his "push it live").
 - 2026-12-30: "HCI researcher" removed everywhere (page title, site-pages description used by search and llms files, person data, share picture `og.png` and its alt text, About description), his ask: he is learning HCI, not a researcher yet. Build passes, no "HCI" left in dist. Pushed 2026-12-30.
+- 2026-12-30: Lab E-128 "Drone fleet control" added before E-127 (26 s silent clip flown by keyboard, still, write-up; source GP project/hmi). E-127 renamed "Body vital scanner" (live). Also fixed: cards stayed frozen after a jump (play ran before src was set, lab.astro near observer). Both pushed 2026-12-30.
 - Next micro-task: he looks at it on localhost:4321; optional copy trims so SukhiSoul fits one line and OkCupid is not named twice.
 
 ## 2026-12-23 - Lab ported into the site (/lab)

@@ -31,6 +31,7 @@ import e124 from "../assets/lab/e-124.webp";
 import e125 from "../assets/lab/e-125.webp";
 import e126 from "../assets/lab/e-126.webp";
 import e127 from "../assets/lab/e-127.webp";
+import e128 from "../assets/lab/e-128.webp";
 
 import { LAB_MEDIA } from "./lab-dossier";
 
@@ -59,6 +60,9 @@ export const experiments: Experiment[] = [
 	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
 	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
 	// the newest, right after the first three (his call, 2026-12-21)
+	// Drone fleet (2026-12-30), GP project/hmi: 26 s flown with the keyboard only, recorded frame by frame from the page itself,
+	// silent; still = 7 s. Title and tools are drafts. Write-up in lab-dossier.ts.
+	{ id: "E-128", title: "Drone fleet control", tools: "WebGL · GLSL · Canvas", still: e128, video: "/lab/e-128.mp4" },
 	// Cold plate (2026-12-30), GP project/cold-plate: recorded frame by frame from the page itself (head scan, heart, brain,
 	// lungs, eyes), silent, no camera. Title and tools are drafts. Write-up in lab-dossier.ts.
 	{ id: "E-127", title: "Body vital scanner", tools: "WebGL · GLSL · MediaPipe", still: e127, video: "/lab/e-127.mp4" },

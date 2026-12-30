@@ -38,6 +38,12 @@ export const dossiers: Record<string, LabDossier> = {
 			{ type: "video", src: "/lab/m/flower-e103--flower-port-video.mp4" },
 		],
 	},
+	"E-128": {
+		description: "A made-up control screen for one person looking after 174 drones. Eight lead drones fly around the globe, each with its own team of smaller drones.\n\nPick a problem on the globe, fly down to that team, bring the drone back to charge, then go to the next one. In this clip everything is flown with the keyboard.",
+		process: [
+			{ type: "video", src: "/lab/e-128.mp4" },
+		],
+	},
 	"E-127": {
 		description: "A made-up scanner for the human body. It scans the head first, then a lens moves in on one organ at a time: heart, brain, eyes, blood, DNA, lungs, liver, kidneys or stomach.\n\nThe organs are drawn live in code, with no photos or downloaded models.",
 		process: [
