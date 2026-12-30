@@ -39,13 +39,13 @@ export const dossiers: Record<string, LabDossier> = {
 		],
 	},
 	"E-128": {
-		description: "A made-up control screen for one person looking after 174 drones. Eight lead drones fly around the globe, each with its own team of smaller drones.\n\nPick a problem on the globe, fly down to that team, bring the drone back to charge, then go to the next one. In this clip everything is flown with the keyboard.",
+		description: "A concept exploration: how could one person guide 174 drones from a single screen?\n\nThe view moves in one continuous shot, from the whole globe down to a single drone, to keep your sense of place. Problems come first: the screen shows which drone needs help, and one key takes you there. The visual language draws on star maps, node graphs and pilot displays.",
 		process: [
 			{ type: "video", src: "/lab/e-128.mp4" },
 		],
 	},
 	"E-127": {
-		description: "A made-up scanner for the human body. It scans the head first, then a lens moves in on one organ at a time: heart, brain, eyes, blood, DNA, lungs, liver, kidneys or stomach.\n\nThe organs are drawn live in code, with no photos or downloaded models.",
+		description: "A concept exploration: what if you could look through the body one organ at a time? It starts at the head, then a lens moves in on the heart, brain, eyes, blood, DNA, lungs, liver, kidneys or stomach.\n\nThe organs are drawn live in code, with no photos or downloaded models.",
 		process: [
 			{ type: "video", src: "/lab/e-127.mp4" },
 		],

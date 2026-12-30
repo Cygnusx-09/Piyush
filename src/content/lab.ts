@@ -57,8 +57,11 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
 	{ id: "E-101", title: "Poster Design", tools: "TouchDesigner", still: e101, video: media("Syn Video Port 3_opt.mp4") },
-	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
-	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
+	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },
+	// Glow Bars (2026-12-23): the take with the camera off, so no face/room ("without me in the background"):
+	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
+	// ../versions/lab-e-123-with-camera-2026-12-23/.
+	{ id: "E-123", title: "Glowing bars you play with your fingers", tools: "p5.js · MediaPipe · Tone.js", still: e123, video: "/lab/e-123.mp4" },
 	// the newest, right after the first three (his call, 2026-12-21)
 	// Drone fleet (2026-12-30), GP project/hmi: 26 s flown with the keyboard only, recorded frame by frame from the page itself,
 	// silent; still = 7 s. Title and tools are drafts. Write-up in lab-dossier.ts.
@@ -66,10 +69,8 @@ export const experiments: Experiment[] = [
 	// Cold plate (2026-12-30), GP project/cold-plate: recorded frame by frame from the page itself (head scan, heart, brain,
 	// lungs, eyes), silent, no camera. Title and tools are drafts. Write-up in lab-dossier.ts.
 	{ id: "E-127", title: "Body vital scanner", tools: "WebGL · GLSL · MediaPipe", still: e127, video: "/lab/e-127.mp4" },
-	// Glow Bars (2026-12-23): the take with the camera off, so no face/room ("without me in the background"):
-	// W:\Portfolio\color block\glow-bars.mp4, still = 0:46. Silent like every card. The camera take is saved in
-	// ../versions/lab-e-123-with-camera-2026-12-23/.
-	{ id: "E-123", title: "Glowing bars you play with your fingers", tools: "p5.js · MediaPipe · Tone.js", still: e123, video: "/lab/e-123.mp4" },
+	// E-103 and E-123 swapped places (Piyush, 2026-12-30)
+	{ id: "E-103", title: "TouchDesigner Instancing", tools: "TouchDesigner", still: e103, video: media("Flower Port Video(1)_opt.mp4") },
 	// two screen recordings (2026-12-25). E-124 = 2026-05-26 215455, title = the line on its screen. E-125 = 2026-06-07 155556:
 	// its two blooms only (4.4-16.6 s and 66.2-76.2 s, joined on black), full frame with its sliders (his call); the downloader name in the song's file name is painted over.
 	// Titles are drafts; no tools line until he names them.
@@ -82,7 +83,8 @@ export const experiments: Experiment[] = [
 	{ id: "E-122", title: "Thermal body tracking with webcam", tools: "Python · PyTorch · YOLO", still: e122, video: "/lab/e-122.mp4" }, // video since 2026-12-25 (recording 2026-06-24 171304: 0-14.8 s + 39.5-60.4 s, the parts where the camera turns to another person are cut out, no sound; full screen with code and sliders, his call; the terminal lines with the user name and folder are painted over). Before: two stills taking turns, more: [e-122-b.webp]
 	// titles: his "keep the drafts" (2026-12-21); no tools line
 	{ id: "E-120", title: "Hatched lettering brush", tools: "", still: e120, video: "/lab/e-120.mp4" },
-	{ id: "E-121", title: "Homepage that grows flowers under the cursor", tools: "", still: e121, video: "/lab/e-121.mp4" },
+	// E-102 and E-121 swapped places (Piyush, 2026-12-30)
+	{ id: "E-102", title: "Store Design Concept", tools: "Blender", still: e102 },
 	{ id: "E-104", title: "Exploration of line and dot with movement mapped to mouse", tools: "Antigravity IDE", still: e104, video: media("screenrecordmp41-ezgif.com-gif-to-webp-converter.mp4") },
 	{ id: "E-105", title: "Cursor Brush Trail", tools: "p5.js", still: e105, video: media("P5brush1-ezgif.com-video-to-gif-converter.mp4") },
 	{ id: "E-106", title: "Generative Flowers", tools: "p5.js · p5.brush", still: e106, video: media("P5flower-ezgif.com-video-to-gif-converter.mp4") },
