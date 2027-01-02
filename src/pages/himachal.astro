@@ -1,0 +1,46 @@
+---
+// The Himachal snow map, live at /himachal (linked from Lab E-129). A standalone page: no site nav, styles or fonts.
+// Made in ../himachal-avalanche: its built files are copied to public/himachal/. Change it there, run its build, copy again.
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Himachal avalanches and snowfall, 28–31 December 2026</title>
+<meta name="description" content="A retro anime style map of 13 places in Himachal Pradesh hit by avalanches and heavy snow, 28 to 31 December 2026. By Piyush Bhayekar.">
+<link rel="canonical" href={new URL("/himachal", Astro.site).href}>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/himachal/style.css">
+</head>
+<body>
+<main>
+  <header><h1>Himachal avalanches and snowfall, 28–31 December 2026</h1><div><button class="tune" type="button" hidden aria-expanded="false" aria-controls="panel">Controls</button> <button class="sound" type="button" aria-pressed="false">Sound off</button> <button class="play" type="button">Pause</button></div></header>
+  <section class="map" aria-label="Terrain map of Himachal Pradesh">
+    <canvas aria-hidden="true"></canvas>
+    <div class="reds" aria-hidden="true"></div>
+    <div class="labels"></div>
+    <p class="credit">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>. Heights: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noreferrer">Mapzen Terrain Tiles</a></p>
+    <button class="reset" type="button" hidden>Whole state</button>
+  </section>
+  <section class="data">
+    <table>
+      <thead><tr><td></td><th scope="col">Place</th><th scope="col">People</th><th scope="col">Time</th><th scope="col">Coordinates</th><th scope="col"><span class="sr">Sources</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="under">
+      <ol class="seq" aria-label="Smaller places affected by the snow"></ol>
+    </div>
+  </section>
+  <svg class="lead" aria-hidden="true"></svg>
+</main>
+<section class="panel" id="panel" aria-label="Animation controls" hidden>
+  <div class="groups"></div>
+  <div class="acts"><button class="again" type="button">Replay</button><button class="copy" type="button">Copy settings</button><button class="undo" type="button">Reset all</button></div>
+</section>
+<script is:inline src="/himachal/config.js"></script>
+<script is:inline src="/himachal/data/events.js"></script>
+<script is:inline src="/himachal/data/terrain.js"></script>
+<script is:inline src="/himachal/app.js"></script>
+</body>
+</html>

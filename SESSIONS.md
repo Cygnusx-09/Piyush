@@ -15,6 +15,12 @@
 - **Moving a tag needs a force push, which the settings block for Claude:** tag new releases as v3.2, v4… or he moves a tag himself.
 - **Older open items (from before 2026-12-22, still unasked/undone):** Lab strip long titles E-104/E-107 and a separate Lab page; Home draft card copy; Back pill on case studies; delete old toggled code (HOME_INDEX "projects", sleep-debt OLD_RAIL, SectionIndex playground) once he's happy; /diagram-review keep or kill; LinkedIn + CV links; sleep-debt cover rights, "My role" line; Polimi wording into okcupid / sleep-debt; Morii audits (#1 rail sr-only links on focus, #7 Next Project spacing off the 4/8 scale); site-wide type pass on /okcupid and the Framer ports; unreferenced slider-panel chunks in dist (~15 KB). Full wording: `../versions/SESSIONS-before-cleanup-2026-12-23.md` and the archive.
 
+## 2026-12-31 - Lab: E-129 Himachal snow map (pushed 2027-01-02, he asked)
+- The map itself is a page of this site now: `/himachal` (`src/pages/himachal.astro` + `public/himachal/`, copied from `../himachal-avalanche`; change it there, build, copy again). The Lab page has an "Open live" link to it: any entry gets one by adding `live: "..."` in `lab-dossier.ts`. Small map credit added bottom left of the map (licence).
+- New card after E-123: his demo (three places opened, with sound) and the Controls screenshot. Files: `public/lab/e-129.mp4`, `public/lab/m/e129--controls.webp`, `src/assets/lab/e-129.webp`; text in `lab.ts` and `lab-dossier.ts`. Title is his ("Himachal snow hit areas"); tools line and the longer description are drafts. The OpenStreetMap credit in the text is required by its licence: keep it.
+- Checked headless: build, card plays, page opens and closes, 1440 and 390, no errors. Not checked: hover sound, real phone.
+- Next micro-task: open https://piyushbhayekar.vercel.app/himachal on his phone with sound on, and say what feels off.
+
 ## 2026-12-30 - Portfolio speed pass: taken back, waiting for his check
 - A speed pass on the portfolio pages (footer lawn, loader, ScrollLoupe, HomeNav) went live in b591b9e without his check. He asked to look first, so `src/` is back to 0f76e85. The work and its measurements are in b591b9e; don't put it back without his OK.
 - Kept: Dot glyph maker, moving a double exposure draws a quick version, then the fine one on lifting.

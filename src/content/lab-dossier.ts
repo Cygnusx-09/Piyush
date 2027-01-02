@@ -3,7 +3,8 @@
 // Media is served from this site: public/lab/m/ (copied by name; videos over 3 MB re-encoded, page scans over 500 KB
 // resized to 1800 wide). An experiment with no entry here opens with just its own video or stills.
 export type LabMedia = { type: "image" | "video"; src: string } | { type: "pair"; items: [string, string] };
-export interface LabDossier { team?: string; description: string; process: LabMedia[] }
+// live: address of the working piece; shows an "Open live" link
+export interface LabDossier { team?: string; live?: string; description: string; process: LabMedia[] }
 
 export const dossiers: Record<string, LabDossier> = {
 	"E-101": {
@@ -36,6 +37,14 @@ export const dossiers: Record<string, LabDossier> = {
 		description: "Video to Points with instancing in touchdesigner",
 		process: [
 			{ type: "video", src: "/lab/m/flower-e103--flower-port-video.mp4" },
+		],
+	},
+	"E-129": {
+		live: "/himachal",
+		description: "A data visualisation of the latest snow-affected areas in Himachal Pradesh, in the style of retro anime.\n\nIt maps 13 places hit by avalanches and heavy snow between 28 and 31 December 2026. Red dots blink first, then the list types itself out like an old terminal. Open a place and the map moves in and tilts, and the mountains rise as height lines. The sounds are made in code, and a control panel tunes the speed, look and sound.\n\nFrom news reports up to 31 December 2026; locations are approximate. Border © OpenStreetMap contributors. Heights: Mapzen Terrain Tiles.",
+		process: [
+			{ type: "video", src: "/lab/e-129.mp4" },
+			{ type: "image", src: "/lab/m/e129--controls.webp" },
 		],
 	},
 	"E-128": {
