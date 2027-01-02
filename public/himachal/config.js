@@ -29,7 +29,8 @@ window.CONFIG = {
   PAUSE: 0.25,        // rest before the next place
   SPEED: 1,           // everything at once. 0.5 = half speed
   END_HOLD: 5,        // finished screen, before it starts again
-  // --- sound. Silent until the Sound button is pressed ---
+  // --- sound ---
+  SOUND: true,        // sound on from the start. Browsers hold it back until the first click or key press on the page. false = off until the Sound button is pressed
   MACHINE: true,      // running machine loops with static, after the Evangelion-style clip. false = the first set, clean beeps
   STATIC: 0,          // hiss in the machine set: under the beeps, and all of the typing. 0 = none
   VOLUME: 0.2,        // everything

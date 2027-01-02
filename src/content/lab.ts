@@ -66,7 +66,7 @@ export const experiments: Experiment[] = [
 	// the newest, right after the first three (his call, 2026-12-21)
 	// Himachal snow map (2026-12-31), ../himachal-avalanche: his demo of the page (three places opened), full frame (his call), with
 	// its sound (plays on hover after the first click, like E-126); still = 5.9 s. Title: his (2026-12-31); tools are a draft. Write-up in lab-dossier.ts.
-	{ id: "E-129", title: "Himachal snow hit areas", tools: "Three.js · Web Audio", still: e129, video: "/lab/e-129.mp4" },
+	{ id: "E-129", title: "Himachal snow hit areas: data-driven UI", tools: "Three.js · Web Audio", still: e129, video: "/lab/e-129.mp4" },
 	// Drone fleet (2026-12-30), GP project/hmi: 26 s flown with the keyboard only, recorded frame by frame from the page itself,
 	// silent; still = 7 s. Title and tools are drafts. Write-up in lab-dossier.ts.
 	{ id: "E-128", title: "Drone fleet control", tools: "WebGL · GLSL · Canvas", still: e128, video: "/lab/e-128.mp4" },

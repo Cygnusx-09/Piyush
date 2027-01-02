@@ -19,6 +19,7 @@
 - The map itself is a page of this site now: `/himachal` (`src/pages/himachal.astro` + `public/himachal/`, copied from `../himachal-avalanche`; change it there, build, copy again). The Lab page has an "Open live" link to it: any entry gets one by adding `live: "..."` in `lab-dossier.ts`. Small map credit added bottom left of the map (licence).
 - New card after E-123: his demo (three places opened, with sound) and the Controls screenshot. Files: `public/lab/e-129.mp4`, `public/lab/m/e129--controls.webp`, `src/assets/lab/e-129.webp`; text in `lab.ts` and `lab-dossier.ts`. Title is his ("Himachal snow hit areas"); tools line and the longer description are drafts. The OpenStreetMap credit in the text is required by its licence: keep it.
 - Checked headless: build, card plays, page opens and closes, 1440 and 390, no errors. Not checked: hover sound, real phone.
+- 2027-01-02, pushed: a "Click for sound" pill follows the mouse on /himachal until sound starts. Title is now "Himachal snow hit areas: data-driven UI" (his pick). Sound is on by default on /himachal (`SOUND` in `config.js`). Opened from the Lab it plays at once; opened directly it starts on the first click or key press.
 - Next micro-task: open https://piyushbhayekar.vercel.app/himachal on his phone with sound on, and say what feels off.
 
 ## 2026-12-30 - Portfolio speed pass: taken back, waiting for his check

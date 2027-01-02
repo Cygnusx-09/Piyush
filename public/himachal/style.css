@@ -26,6 +26,9 @@ main:not(.marked) .mark{pointer-events:none}
 .mark.sm:after{inset:-5px}
 .mark[aria-pressed=true]{outline:1.5px solid var(--ink);outline-offset:3px}
 .play,.sound,.reset,.tune,.acts button{background:var(--bg);border:1px solid var(--rule);padding:6px 11px;cursor:pointer}
+.sound{min-width:120px}
+.pill{position:fixed;left:0;top:0;z-index:11;padding:5px 12px 6px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;line-height:16px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.pill.on{opacity:1}
 .reset{position:absolute;right:10px;bottom:10px}
 /* the map data licence asks for this credit wherever the map is public */
 .credit{position:absolute;left:8px;bottom:6px;max-width:calc(100% - 130px);font-weight:400;font-size:11px;line-height:14px;color:var(--soft)}
