@@ -28,7 +28,8 @@ window.CONFIG = {
   APPEAR: 0.25,       // row opens, left to right
   PAUSE: 0.25,        // rest before the next place
   SPEED: 1,           // everything at once. 0.5 = half speed
-  END_HOLD: 5,        // finished screen, before it starts again
+  END_HOLD: 5,        // the dots go on blinking this long after the list is complete
+  LOOP: 10,           // the whole thing starts again every this many seconds. 0 = as soon as END_HOLD is over
   // --- sound ---
   SOUND: true,        // sound on from the start. Browsers hold it back until the first click or key press on the page. false = off until the Sound button is pressed
   MACHINE: true,      // running machine loops with static, after the Evangelion-style clip. false = the first set, clean beeps
