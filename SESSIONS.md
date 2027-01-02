@@ -21,6 +21,7 @@
 - Checked headless: build, card plays, page opens and closes, 1440 and 390, no errors. Not checked: hover sound, real phone.
 - 2027-01-02, pushed: a "Click for sound" pill follows the mouse on /himachal until sound starts. Title is now "Himachal snow hit areas: data-driven UI" (his pick). Sound is on by default on /himachal (`SOUND` in `config.js`). Opened from the Lab it plays at once; opened directly it starts on the first click or key press.
 - 2027-01-02, pushed: the map sequence starts again every 10 s (`LOOP` in `config.js`).
+- 2027-01-02, pushed: fixed the silent first click on /himachal (it skipped to the finished list). It now beeps and replays the opening.
 - Next micro-task: open https://piyushbhayekar.vercel.app/himachal on his phone with sound on, and say what feels off.
 
 ## 2026-12-30 - Portfolio speed pass: taken back, waiting for his check
